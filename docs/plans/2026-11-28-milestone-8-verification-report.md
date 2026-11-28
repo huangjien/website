@@ -109,6 +109,14 @@ For the checks above, a throwaway stub outside the repository served the public 
 - `/api/author` answered 304 from the browser cache, so the navigation kept the value from before the sign-in and the Write link never appeared. The route now sends `Cache-Control: no-store`.
 - Checked on the deployed Worker with a signed-in session: the navigation reads Home, Write, Settings, About, the index lists the five articles of the page, and no raw key is visible.
 
+## i18n completion (2026-11-28, later the same day)
+
+- A scan of every t("…") call found 14 keys missing from the locale files. They are now in all 12 locales, and a new test fails the build when a key used in the code has no English string.
+- The five partial locales (ar, ga, ja, ko, ru) carried 44 of 122 keys and the six strict locales were missing 9. All of them are now translated: 444 strings, plus 420 more for the writing studio. Every locale file now carries every key, and the parity test checks all twelve files with no exceptions.
+- The writing studio and the footer go through the locale files instead of hard-coded English, and the lang attribute of the page follows the chosen language.
+- Checked on the deployed Worker with a session: Arabic, Japanese, and Korean render the navigation, the footer, the search box, the pagination labels, the article index heading, and the version line in the chosen language. Korean reads 홈 · 작성 · 설정 · 정보 in both the navigation and the footer with lang="ko".
+- The page HTML keeps the Next.js default one year shared cache TTL, because the headers configuration does not reach statically prerendered pages. A deploy clears the Cloudflare asset cache, so the deployed page updates on release. The API routes now carry s-maxage=60, which they did not before.
+
 ## Risks that remain
 
 1. The complete sign-in flow can only be tested after the cutover. The GitHub OAuth app has one callback URL, and it points at the production hostname.

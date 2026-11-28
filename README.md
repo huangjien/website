@@ -70,6 +70,19 @@ BLOG_AUTHOR_EMAILS=your-email@example.com
 
 ```
 
+## 📺 Embedding YouTube videos
+
+In any article, comment, or editor preview body:
+
+1. **Paste a YouTube link** — `youtube.com/watch?v=…`, `youtu.be/…`, `youtube.com/shorts/…`, `youtube.com/live/…`, or an `/embed/` URL. Bare links and `[link text](url)` both render as a responsive, lazy-loaded player served from `youtube-nocookie.com`. With `[link text](url)` the link text becomes the video title.
+2. **Or paste the standard `<iframe>` embed snippet.** Only YouTube iframes are kept; any other iframe in raw markdown is dropped for safety.
+
+For a thumbnail instead of a player:
+
+```markdown
+![](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)
+```
+
 ## 🚢 Deployment Topology
 
 Production uses a Cloud Run edge topology:
