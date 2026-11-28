@@ -92,6 +92,15 @@ The site needs two things to render the articles: the article feed and the setti
 
 For the checks above, a throwaway stub outside the repository served the public feed and a settings record, and a local dev session supplied the cookie. No real secret was used and nothing was added to the repository. The stub lives in /tmp and is not part of the project.
 
+## Phase 37 continued: the Worker is deployed
+
+- The API token in the shell is active but has no Workers permission in the account. Every wrangler call with it failed with "No access to the specified resource", and `wrangler login` refused to run while it was set. The OAuth login works and is now the session that wrangler uses. Unset `CLOUDFLARE_API_TOKEN` for wrangler commands, or give the token Workers Scripts:Edit.
+- The Worker `blog` is live at https://blog.huangjien.workers.dev. Version `e9b924e2`. 53 assets, 10.2 MB raw and 2.06 MB gzip, 16 ms startup.
+- Eight runtime secrets are set on the Worker: `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_MEMBER`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and `BLOG_AUTHOR_EMAILS`. The values came from the local secret files and were piped into wrangler without being printed.
+- Checks on the deployed Worker: `/`, `/about`, `/settings`, `/write`, `/api/health`, `/api/issues`, `/robots.txt`, `/manifest.json`, `/sw.js`, `/api/auth/providers`, and `/api/auth/signin` all answer 200. `/api/issues` returns the 30 articles. The private GitHub attachment answers 200 image/png through the proxy, and the cache answers HIT on the second request.
+- `opennextjs-cloudflare deploy` does not build. It uploads the bundle from the last `opennextjs-cloudflare build`. The plan now uses `pnpm run deploy -- --keep-vars`, which builds first. Two deploys went out with the previous bundle before this was found.
+- The Google provider is now optional. The credentials exist only on the old deployment, so the sign-in page offered a Google button that could not work. The provider is only added when both of its environment variables are set, and the Worker now shows GitHub only. Adding the two secrets brings Google back.
+
 ## Risks that remain
 
 1. The complete sign-in flow can only be tested after the cutover. The GitHub OAuth app has one callback URL, and it points at the production hostname.

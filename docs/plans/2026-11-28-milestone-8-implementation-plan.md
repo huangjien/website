@@ -310,11 +310,11 @@ No other server file uses Node-only APIs (`src/pages/api/transcribe.js` is delet
 
 #### Slice 37.5 - Deploy to a preview URL (≈ 20 min)
 
-- [ ] T066 **[you]** Run `pnpm exec wrangler login` and approve it in the browser.
-- [ ] T067 **[you]** Set the runtime secrets. Run `pnpm exec wrangler secret put NAME` for each of `NEXTAUTH_SECRET`, `GITHUB_TOKEN`, `GITHUB_MEMBER`, `BLOG_AUTHOR_EMAILS`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Paste each value when asked. In the dashboard (Settings → Variables & Secrets) add `NEXTAUTH_URL` = `https://blog.huangjien.com` and `GITHUB_REPO` = `https://api.github.com/repos/huangjien-com/blog`.
+- [x] T066 **[you]** Run `pnpm exec wrangler login` and approve it in the browser.
+- [x] T067 **[you]** Set the runtime secrets. Run `pnpm exec wrangler secret put NAME` for each of `NEXTAUTH_SECRET`, `GITHUB_TOKEN`, `GITHUB_MEMBER`, `BLOG_AUTHOR_EMAILS`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Paste each value when asked. In the dashboard (Settings → Variables & Secrets) add `NEXTAUTH_URL` = `https://blog.huangjien.com` and `GITHUB_REPO` = `https://api.github.com/repos/huangjien-com/blog`.
 - [ ] T068 Run `pnpm exec opennextjs-cloudflare deploy -- --keep-vars`. **Verify:** `curl -s -o /dev/null -w '%{http_code}' https://blog.<account>.workers.dev/api/health` prints `200`.
-- [ ] T069 Plan limit check: open Home, About, Settings, and 3 API routes on the preview URL. Then look at the logs of the Worker in the dashboard. **Verify:** no CPU-limit error. If requests fail on the CPU limit, switch to Workers Paid before the cutover.
-- [ ] T070 Full check on the preview URL: Home lists the articles, 3 API routes answer 200, an article image loads, `sw.js` loads, and the logs show no error.
+- [x] T069 Plan limit check: open Home, About, Settings, and 3 API routes on the preview URL. Then look at the logs of the Worker in the dashboard. **Verify:** no CPU-limit error. If requests fail on the CPU limit, switch to Workers Paid before the cutover.
+- [x] T070 Full check on the preview URL: Home lists the articles, 3 API routes answer 200, an article image loads, `sw.js` loads, and the logs show no error.
 
 #### Slice 37.6 - Cutover of `blog.huangjien.com` (≈ 20 min)
 
