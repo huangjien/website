@@ -72,6 +72,38 @@ describe("NextAuth config: canonical URL mirrors NEXTAUTH_URL when set", () => {
   });
 });
 
+describe("NextAuth config: Google provider is optional", () => {
+  beforeEach(() => {
+    jest.resetModules();
+    jest.clearAllMocks();
+    process.env.NEXTAUTH_SECRET = "test-secret";
+    delete process.env.GOOGLE_CLIENT_ID;
+    delete process.env.GOOGLE_CLIENT_SECRET;
+  });
+
+  it("omits Google when its credentials are missing", () => {
+    const captured = require("next-auth");
+    require("../../pages/api/auth/[...nextauth]");
+
+    const opts = captured.default.mock.calls[0][0];
+    expect(opts.providers.map((provider) => provider.id)).toEqual(["github"]);
+  });
+
+  it("offers Google when its credentials are present", () => {
+    process.env.GOOGLE_CLIENT_ID = "google-id";
+    process.env.GOOGLE_CLIENT_SECRET = "google-secret";
+
+    const captured = require("next-auth");
+    require("../../pages/api/auth/[...nextauth]");
+
+    const opts = captured.default.mock.calls[0][0];
+    expect(opts.providers.map((provider) => provider.id)).toEqual([
+      "github",
+      "google",
+    ]);
+  });
+});
+
 /**
  * Regression test for the silent-failure bug that produced opaque HTTP 500s
  * on /api/auth/providers in Jenkins builds #1488 and #1490.
