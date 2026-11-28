@@ -21,7 +21,7 @@ describe("Write page", () => {
   it("shows a loading state while checking ownership", () => {
     useAuthorCapability.mockReturnValue({ loading: true });
     render(<Write />);
-    expect(screen.getByText("Preparing your studio…")).toBeInTheDocument();
+    expect(screen.getByText("studio.loading")).toBeInTheDocument();
   });
 
   it("asks an anonymous visitor to sign in", () => {
@@ -31,7 +31,7 @@ describe("Write page", () => {
       canPublish: false,
     });
     render(<Write />);
-    screen.getByRole("button", { name: "Sign in to continue" }).click();
+    screen.getByRole("button", { name: "studio.sign_in_button" }).click();
     expect(signIn).toHaveBeenCalledWith("github");
   });
 
