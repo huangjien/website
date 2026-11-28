@@ -38,6 +38,16 @@ describe("GET /api/author", () => {
     });
   });
 
+  it("never caches the capability response", async () => {
+    getServerSession.mockResolvedValueOnce(null);
+    const handler = require("../../pages/api/author").default;
+    const { req, res } = createMocks({ method: "GET" });
+
+    await handler(req, res);
+
+    expect(res.getHeader("Cache-Control")).toBe("no-store");
+  });
+
   it("allows any signed-in user", async () => {
     getServerSession.mockResolvedValueOnce({
       user: { email: "OWNER@example.com" },
