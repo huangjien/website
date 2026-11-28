@@ -68,6 +68,7 @@ Root cause, confirmed against the live data: a GitHub attachment in a private re
 - The proxy allowlist now covers every `githubusercontent.com` subdomain, the attachment bucket, `img.youtube.com`, and `i.ytimg.com`.
 - `SmartImage` sends private attachments straight to the proxy, and for every other source it tries the image, then the proxy, then the same image as a plain element that skips the optimizer.
 - Smoke test on the Workers runtime: a YouTube thumbnail answers 200 `image/jpeg` with `X-Cache: MISS` and then `X-Cache: HIT`.
+- Browser check: the YouTube thumbnail of article #57 loads in the reader with a width of 480 pixels. The private attachment of article #59 shows the fallback locally because there is no GitHub token outside the Worker; on the Worker the proxy has the token and serves it.
 - Correction to the plan: 6 of the 7 real article images fail today, not 7. The SVG in article #38 is served without the optimizer and most likely renders already.
 
 ## Phase 39: Any signed-in user can add an article
@@ -82,6 +83,14 @@ Root cause, confirmed against the live data: a GitHub attachment in a private re
 - `Issue` takes a controlled `open` prop, and `IssueList` holds the open id and gives every article a stable anchor id.
 - The locale files carry the title in seven languages. The component falls back to "Contents" when a key is missing.
 - The index page chunk is 25.2 kB and the client chunks total 1.3 MB. Next.js 16 no longer prints a per-route First Load JS summary, so the planned before and after comparison is not available from the build output. The sidebar adds one component and no dependency.
+- Browser check at 1440 px: the "Contents" navigation lists the five articles of the current page, clicking an entry opens that article and scrolls to it, and the navigation is present but not visible at 900 px.
+- The browser check also found a bug: clicking the article title in the list did not open the article. The list compared the open state against `item.id` while the accordion used `id`, `number`, or `title`, so the two never matched for an article without an `id` field. The key now comes from one helper, `src/lib/articleKey.js`, and two regression tests cover it. Fixed in `febd199`.
+
+## How the browser checks were done
+
+The site needs two things to render the articles: the article feed and the settings that say which labels are articles. The feed is public, the settings are not.
+
+For the checks above, a throwaway stub outside the repository served the public feed and a settings record, and a local dev session supplied the cookie. No real secret was used and nothing was added to the repository. The stub lives in /tmp and is not part of the project.
 
 ## Risks that remain
 

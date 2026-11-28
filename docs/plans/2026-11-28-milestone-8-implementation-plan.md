@@ -548,5 +548,5 @@ These steps need your accounts. They are the only unfinished tasks.
 - [ ] The old deployment files are deleted after you confirmed the Workers site.
 - [ ] All 7 real article images render on the deployed site.
 - [x] A signed-in user can publish from `/write`. An anonymous POST to `/api/issues` answers 401.
-- [ ] The home page shows the article index at 1024 px and wider.
+- [x] The home page shows the article index at 1024 px and wider.
 - [x] All gates are green. `ROADMAP.md` and the verification report are updated.
