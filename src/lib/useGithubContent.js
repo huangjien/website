@@ -48,8 +48,12 @@ export const useGithubContent = () => {
         for (const issue of rawData) {
           const labels = issue["labels"];
           let labelArray = [];
+          let allLabelNames = [];
 
           for (const label of labels) {
+            if (label?.name) {
+              allLabelNames.push(label.name);
+            }
             if (labelSet.has(label["name"])) {
               labelArray.push(label.name);
             }
@@ -60,7 +64,9 @@ export const useGithubContent = () => {
               issueContentList,
               issue,
             );
-            content["labels.name"] = labelArray;
+            // Show every label the issue carries, not only the ones that
+            // matched the blog.labels setting.
+            content["labels.name"] = allLabelNames;
             if (
               Array.isArray(issue.__comments) &&
               issue.__comments.length > 0

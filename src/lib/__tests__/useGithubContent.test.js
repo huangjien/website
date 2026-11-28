@@ -293,6 +293,50 @@ describe("useGithubContent", () => {
 
     expect(mockSetIssues).toHaveBeenCalledWith(expectedResult);
   });
+
+  it("keeps every label on the article, not only the filter matches", () => {
+    mockGetSetting.mockImplementation((key) => {
+      if (key === "blog.labels") return "blog";
+      if (key === "blog.content") return "title,id";
+      return null;
+    });
+
+    getValueByPath.mockImplementation((obj, path) => obj[path]);
+
+    const mockRawData = [
+      {
+        id: 63,
+        title: "AI Agent Collaboration",
+        labels: [{ name: "blog" }, { name: "youtube" }, { name: "test" }],
+      },
+    ];
+
+    let callCount = 0;
+    useState.mockImplementation((_initial) => {
+      callCount++;
+      if (callCount === 1) {
+        return [true, jest.fn()];
+      } else if (callCount === 2) {
+        return [mockRawData, mockSetRawData];
+      } else if (callCount === 3) {
+        return [null, mockSetTags];
+      } else {
+        return [null, mockSetIssues];
+      }
+    });
+
+    renderHook(() => useGithubContent());
+
+    const expectedResult = [
+      {
+        title: "AI Agent Collaboration",
+        id: 63,
+        "labels.name": ["blog", "youtube", "test"],
+      },
+    ];
+
+    expect(mockSetIssues).toHaveBeenCalledWith(expectedResult);
+  });
 });
 
 describe("extractContentAccordingContentList", () => {
