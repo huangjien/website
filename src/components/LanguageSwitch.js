@@ -15,6 +15,9 @@ export const LanguageSwitch = () => {
       const selected = languages.find((l) => l.key === key);
       if (selected) {
         setCurrentLanguage(key);
+        if (typeof document !== "undefined") {
+          document.documentElement.lang = key;
+        }
       }
     } catch (error) {
       console.error("Failed to change language", error);

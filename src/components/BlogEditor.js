@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BiCheck, BiLinkExternal, BiPlus, BiTrash, BiX } from "react-icons/bi";
 import { MarkdownContent } from "./MarkdownContent";
 import Button from "./ui/button";
@@ -23,6 +24,7 @@ const MAX_TITLE_LENGTH = 200;
 const MAX_BODY_LENGTH = 65536;
 
 export function BlogEditor() {
+  const { t } = useTranslation();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [labels, setLabels] = useState([]);
@@ -157,17 +159,17 @@ export function BlogEditor() {
           <BiCheck size='1.8rem' aria-hidden='true' />
         </span>
         <p className='mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary'>
-          Issue #{publishedIssue.number}
+          {t("studio.issue_number")} {publishedIssue.number}
         </p>
         <h1 className='display mt-2 text-3xl font-medium text-foreground'>
-          Article published
+          {t("studio.published_title")}
         </h1>
         <p className='mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground'>
-          Your new post is now stored as a GitHub Issue with the blog label.
+          {t("studio.published_description")}
         </p>
         <div className='mt-7 flex flex-wrap justify-center gap-3'>
           <Button variant='secondary' onClick={resetEditor}>
-            Write another
+            {t("studio.write_another")}
           </Button>
           <a
             href={publishedIssue.html_url}
@@ -175,7 +177,7 @@ export function BlogEditor() {
             rel='noreferrer'
             className='inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground transition-all hover:-translate-y-px hover:brightness-110'
           >
-            Open in GitHub <BiLinkExternal aria-hidden='true' />
+            {t("studio.open_in_github")} <BiLinkExternal aria-hidden='true' />
           </a>
         </div>
       </section>
@@ -190,26 +192,26 @@ export function BlogEditor() {
       <header className='glass-card flex flex-col gap-5 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between'>
         <div>
           <p className='text-xs font-semibold uppercase tracking-[0.18em] text-primary'>
-            Writing studio
+            {t("studio.eyebrow")}
           </p>
           <h1
             id='blog-studio-title'
             className='display mt-1 text-3xl font-medium tracking-tight text-foreground'
           >
-            New blog article
+            {t("studio.heading")}
           </h1>
           <p className='mt-1 text-sm text-muted-foreground'>{draftStatus}</p>
         </div>
         <div className='flex flex-wrap gap-3'>
           <Button variant='secondary' onClick={saveDraft}>
-            Save draft
+            {t("studio.save_draft")}
           </Button>
           <Button
             onClick={() => setConfirmOpen(true)}
             disabled={!canPublish}
             loading={publishing}
           >
-            Publish
+            {t("studio.publish")}
           </Button>
         </div>
       </header>
@@ -227,30 +229,31 @@ export function BlogEditor() {
       <div className='grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
         <div className='glass-card space-y-6 rounded-2xl p-5 sm:p-6'>
           <Input
-            label='Title'
+            label={t("studio.field_title")}
             value={title}
             maxLength={MAX_TITLE_LENGTH}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder='A clear, specific title'
+            placeholder={t("studio.title_placeholder")}
           />
 
           <div className='space-y-3'>
             <div className='flex items-center justify-between gap-3'>
               <label htmlFor='blog-label-input' className='text-sm font-medium'>
-                Labels
+                {t("studio.labels")}
               </label>
               <span className='rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground'>
-                <span className='sr-only'>Required label: </span>blog
+                <span className='sr-only'>{t("studio.required_label")} </span>
+                blog
               </span>
             </div>
             <div className='flex gap-2'>
               <Input
                 id='blog-label-input'
-                aria-label='Add label'
+                aria-label={t("studio.add_label")}
                 value={labelInput}
                 onChange={(event) => setLabelInput(event.target.value)}
                 onKeyDown={handleLabelKeyDown}
-                placeholder='Type a label and press Enter'
+                placeholder={t("studio.add_label_placeholder")}
                 className='flex-1'
               />
               <Button
@@ -258,7 +261,7 @@ export function BlogEditor() {
                 variant='secondary'
                 size='icon'
                 onClick={addLabel}
-                aria-label='Add label to article'
+                aria-label={t("studio.add_label_to_article")}
               >
                 <BiPlus aria-hidden='true' />
               </Button>
@@ -266,7 +269,7 @@ export function BlogEditor() {
             {labels.length > 0 && (
               <div
                 className='flex flex-wrap gap-2'
-                aria-label='Selected labels'
+                aria-label={t("studio.selected_labels")}
               >
                 {labels.map((label) => (
                   <span
@@ -291,7 +294,7 @@ export function BlogEditor() {
           <div className='space-y-2'>
             <div className='flex items-center justify-between gap-3'>
               <label htmlFor='blog-body' className='text-sm font-medium'>
-                Markdown body
+                {t("studio.field_body")}
               </label>
               <span className='num-tabular text-xs text-muted-foreground'>
                 {bodyLength.toLocaleString()} /{" "}
@@ -300,7 +303,7 @@ export function BlogEditor() {
             </div>
             <Textarea
               id='blog-body'
-              aria-label='Markdown body'
+              aria-label={t("studio.field_body")}
               value={body}
               maxLength={MAX_BODY_LENGTH}
               onChange={(event) => setBody(event.target.value)}
@@ -317,21 +320,21 @@ export function BlogEditor() {
             onClick={resetEditor}
             className='inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-destructive'
           >
-            <BiTrash aria-hidden='true' /> Clear editor
+            <BiTrash aria-hidden='true' /> {t("studio.clear_editor")}
           </button>
         </div>
 
         <aside
           className='glass-card min-h-[40rem] rounded-2xl p-5 sm:p-7'
-          aria-label='Preview'
+          aria-label={t("studio.preview")}
         >
           <div className='mb-6 flex items-center justify-between border-b border-border/60 pb-4'>
             <div>
               <p className='text-xs font-semibold uppercase tracking-[0.18em] text-primary'>
-                Preview
+                {t("studio.preview")}
               </p>
               <p className='mt-1 text-xs text-muted-foreground'>
-                The article as readers will see it
+                {t("studio.preview_hint")}
               </p>
             </div>
             <span
@@ -345,7 +348,7 @@ export function BlogEditor() {
             </h2>
           ) : (
             <p className='display mb-6 text-3xl text-muted-foreground/50'>
-              Untitled article
+              {t("studio.untitled")}
             </p>
           )}
           <MarkdownContent className='prose prose-stone dark:prose-invert max-w-none'>
@@ -357,25 +360,25 @@ export function BlogEditor() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className='max-w-lg'>
           <DialogHeader>
-            <DialogTitle>Publish this article?</DialogTitle>
+            <DialogTitle>{t("studio.confirm_title")}</DialogTitle>
             <DialogDescription>
-              This creates a public GitHub Issue and adds the blog label.
+              {t("studio.confirm_description")}
             </DialogDescription>
           </DialogHeader>
           <DialogBody className='space-y-4'>
             <div className='rounded-xl bg-muted/70 p-4'>
               <p className='font-medium text-foreground'>{title}</p>
               <p className='mt-2 text-xs text-muted-foreground'>
-                Labels: {["blog", ...labels].join(", ")}
+                {t("studio.confirm_labels")} {["blog", ...labels].join(", ")}
               </p>
             </div>
           </DialogBody>
           <DialogFooter>
             <Button variant='secondary' onClick={() => setConfirmOpen(false)}>
-              Cancel
+              {t("studio.cancel")}
             </Button>
             <Button onClick={publish} loading={publishing}>
-              Confirm publish
+              {t("studio.confirm_publish")}
             </Button>
           </DialogFooter>
         </DialogContent>

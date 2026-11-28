@@ -1,4 +1,5 @@
 import { useTitle } from "ahooks";
+import { useTranslation } from "react-i18next";
 import { signIn } from "next-auth/react";
 import { BiLockAlt } from "react-icons/bi";
 import { BlogEditor } from "../components/BlogEditor";
@@ -7,14 +8,15 @@ import LoadingSpinner from "../components/ui/loading-spinner";
 import { useAuthorCapability } from "../lib/useAuthorCapability";
 
 export default function Write() {
-  useTitle("Write");
+  const { t } = useTranslation();
+  useTitle(t("studio.title"));
   const { authenticated, loading, error, refresh } = useAuthorCapability();
 
   if (loading) {
     return (
       <div className='glass-card mx-auto flex min-h-64 max-w-xl flex-col items-center justify-center gap-4 rounded-2xl p-8 text-center'>
         <LoadingSpinner />
-        <p className='text-sm text-muted-foreground'>Preparing your studio…</p>
+        <p className='text-sm text-muted-foreground'>{t("studio.loading")}</p>
       </div>
     );
   }
@@ -22,9 +24,9 @@ export default function Write() {
   if (error) {
     return (
       <PrivateStudioState
-        title='Studio unavailable'
-        description='Publishing access could not be verified. Please try again.'
-        action={<Button onClick={refresh}>Try again</Button>}
+        title={t("studio.unavailable_title")}
+        description={t("studio.unavailable_description")}
+        action={<Button onClick={refresh}>{t("studio.retry")}</Button>}
       />
     );
   }
@@ -32,10 +34,12 @@ export default function Write() {
   if (!authenticated) {
     return (
       <PrivateStudioState
-        title='Your writing studio'
-        description='Sign in with your GitHub account to create a new blog article.'
+        title={t("studio.sign_in_title")}
+        description={t("studio.sign_in_description")}
         action={
-          <Button onClick={() => signIn("github")}>Sign in to continue</Button>
+          <Button onClick={() => signIn("github")}>
+            {t("studio.sign_in_button")}
+          </Button>
         }
       />
     );
