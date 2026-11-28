@@ -32,6 +32,9 @@ export const LanguageSwitch = () => {
           : undefined,
       ).finally(() => {
         i18n.changeLanguage(currentLanguage);
+        if (typeof document !== "undefined") {
+          document.documentElement.lang = currentLanguage;
+        }
       });
     }
   }, [currentLanguage, i18n]);

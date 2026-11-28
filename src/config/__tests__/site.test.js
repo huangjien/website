@@ -13,9 +13,9 @@ describe("siteConfig", () => {
     expect(siteConfig.navItems).toHaveLength(3);
 
     const expectedNavItems = [
-      { label: "Home", href: "/" },
-      { label: "Settings", href: "/settings" },
-      { label: "About", href: "/about" },
+      { label: "Home", labelKey: "header.home", href: "/" },
+      { label: "Settings", labelKey: "header.settings", href: "/settings" },
+      { label: "About", labelKey: "header.about", href: "/about" },
     ];
 
     expect(siteConfig.navItems).toEqual(expectedNavItems);
@@ -33,17 +33,29 @@ describe("siteConfig", () => {
 
   it("should have specific navigation items", () => {
     const homeItem = siteConfig.navItems.find((item) => item.label === "Home");
-    expect(homeItem).toEqual({ label: "Home", href: "/" });
+    expect(homeItem).toEqual({
+      label: "Home",
+      labelKey: "header.home",
+      href: "/",
+    });
 
     const settingsItem = siteConfig.navItems.find(
       (item) => item.label === "Settings",
     );
-    expect(settingsItem).toEqual({ label: "Settings", href: "/settings" });
+    expect(settingsItem).toEqual({
+      label: "Settings",
+      labelKey: "header.settings",
+      href: "/settings",
+    });
 
     const aboutItem = siteConfig.navItems.find(
       (item) => item.label === "About",
     );
-    expect(aboutItem).toEqual({ label: "About", href: "/about" });
+    expect(aboutItem).toEqual({
+      label: "About",
+      labelKey: "header.about",
+      href: "/about",
+    });
   });
 
   it("should have correct social links", () => {

@@ -10,12 +10,6 @@ import { useRouter } from "next/router";
 import { applyDesignStyleToDocument } from "../lib/ui-ux-pro-max";
 import { siteConfig } from "../config/site";
 
-const FOOTER_LABEL_KEYS = {
-  "/": "header.home",
-  "/settings": "header.settings",
-  "/about": "header.about",
-};
-
 export default function RootLayout({ children }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -87,7 +81,7 @@ export default function RootLayout({ children }) {
                 href={item.href}
                 className='hover:text-foreground transition-colors duration-normal ease-out'
               >
-                {t(FOOTER_LABEL_KEYS[item.href] ?? item.label)}
+                {t(item.labelKey, { defaultValue: item.label })}
               </Link>
             ))}
           </nav>

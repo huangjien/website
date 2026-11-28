@@ -4,14 +4,17 @@ export const siteConfig = {
   navItems: [
     {
       label: "Home",
+      labelKey: "header.home",
       href: "/",
     },
     {
       label: "Settings",
+      labelKey: "header.settings",
       href: "/settings",
     },
     {
       label: "About",
+      labelKey: "header.about",
       href: "/about",
     },
   ],
