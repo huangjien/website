@@ -15,8 +15,10 @@ jest.mock("ahooks", () => ({
 
 // Mock components
 jest.mock("../Issue", () => {
-  const MockIssue = ({ issue }) => (
-    <div data-testid='issue-component'>{issue.title}</div>
+  const MockIssue = ({ issue, open }) => (
+    <div data-testid='issue-component' data-open={open ? "true" : "false"}>
+      {issue.title}
+    </div>
   );
   return {
     Issue: MockIssue,
@@ -548,6 +550,26 @@ describe("IssueList", () => {
     expect(index).toBeInTheDocument();
     expect(within(index).getByText("First Issue")).toBeInTheDocument();
     expect(within(index).getByText("Second Issue")).toBeInTheDocument();
+  });
+
+  it("opens the article chosen from the index", () => {
+    render(
+      <IssueList
+        tags={[]}
+        ComponentName='Issue'
+        data={mockData}
+        inTab='issue'
+      />,
+    );
+
+    const index = screen.getByTestId("article-index");
+    fireEvent.click(within(index).getByText("First Issue"));
+
+    const opened = screen
+      .getAllByTestId("issue-component")
+      .filter((element) => element.getAttribute("data-open") === "true");
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toHaveTextContent("First Issue");
   });
 
   it("opens the chosen article and scrolls to it", () => {

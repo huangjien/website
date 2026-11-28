@@ -93,7 +93,7 @@ describe("Issue Component", () => {
 
     fireEvent.click(screen.getByText("Test Issue Title"));
 
-    expect(onOpenChange).toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith("1");
   });
 
   it("should render labels correctly", () => {

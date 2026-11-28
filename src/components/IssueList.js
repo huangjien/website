@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Issue } from "./Issue";
 import { ArticleIndex } from "./ArticleIndex";
+import { getArticleKey } from "../lib/articleKey";
 import { BiSearch, BiChevronLeft, BiChevronRight } from "react-icons/bi";
 import Input from "./ui/input";
 import Divider from "./ui/divider";
@@ -56,16 +57,13 @@ export const IssueList = ({
   }, []);
 
   const renderCell = useCallback(
-    (itemData, columnKey, index) => {
+    (itemData, columnKey) => {
       switch (columnKey) {
         case "Issue":
           return (
             <MemoizedIssue
               issue={itemData}
-              open={
-                openId !== null &&
-                String(openId) === String(itemData.id ?? index)
-              }
+              open={openId !== null && openId === getArticleKey(itemData)}
               onOpenChange={handleIssueOpenChange}
             />
           );
@@ -137,8 +135,8 @@ export const IssueList = ({
 
   const indexItems = useMemo(
     () =>
-      items.map((item, index) => ({
-        id: item.id ?? index,
+      items.map((item) => ({
+        id: getArticleKey(item),
         title: item.title,
       })),
     [items],
@@ -231,10 +229,10 @@ export const IssueList = ({
                 <div
                   role='listitem'
                   key={item.id || `item-${index}`}
-                  id={`article-${item.id ?? index}`}
+                  id={`article-${getArticleKey(item)}`}
                   className='scroll-mt-24'
                 >
-                  {renderCell(item, ComponentName, index)}
+                  {renderCell(item, ComponentName)}
                 </div>
               ))
             ) : (

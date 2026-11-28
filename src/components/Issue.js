@@ -4,6 +4,7 @@ import Badge from "./ui/badge";
 import { useTranslation } from "react-i18next";
 import { Comment } from "./Comment";
 import { sanitizeMarkdown } from "../lib/markdown-utils";
+import { getArticleKey } from "../lib/articleKey";
 import { MarkdownContent } from "./MarkdownContent";
 
 export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
@@ -15,9 +16,7 @@ export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
   const commentsData = Array.isArray(issue.commentsData)
     ? issue.commentsData
     : [];
-  const itemValue = String(
-    issue.id ?? issue.number ?? issue.title ?? "issue-item",
-  );
+  const itemValue = getArticleKey(issue);
   const isControlled = typeof open === "boolean";
 
   const subtitleText =
