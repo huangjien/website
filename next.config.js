@@ -150,6 +150,19 @@ const nextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      {
+        // Page HTML must be revalidated at the edge. Next.js serves it with a
+        // one year shared TTL by default, which keeps a Cloudflare edge
+        // serving the previous deployment long after a new one went out.
+        // The asset files stay immutable because their names carry a hash.
+        source: "/:all((?!_next/static).*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=60, must-revalidate",
+          },
+        ],
+      },
     ];
   },
 };
