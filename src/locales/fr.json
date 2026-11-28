@@ -25,7 +25,8 @@
     "total": "Total {{total}} éléments",
     "send": "Envoyer",
     "sending": "Envoi...",
-    "saving": "Enregistrement..."
+    "saving": "Enregistrement...",
+    "unauthorized": "Connectez-vous pour accéder aux paramètres."
   },
   "header": {
     "herohub": "HeroHub",
@@ -87,7 +88,8 @@
     "create_error": "Une erreur est survenue",
     "edit_title": "Modifier l'issue",
     "new_title": "Nouvelle issue",
-    "title_required": "Le titre est obligatoire"
+    "title_required": "Le titre est obligatoire",
+    "rows_per_page": "Lignes par page"
   },
   "index": {
     "title": "Sommaire"
@@ -148,5 +150,17 @@
     "create_error": "Une erreur est survenue",
     "placeholder": "Écrire un commentaire..."
   },
-  "settings": {}
+  "settings": {
+    "table_aria_label": "Paramètres"
+  },
+  "smart_image": {
+    "load_failed": "Impossible de charger l'image",
+    "try_direct_link": "Essayer le lien direct"
+  },
+  "performance": {
+    "error_title": "Une erreur est survenue",
+    "retry": "Réessayer",
+    "empty_title": "Aucune donnée trouvée",
+    "opened_on": "ouvert le"
+  }
 }

@@ -25,7 +25,8 @@
     "total": "Total {{total}} elementos",
     "send": "Enviar",
     "sending": "Enviando...",
-    "saving": "Guardando..."
+    "saving": "Guardando...",
+    "unauthorized": "Inicia sesión para acceder a los ajustes."
   },
   "header": {
     "herohub": "HeroHub",
@@ -87,7 +88,8 @@
     "create_error": "Se ha producido un error",
     "edit_title": "Editar incidencia",
     "new_title": "Nueva incidencia",
-    "title_required": "El título es obligatorio"
+    "title_required": "El título es obligatorio",
+    "rows_per_page": "Filas por página"
   },
   "index": {
     "title": "Contenido"
@@ -148,5 +150,17 @@
     "create_error": "Se ha producido un error",
     "placeholder": "Escribe un comentario..."
   },
-  "settings": {}
+  "settings": {
+    "table_aria_label": "Ajustes"
+  },
+  "smart_image": {
+    "load_failed": "No se pudo cargar la imagen",
+    "try_direct_link": "Probar el enlace directo"
+  },
+  "performance": {
+    "error_title": "Algo ha salido mal",
+    "retry": "Reintentar",
+    "empty_title": "No se encontraron datos",
+    "opened_on": "abierto el"
+  }
 }

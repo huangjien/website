@@ -1,6 +1,32 @@
 {
   "global": {
-    "search": "بحث..."
+    "search": "بحث...",
+    "prev": "السابق",
+    "next": "التالي",
+    "page": "صفحة",
+    "empty": "لا توجد إعدادات للعرض",
+    "close": "إغلاق",
+    "loading": "جارٍ التحميل",
+    "copy": "نسخ",
+    "play": "تشغيل",
+    "copy_to_clipboard": "نسخ إلى الحافظة",
+    "menu": "القائمة",
+    "toggle_menu": "تبديل القائمة",
+    "clear": "مسح",
+    "delete": "حذف",
+    "edit": "تحرير",
+    "save": "حفظ",
+    "select": "تحديد",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "yes": "نعم",
+    "no": "لا",
+    "rows_per_page": "عدد الصفوف في الصفحة",
+    "total": "{{total}} عنصرًا إجمالًا",
+    "unauthorized": "يرجى تسجيل الدخول للوصول إلى الإعدادات.",
+    "send": "إرسال",
+    "sending": "جارٍ الإرسال...",
+    "saving": "جارٍ الحفظ..."
   },
   "header": {
     "home": "الصفحة الرئيسية",
@@ -18,7 +44,15 @@
     "logout": "تسجيل الخروج",
     "message": "رسالة",
     "day": "وضع النهار",
-    "night": "وضع الليل"
+    "night": "وضع الليل",
+    "herohub": "HeroHub",
+    "language": "اللغة",
+    "switch_language": "تغيير اللغة",
+    "language_menu": "قائمة اللغات",
+    "switch_theme": "تغيير المظهر",
+    "switch_design_style": "تغيير نمط التصميم",
+    "design_style_menu": "قائمة أنماط التصميم",
+    "write": "كتابة"
   },
   "design_style": {
     "label": "نمط التصميم",
@@ -47,12 +81,86 @@
     "issue_id_error_message_error": "معرف المسألة مطلوب",
     "last_update": "آخر تحديث",
     "created": "تم الإنشاء",
-    "empty": "لا توجد مشاكل للعرض"
+    "empty": "لا توجد مشاكل للعرض",
+    "rows_per_page": "عدد الصفوف في الصفحة",
+    "label": "الوسم",
+    "new": "جديد",
+    "edit": "تحرير",
+    "create_error": "حدث خطأ",
+    "edit_title": "تحرير Issue",
+    "new_title": "Issue جديد",
+    "title_required": "العنوان مطلوب"
   },
   "column": {
     "title": {
       "key": "مفتاح",
       "value": "قيمة"
     }
+  },
+  "index": {
+    "title": "المحتويات"
+  },
+  "layout": {
+    "version": "الإصدار",
+    "scroll_to_top": "العودة إلى الأعلى",
+    "footer_nav": "التذييل",
+    "skip_to_content": "تخطَّ إلى المحتوى"
+  },
+  "joke": {
+    "error": "خطأ في تحميل النكتة",
+    "loading": "جارٍ تحميل النكتة...",
+    "refresh": "تحديث"
+  },
+  "navigation": {
+    "previous": "السابق",
+    "next": "التالي",
+    "list": "القائمة"
+  },
+  "loading_spinner": {
+    "loading": "جارٍ التحميل"
+  },
+  "copy_button": {
+    "copied": "تم النسخ!",
+    "copy_to_clipboard": "نسخ إلى الحافظة"
+  },
+  "breadcrumb": {
+    "breadcrumb": "مسار التنقل"
+  },
+  "mobile_menu": {
+    "toggle_menu": "تبديل القائمة",
+    "mobile_navigation_menu": "قائمة التنقل على الهاتف"
+  },
+  "style_switch": {
+    "switch_design_style": "تغيير نمط التصميم",
+    "design_style_menu": "قائمة أنماط التصميم"
+  },
+  "theme_switch": {
+    "switch_theme": "تغيير المظهر"
+  },
+  "language_switch": {
+    "switch_language": "تغيير اللغة",
+    "language_menu": "قائمة اللغات"
+  },
+  "comment": {
+    "loading_comments": "جارٍ تحميل التعليقات...",
+    "error_loading_comments": "خطأ في تحميل التعليقات",
+    "avatar": "الصورة الرمزية",
+    "add": "أضف تعليقًا",
+    "added": "تمت إضافة التعليق بنجاح",
+    "create_error": "حدث خطأ",
+    "placeholder": "اكتب تعليقًا..."
+  },
+  "settings": {
+    "table_aria_label": "الإعدادات"
+  },
+  "smart_image": {
+    "load_failed": "فشل تحميل الصورة",
+    "try_direct_link": "جرّب الرابط المباشر"
+  },
+  "performance": {
+    "error_title": "حدث خطأ ما",
+    "retry": "إعادة المحاولة",
+    "empty_title": "لا توجد بيانات",
+    "opened_on": "فُتح في"
   }
 }

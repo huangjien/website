@@ -25,7 +25,8 @@
     "total": "Gesamt {{total}} Elemente",
     "send": "Senden",
     "sending": "Wird gesendet...",
-    "saving": "Wird gespeichert..."
+    "saving": "Wird gespeichert...",
+    "unauthorized": "Bitte anmelden, um auf die Einstellungen zuzugreifen."
   },
   "header": {
     "herohub": "HeroHub",
@@ -87,7 +88,8 @@
     "create_error": "Ein Fehler ist aufgetreten",
     "edit_title": "Issue bearbeiten",
     "new_title": "Neues Issue",
-    "title_required": "Titel ist erforderlich"
+    "title_required": "Titel ist erforderlich",
+    "rows_per_page": "Zeilen pro Seite"
   },
   "index": {
     "title": "Inhalt"
@@ -148,5 +150,17 @@
     "create_error": "Ein Fehler ist aufgetreten",
     "placeholder": "Kommentar schreiben..."
   },
-  "settings": {}
+  "settings": {
+    "table_aria_label": "Einstellungen"
+  },
+  "smart_image": {
+    "load_failed": "Bild konnte nicht geladen werden",
+    "try_direct_link": "Direkten Link versuchen"
+  },
+  "performance": {
+    "error_title": "Etwas ist schiefgelaufen",
+    "retry": "Erneut versuchen",
+    "empty_title": "Keine Daten gefunden",
+    "opened_on": "erstellt am"
+  }
 }

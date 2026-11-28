@@ -25,7 +25,8 @@
     "total": "共 {{total}} 项",
     "send": "发送",
     "sending": "发送中...",
-    "saving": "保存中..."
+    "saving": "保存中...",
+    "unauthorized": "请登录后访问设置。"
   },
   "header": {
     "herohub": "HeroHub",
@@ -87,7 +88,8 @@
     "create_error": "发生错误",
     "edit_title": "编辑 Issue",
     "new_title": "新建 Issue",
-    "title_required": "标题不能为空"
+    "title_required": "标题不能为空",
+    "rows_per_page": "每页行数"
   },
   "index": {
     "title": "目录"
@@ -148,5 +150,17 @@
     "create_error": "发生错误",
     "placeholder": "写下评论..."
   },
-  "settings": {}
+  "settings": {
+    "table_aria_label": "设置"
+  },
+  "smart_image": {
+    "load_failed": "图片加载失败",
+    "try_direct_link": "尝试直接链接"
+  },
+  "performance": {
+    "error_title": "出错了",
+    "retry": "重试",
+    "empty_title": "未找到数据",
+    "opened_on": "创建于"
+  }
 }

@@ -1,6 +1,32 @@
 {
   "global": {
-    "search": "Поиск..."
+    "search": "Поиск...",
+    "prev": "Назад",
+    "next": "Вперёд",
+    "page": "Страница",
+    "empty": "Нет настроек для отображения",
+    "close": "Закрыть",
+    "loading": "Загрузка",
+    "copy": "Копировать",
+    "play": "Воспроизвести",
+    "copy_to_clipboard": "Копировать в буфер обмена",
+    "menu": "Меню",
+    "toggle_menu": "Переключить меню",
+    "clear": "Очистить",
+    "delete": "Удалить",
+    "edit": "Изменить",
+    "save": "Сохранить",
+    "select": "Выбрать",
+    "cancel": "Отмена",
+    "confirm": "Подтвердить",
+    "yes": "Да",
+    "no": "Нет",
+    "rows_per_page": "Строк на странице",
+    "total": "Всего {{total}} элементов",
+    "unauthorized": "Войдите в систему, чтобы открыть настройки.",
+    "send": "Отправить",
+    "sending": "Отправка...",
+    "saving": "Сохранение..."
   },
   "header": {
     "home": "Главная",
@@ -18,7 +44,15 @@
     "logout": "Выйти",
     "message": "Сообщение",
     "day": "Дневной режим",
-    "night": "Ночной режим"
+    "night": "Ночной режим",
+    "herohub": "HeroHub",
+    "language": "Язык",
+    "switch_language": "Сменить язык",
+    "language_menu": "Меню языков",
+    "switch_theme": "Сменить тему",
+    "switch_design_style": "Сменить стиль оформления",
+    "design_style_menu": "Меню стилей оформления",
+    "write": "Написать"
   },
   "design_style": {
     "label": "Стиль дизайна",
@@ -47,12 +81,86 @@
     "issue_id_error_message_error": "Требуется ID проблемы",
     "last_update": "Последнее обновление",
     "created": "Создано",
-    "empty": "Нет проблем для отображения"
+    "empty": "Нет проблем для отображения",
+    "rows_per_page": "Строк на странице",
+    "label": "Метка",
+    "new": "Создать",
+    "edit": "Изменить",
+    "create_error": "Произошла ошибка",
+    "edit_title": "Изменить issue",
+    "new_title": "Новый issue",
+    "title_required": "Требуется заголовок"
   },
   "column": {
     "title": {
       "key": "Ключ",
       "value": "Значение"
     }
+  },
+  "index": {
+    "title": "Содержание"
+  },
+  "layout": {
+    "version": "Версия",
+    "scroll_to_top": "Наверх",
+    "footer_nav": "Подвал",
+    "skip_to_content": "Перейти к содержимому"
+  },
+  "joke": {
+    "error": "Ошибка загрузки шутки",
+    "loading": "Загрузка шутки...",
+    "refresh": "Обновить"
+  },
+  "navigation": {
+    "previous": "Назад",
+    "next": "Вперёд",
+    "list": "Список"
+  },
+  "loading_spinner": {
+    "loading": "Загрузка"
+  },
+  "copy_button": {
+    "copied": "Скопировано!",
+    "copy_to_clipboard": "Копировать в буфер обмена"
+  },
+  "breadcrumb": {
+    "breadcrumb": "Навигационная цепочка"
+  },
+  "mobile_menu": {
+    "toggle_menu": "Переключить меню",
+    "mobile_navigation_menu": "Мобильное меню навигации"
+  },
+  "style_switch": {
+    "switch_design_style": "Сменить стиль оформления",
+    "design_style_menu": "Меню стилей оформления"
+  },
+  "theme_switch": {
+    "switch_theme": "Сменить тему"
+  },
+  "language_switch": {
+    "switch_language": "Сменить язык",
+    "language_menu": "Меню языков"
+  },
+  "comment": {
+    "loading_comments": "Загрузка комментариев...",
+    "error_loading_comments": "Ошибка загрузки комментариев",
+    "avatar": "Аватар",
+    "add": "Добавить комментарий",
+    "added": "Комментарий успешно добавлен",
+    "create_error": "Произошла ошибка",
+    "placeholder": "Напишите комментарий..."
+  },
+  "settings": {
+    "table_aria_label": "Настройки"
+  },
+  "smart_image": {
+    "load_failed": "Не удалось загрузить изображение",
+    "try_direct_link": "Попробовать прямую ссылку"
+  },
+  "performance": {
+    "error_title": "Что-то пошло не так",
+    "retry": "Повторить",
+    "empty_title": "Данные не найдены",
+    "opened_on": "открыт"
   }
 }

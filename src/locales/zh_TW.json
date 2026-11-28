@@ -25,7 +25,8 @@
     "total": "總計 {{total}} 項",
     "send": "送出",
     "sending": "傳送中...",
-    "saving": "儲存中..."
+    "saving": "儲存中...",
+    "unauthorized": "請登入後存取設定。"
   },
   "header": {
     "herohub": "HeroHub",
@@ -87,7 +88,8 @@
     "create_error": "發生錯誤",
     "edit_title": "編輯 Issue",
     "new_title": "新增 Issue",
-    "title_required": "標題不能空白"
+    "title_required": "標題不能空白",
+    "rows_per_page": "每頁行數"
   },
   "index": {
     "title": "目錄"
@@ -148,5 +150,17 @@
     "create_error": "發生錯誤",
     "placeholder": "寫下留言..."
   },
-  "settings": {}
+  "settings": {
+    "table_aria_label": "設定"
+  },
+  "smart_image": {
+    "load_failed": "圖片載入失敗",
+    "try_direct_link": "嘗試直接連結"
+  },
+  "performance": {
+    "error_title": "發生錯誤",
+    "retry": "重試",
+    "empty_title": "找不到資料",
+    "opened_on": "建立於"
+  }
 }

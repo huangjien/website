@@ -1,6 +1,32 @@
 {
   "global": {
-    "search": "検索..."
+    "search": "検索...",
+    "prev": "前へ",
+    "next": "次へ",
+    "page": "ページ",
+    "empty": "表示する設定がありません",
+    "close": "閉じる",
+    "loading": "読み込み中",
+    "copy": "コピー",
+    "play": "再生",
+    "copy_to_clipboard": "クリップボードにコピー",
+    "menu": "メニュー",
+    "toggle_menu": "メニューを切り替え",
+    "clear": "クリア",
+    "delete": "削除",
+    "edit": "編集",
+    "save": "保存",
+    "select": "選択",
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "yes": "はい",
+    "no": "いいえ",
+    "rows_per_page": "1ページあたりの行数",
+    "total": "合計 {{total}} 件",
+    "unauthorized": "設定にアクセスするにはログインしてください。",
+    "send": "送信",
+    "sending": "送信中...",
+    "saving": "保存中..."
   },
   "header": {
     "home": "ホーム",
@@ -18,7 +44,15 @@
     "logout": "ログアウト",
     "message": "メッセージ",
     "day": "デイモード",
-    "night": "ナイトモード"
+    "night": "ナイトモード",
+    "herohub": "HeroHub",
+    "language": "言語",
+    "switch_language": "言語を切り替え",
+    "language_menu": "言語メニュー",
+    "switch_theme": "テーマを切り替え",
+    "switch_design_style": "デザインスタイルを切り替え",
+    "design_style_menu": "デザインスタイルメニュー",
+    "write": "作成"
   },
   "design_style": {
     "label": "デザインスタイル",
@@ -47,12 +81,86 @@
     "issue_id_error_message_error": "問題IDが必要です",
     "last_update": "最終更新",
     "created": "作成日",
-    "empty": "表示する問題がありません"
+    "empty": "表示する問題がありません",
+    "rows_per_page": "1ページあたりの行数",
+    "label": "ラベル",
+    "new": "新規",
+    "edit": "編集",
+    "create_error": "エラーが発生しました",
+    "edit_title": "Issue を編集",
+    "new_title": "新しい Issue",
+    "title_required": "タイトルを入力してください"
   },
   "column": {
     "title": {
       "key": "キー",
       "value": "値"
     }
+  },
+  "index": {
+    "title": "目次"
+  },
+  "layout": {
+    "version": "バージョン",
+    "scroll_to_top": "先頭へスクロール",
+    "footer_nav": "フッター",
+    "skip_to_content": "本文へスキップ"
+  },
+  "joke": {
+    "error": "ボケの読み込みに失敗しました",
+    "loading": "ボケを読み込み中...",
+    "refresh": "更新"
+  },
+  "navigation": {
+    "previous": "前へ",
+    "next": "次へ",
+    "list": "リスト"
+  },
+  "loading_spinner": {
+    "loading": "読み込み中"
+  },
+  "copy_button": {
+    "copied": "コピーしました！",
+    "copy_to_clipboard": "クリップボードにコピー"
+  },
+  "breadcrumb": {
+    "breadcrumb": "パンくずリスト"
+  },
+  "mobile_menu": {
+    "toggle_menu": "メニューを切り替え",
+    "mobile_navigation_menu": "モバイルナビゲーションメニュー"
+  },
+  "style_switch": {
+    "switch_design_style": "デザインスタイルを切り替え",
+    "design_style_menu": "デザインスタイルメニュー"
+  },
+  "theme_switch": {
+    "switch_theme": "テーマを切り替え"
+  },
+  "language_switch": {
+    "switch_language": "言語を切り替え",
+    "language_menu": "言語メニュー"
+  },
+  "comment": {
+    "loading_comments": "コメントを読み込み中...",
+    "error_loading_comments": "コメントの読み込みに失敗しました",
+    "avatar": "アバター",
+    "add": "コメントを追加",
+    "added": "コメントを追加しました",
+    "create_error": "エラーが発生しました",
+    "placeholder": "コメントを入力..."
+  },
+  "settings": {
+    "table_aria_label": "設定"
+  },
+  "smart_image": {
+    "load_failed": "画像を読み込めませんでした",
+    "try_direct_link": "直接リンクを試す"
+  },
+  "performance": {
+    "error_title": "問題が発生しました",
+    "retry": "再試行",
+    "empty_title": "データが見つかりません",
+    "opened_on": "作成日"
   }
 }

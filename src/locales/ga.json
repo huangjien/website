@@ -1,6 +1,32 @@
 {
   "global": {
-    "search": "Cuardaigh..."
+    "search": "Cuardaigh...",
+    "prev": "Ar ais",
+    "next": "Ar aghaidh",
+    "page": "Leathanach",
+    "empty": "Níl aon shocra le taispeáint",
+    "close": "Dún",
+    "loading": "Á lucht",
+    "copy": "Cóipeáil",
+    "play": "Seinn",
+    "copy_to_clipboard": "Cóipeáil go dtí an scriosán",
+    "menu": "Menu",
+    "toggle_menu": "Menu a athrú",
+    "clear": "Glan",
+    "delete": "Scrios",
+    "edit": "Cuir in eagar",
+    "save": "Sábháil",
+    "select": "Roghaigh",
+    "cancel": "Cealaigh",
+    "confirm": "Deimhnigh",
+    "yes": "Tá",
+    "no": "Níl",
+    "rows_per_page": "Línteir sa leathanach",
+    "total": "{{total}} mír san iomlán",
+    "unauthorized": "Logáil isteach chun rochtain a bhogadh a leataobh.",
+    "send": "Seol",
+    "sending": "Á sheoladh...",
+    "saving": "Á shábháil..."
   },
   "header": {
     "home": "Baile",
@@ -18,7 +44,15 @@
     "logout": "Logáil amach",
     "message": "Teachtaireacht",
     "day": "Lá",
-    "night": "Oíche"
+    "night": "Oíche",
+    "herohub": "HeroHub",
+    "language": "Teanga",
+    "switch_language": "Teanga a athrú",
+    "language_menu": "Menu teanga",
+    "switch_theme": "Téama a athrú",
+    "switch_design_style": "Stíl deartha a athrú",
+    "design_style_menu": "Menu stíl deartha",
+    "write": "Scríobh"
   },
   "design_style": {
     "label": "Stíl dearaidh",
@@ -47,12 +81,86 @@
     "issue_id_error_message_error": "ID na gnó riachtanach",
     "last_update": "Último atualização",
     "created": "Cruthaithe",
-    "empty": "Níl aon ghnó le taispeáint"
+    "empty": "Níl aon ghnó le taispeáint",
+    "rows_per_page": "Línteir sa leathanach",
+    "label": "Lipéad",
+    "new": "Nua",
+    "edit": "Cuir in eagar",
+    "create_error": "Tharla earráid",
+    "edit_title": "Cuir an issue in eagar",
+    "new_title": "Issue nua",
+    "title_required": "Tá teideal riachtanach"
   },
   "column": {
     "title": {
       "key": "Eochair",
       "value": "Luach"
     }
+  },
+  "index": {
+    "title": "Inneacháir"
+  },
+  "layout": {
+    "version": "Leagan",
+    "scroll_to_top": "Scrolláil go dtí an barr",
+    "footer_nav": "Bunstún",
+    "skip_to_content": "Scipeáil go dtí an t-ábhar"
+  },
+  "joke": {
+    "error": "Earráid ag an leidir a lucht",
+    "loading": "An leidir a lucht...",
+    "refresh": "Nuashlaigh"
+  },
+  "navigation": {
+    "previous": "Roimhe",
+    "next": "Ar aghaidh",
+    "list": "Liosta"
+  },
+  "loading_spinner": {
+    "loading": "Á lucht"
+  },
+  "copy_button": {
+    "copied": "Cóipeáilte!",
+    "copy_to_clipboard": "Cóipeáil go dtí an scriosán"
+  },
+  "breadcrumb": {
+    "breadcrumb": "Cónaí"
+  },
+  "mobile_menu": {
+    "toggle_menu": "Menu a athrú",
+    "mobile_navigation_menu": "Menu nascleanúint soghluaiste"
+  },
+  "style_switch": {
+    "switch_design_style": "Stíl deartha a athrú",
+    "design_style_menu": "Menu stíl deartha"
+  },
+  "theme_switch": {
+    "switch_theme": "Téama a athrú"
+  },
+  "language_switch": {
+    "switch_language": "Teanga a athrú",
+    "language_menu": "Menu teanga"
+  },
+  "comment": {
+    "loading_comments": "Tráchtáil á lucht...",
+    "error_loading_comments": "Earráid ag na tráchtáil a lucht",
+    "avatar": "Abhatár",
+    "add": "Cuir tráchtáil leis",
+    "added": "Cuirfadh an tráchtáil leis go successúil",
+    "create_error": "Tharla earráid",
+    "placeholder": "Scríobh tráchtáil..."
+  },
+  "settings": {
+    "table_aria_label": "Socruithe"
+  },
+  "smart_image": {
+    "load_failed": "Theip ar an íomhá a lucht",
+    "try_direct_link": "Bain triail as as nasc díreach"
+  },
+  "performance": {
+    "error_title": "Tharla rud éigin",
+    "retry": "Bain triail eile as",
+    "empty_title": "Níor aimsíodh sonraí",
+    "opened_on": "oscailte ar"
   }
 }
