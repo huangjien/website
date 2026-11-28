@@ -23,7 +23,10 @@
     "no": "No",
     "rows_per_page": "Rows per page",
     "total": "Total {{total}} items",
-    "unauthorized": "Please login to access Settings."
+    "unauthorized": "Please login to access Settings.",
+    "send": "Send",
+    "sending": "Sending...",
+    "saving": "Saving..."
   },
   "header": {
     "herohub": "HeroHub",
@@ -48,7 +51,8 @@
     "language_menu": "Language menu",
     "switch_theme": "Switch theme",
     "switch_design_style": "Switch design style",
-    "design_style_menu": "Design style menu"
+    "design_style_menu": "Design style menu",
+    "write": "Write"
   },
   "design_style": {
     "label": "Design style",
@@ -81,7 +85,11 @@
     "created": "Created",
     "empty": "No issues to display",
     "new": "New",
-    "edit": "Edit"
+    "edit": "Edit",
+    "create_error": "An error occurred",
+    "edit_title": "Edit Issue",
+    "new_title": "New Issue",
+    "title_required": "Title is required"
   },
   "index": {
     "title": "Contents"
@@ -94,7 +102,9 @@
   },
   "layout": {
     "version": "Version",
-    "scroll_to_top": "Scroll to top"
+    "scroll_to_top": "Scroll to top",
+    "footer_nav": "Footer",
+    "skip_to_content": "Skip to content"
   },
   "joke": {
     "error": "Error loading joke",
@@ -134,7 +144,11 @@
   "comment": {
     "loading_comments": "Loading comments...",
     "error_loading_comments": "Error loading comments",
-    "avatar": "Avatar"
+    "avatar": "Avatar",
+    "add": "Add a comment",
+    "added": "Comment added successfully",
+    "create_error": "An error occurred",
+    "placeholder": "Write a comment..."
   },
   "settings": {
     "table_aria_label": "Settings"

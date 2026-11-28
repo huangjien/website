@@ -22,7 +22,10 @@
     "yes": "Ja",
     "no": "Nein",
     "rows_per_page": "Zeilen pro Seite",
-    "total": "Gesamt {{total}} Elemente"
+    "total": "Gesamt {{total}} Elemente",
+    "send": "Senden",
+    "sending": "Wird gesendet...",
+    "saving": "Wird gespeichert..."
   },
   "header": {
     "herohub": "HeroHub",
@@ -47,7 +50,8 @@
     "language_menu": "Sprachmenü",
     "switch_theme": "Design wechseln",
     "switch_design_style": "Designstil wechseln",
-    "design_style_menu": "Designstilmenü"
+    "design_style_menu": "Designstilmenü",
+    "write": "Schreiben"
   },
   "design_style": {
     "label": "Designstil",
@@ -79,7 +83,11 @@
     "created": "Erstellt",
     "empty": "Keine Probleme anzuzeigen",
     "new": "Neu",
-    "edit": "Bearbeiten"
+    "edit": "Bearbeiten",
+    "create_error": "Ein Fehler ist aufgetreten",
+    "edit_title": "Issue bearbeiten",
+    "new_title": "Neues Issue",
+    "title_required": "Titel ist erforderlich"
   },
   "index": {
     "title": "Inhalt"
@@ -92,7 +100,9 @@
   },
   "layout": {
     "version": "Version",
-    "scroll_to_top": "Nach oben scrollen"
+    "scroll_to_top": "Nach oben scrollen",
+    "footer_nav": "Fußzeile",
+    "skip_to_content": "Zum Inhalt springen"
   },
   "joke": {
     "error": "Fehler beim Laden des Witzes",
@@ -132,7 +142,11 @@
   "comment": {
     "loading_comments": "Kommentare werden geladen...",
     "error_loading_comments": "Fehler beim Laden der Kommentare",
-    "avatar": "Profilbild"
+    "avatar": "Profilbild",
+    "add": "Kommentar hinzufügen",
+    "added": "Kommentar erfolgreich hinzugefügt",
+    "create_error": "Ein Fehler ist aufgetreten",
+    "placeholder": "Kommentar schreiben..."
   },
   "settings": {}
 }

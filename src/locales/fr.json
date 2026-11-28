@@ -22,7 +22,10 @@
     "yes": "Oui",
     "no": "Non",
     "rows_per_page": "Lignes par page",
-    "total": "Total {{total}} éléments"
+    "total": "Total {{total}} éléments",
+    "send": "Envoyer",
+    "sending": "Envoi...",
+    "saving": "Enregistrement..."
   },
   "header": {
     "herohub": "HeroHub",
@@ -47,7 +50,8 @@
     "language_menu": "Menu des langues",
     "switch_theme": "Changer de thème",
     "switch_design_style": "Changer de style de design",
-    "design_style_menu": "Menu des styles de design"
+    "design_style_menu": "Menu des styles de design",
+    "write": "Écrire"
   },
   "design_style": {
     "label": "Style de design",
@@ -79,7 +83,11 @@
     "created": "Créé",
     "empty": "Aucun problème à afficher",
     "new": "Nouveau",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "create_error": "Une erreur est survenue",
+    "edit_title": "Modifier l'issue",
+    "new_title": "Nouvelle issue",
+    "title_required": "Le titre est obligatoire"
   },
   "index": {
     "title": "Sommaire"
@@ -92,7 +100,9 @@
   },
   "layout": {
     "version": "Version",
-    "scroll_to_top": "Remonter en haut"
+    "scroll_to_top": "Remonter en haut",
+    "footer_nav": "Pied de page",
+    "skip_to_content": "Aller au contenu"
   },
   "joke": {
     "error": "Erreur de chargement de la blague",
@@ -132,7 +142,11 @@
   "comment": {
     "loading_comments": "Chargement des commentaires...",
     "error_loading_comments": "Erreur lors du chargement des commentaires",
-    "avatar": "Avatar"
+    "avatar": "Avatar",
+    "add": "Ajouter un commentaire",
+    "added": "Commentaire ajouté avec succès",
+    "create_error": "Une erreur est survenue",
+    "placeholder": "Écrire un commentaire..."
   },
   "settings": {}
 }

@@ -22,7 +22,10 @@
     "yes": "Sì",
     "no": "No",
     "rows_per_page": "Righe per pagina",
-    "total": "Totale {{total}} elementi"
+    "total": "Totale {{total}} elementi",
+    "send": "Invia",
+    "sending": "Invio...",
+    "saving": "Salvataggio..."
   },
   "header": {
     "herohub": "HeroHub",
@@ -47,7 +50,8 @@
     "language_menu": "Menu lingue",
     "switch_theme": "Cambia tema",
     "switch_design_style": "Cambia stile design",
-    "design_style_menu": "Menu stili design"
+    "design_style_menu": "Menu stili design",
+    "write": "Scrivi"
   },
   "design_style": {
     "label": "Stile di design",
@@ -79,7 +83,11 @@
     "created": "Creato",
     "empty": "Nessun problema da mostrare",
     "new": "Nuovo",
-    "edit": "Modifica"
+    "edit": "Modifica",
+    "create_error": "Si è verificato un errore",
+    "edit_title": "Modifica issue",
+    "new_title": "Nuova issue",
+    "title_required": "Il titolo è obbligatorio"
   },
   "index": {
     "title": "Indice"
@@ -92,7 +100,9 @@
   },
   "layout": {
     "version": "Versione",
-    "scroll_to_top": "Scorri in alto"
+    "scroll_to_top": "Scorri in alto",
+    "footer_nav": "Piè di pagina",
+    "skip_to_content": "Vai al contenuto"
   },
   "joke": {
     "error": "Errore nel caricamento della barzelletta",
@@ -132,7 +142,11 @@
   "comment": {
     "loading_comments": "Caricamento commenti...",
     "error_loading_comments": "Errore nel caricamento dei commenti",
-    "avatar": "Avatar"
+    "avatar": "Avatar",
+    "add": "Aggiungi un commento",
+    "added": "Commento aggiunto con successo",
+    "create_error": "Si è verificato un errore",
+    "placeholder": "Scrivi un commento..."
   },
   "settings": {}
 }

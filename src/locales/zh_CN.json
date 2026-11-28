@@ -22,7 +22,10 @@
     "yes": "是",
     "no": "否",
     "rows_per_page": "每页行数",
-    "total": "共 {{total}} 项"
+    "total": "共 {{total}} 项",
+    "send": "发送",
+    "sending": "发送中...",
+    "saving": "保存中..."
   },
   "header": {
     "herohub": "HeroHub",
@@ -47,7 +50,8 @@
     "language_menu": "语言菜单",
     "switch_theme": "切换主题",
     "switch_design_style": "切换设计风格",
-    "design_style_menu": "设计风格菜单"
+    "design_style_menu": "设计风格菜单",
+    "write": "写作"
   },
   "design_style": {
     "label": "设计风格",
@@ -79,7 +83,11 @@
     "created": "创建",
     "empty": "无问题显示",
     "new": "新建",
-    "edit": "编辑"
+    "edit": "编辑",
+    "create_error": "发生错误",
+    "edit_title": "编辑 Issue",
+    "new_title": "新建 Issue",
+    "title_required": "标题不能为空"
   },
   "index": {
     "title": "目录"
@@ -92,7 +100,9 @@
   },
   "layout": {
     "version": "版本",
-    "scroll_to_top": "返回顶部"
+    "scroll_to_top": "返回顶部",
+    "footer_nav": "页脚",
+    "skip_to_content": "跳到正文"
   },
   "joke": {
     "error": "加载笑话错误",
@@ -132,7 +142,11 @@
   "comment": {
     "loading_comments": "正在加载评论...",
     "error_loading_comments": "加载评论错误",
-    "avatar": "头像"
+    "avatar": "头像",
+    "add": "添加评论",
+    "added": "评论添加成功",
+    "create_error": "发生错误",
+    "placeholder": "写下评论..."
   },
   "settings": {}
 }

@@ -1,0 +1,356 @@
+diff --git a/jest.setup.js b/jest.setup.js
+index fd484bc..a8e1575 100644
+--- a/jest.setup.js
++++ b/jest.setup.js
+@@ -1,5 +1,23 @@
+ import "@testing-library/jest-dom";
+ 
++// The jsdom test environment has no web streams. Use Node's implementation
++// so the AI streaming tests can build ReadableStream/TransformStream.
++import {
++  ReadableStream,
++  TransformStream,
++  TextEncoderStream,
++} from "stream/web";
++
++for (const [name, implementation] of Object.entries({
++  ReadableStream,
++  TransformStream,
++  TextEncoderStream,
++})) {
++  if (typeof global[name] === "undefined") {
++    global[name] = implementation;
++  }
++}
++
+ // Mock next/router
+ jest.mock("next/router", () => ({
+   useRouter() {
+diff --git a/src/__tests__/api/chat.test.js b/src/__tests__/api/chat.test.js
+index 2e7fcd5..47ec6c3 100644
+--- a/src/__tests__/api/chat.test.js
++++ b/src/__tests__/api/chat.test.js
+@@ -38,12 +38,20 @@ const byteStreamOf = (chunks) =>
+     },
+   });
+ 
+-const failingStream = (error) =>
+-  new ReadableStream({
++// Mirrors the AI SDK: a provider failure is delivered as an "error" chunk
++// and the structured error reaches the handler through onError.
++const errorStreamOf = (error, options) => {
++  if (options?.onError) {
++    options.onError(error);
++  }
++  return new ReadableStream({
+     start(controller) {
+-      controller.error(error);
++      controller.enqueue({ type: "start" });
++      controller.enqueue({ type: "error", errorText: "An error occurred." });
++      controller.close();
+     },
+   });
++};
+ 
+ // Stub streamText + convertToModelMessages while exposing a minimal
+ // MessageConversionError so the handler's `isInstance` guard is testable.
+@@ -170,7 +178,11 @@ describe("/api/chat", () => {
+ 
+     streamText.mockResolvedValue({
+       toUIMessageStream: () =>
+-        byteStreamOf([{ type: "start" }, { type: "finish" }]),
++        byteStreamOf([
++          { type: "start" },
++          { type: "text-delta", id: "0", delta: "ok" },
++          { type: "finish" },
++        ]),
+     });
+ 
+     const handler = require("../../pages/api/chat").default;
+@@ -226,9 +238,10 @@ describe("/api/chat", () => {
+     streamText.mockImplementation(() => {
+       call += 1;
+       return call === 1
+-        ? { toUIMessageStream: () => failingStream(rateLimitError) }
++        ? { toUIMessageStream: (options) => errorStreamOf(rateLimitError, options) }
+         : {
+-            toUIMessageStream: () => byteStreamOf([{ type: "finish" }]),
++            toUIMessageStream: () =>
++              byteStreamOf([{ type: "text-delta", id: "0", delta: "ok" }]),
+           };
+     });
+ 
+@@ -258,7 +271,7 @@ describe("/api/chat", () => {
+       responseHeaders: {},
+     });
+     streamText.mockImplementation(() => ({
+-      toUIMessageStream: () => failingStream(rateLimitError),
++      toUIMessageStream: (options) => errorStreamOf(rateLimitError, options),
+     }));
+ 
+     const handler = require("../../pages/api/chat").default;
+@@ -276,8 +289,9 @@ describe("/api/chat", () => {
+ 
+   it("propagates non-limit provider errors without failover", async () => {
+     const { streamText } = require("ai");
++    const providerError = new Error("Provider exploded");
+     streamText.mockImplementation(() => ({
+-      toUIMessageStream: () => failingStream(new Error("Provider exploded")),
++      toUIMessageStream: (options) => errorStreamOf(providerError, options),
+     }));
+ 
+     const handler = require("../../pages/api/chat").default;
+diff --git a/src/lib/ai/__tests__/uiStreamProbe.test.js b/src/lib/ai/__tests__/uiStreamProbe.test.js
+new file mode 100644
+index 0000000..e7b1e0f
+--- /dev/null
++++ b/src/lib/ai/__tests__/uiStreamProbe.test.js
+@@ -0,0 +1,95 @@
++import {
++  isContentChunk,
++  isErrorChunk,
++  iterateChunks,
++  probeUiStream,
++} from "../uiStreamProbe";
++
++const streamOf = (chunks) =>
++  new ReadableStream({
++    start(controller) {
++      for (const chunk of chunks) controller.enqueue(chunk);
++      controller.close();
++    },
++  });
++
++describe("probeUiStream", () => {
++  it("commits at the first content chunk and buffers what came before", async () => {
++    const reader = streamOf([
++      { type: "start" },
++      { type: "start-step" },
++      { type: "text-delta", id: "0", delta: "hi" },
++      { type: "finish" },
++    ]).getReader();
++
++    const probe = await probeUiStream(reader);
++
++    expect(probe.outcome).toBe("commit");
++    expect(probe.chunks.map((chunk) => chunk.type)).toEqual([
++      "start",
++      "start-step",
++      "text-delta",
++    ]);
++  });
++
++  it("reports failover when an error chunk arrives before any content", async () => {
++    const reader = streamOf([
++      { type: "start" },
++      { type: "error", errorText: "An error occurred." },
++    ]).getReader();
++
++    const probe = await probeUiStream(reader);
++
++    expect(probe.outcome).toBe("failover");
++    expect(probe.chunks[1].type).toBe("error");
++  });
++
++  it("commits when the stream ends without content", async () => {
++    const reader = streamOf([
++      { type: "start" },
++      { type: "start-step" },
++      { type: "finish" },
++    ]).getReader();
++
++    const probe = await probeUiStream(reader);
++
++    expect(probe.outcome).toBe("commit");
++  });
++
++  it("does not treat an error chunk after content as a failover", async () => {
++    const reader = streamOf([
++      { type: "start" },
++      { type: "text-delta", id: "0", delta: "hi" },
++      { type: "error", errorText: "boom" },
++    ]).getReader();
++
++    const probe = await probeUiStream(reader);
++
++    expect(probe.outcome).toBe("commit");
++  });
++});
++
++describe("iterateChunks", () => {
++  it("re-emits the buffered chunks and then the rest of the stream", async () => {
++    const reader = streamOf([
++      { type: "text-delta", id: "1", delta: "b" },
++      { type: "finish" },
++    ]).getReader();
++
++    const collected = [];
++    for await (const chunk of iterateChunks([{ type: "start" }], reader)) {
++      collected.push(chunk.type);
++    }
++
++    expect(collected).toEqual(["start", "text-delta", "finish"]);
++  });
++});
++
++describe("chunk predicates", () => {
++  it("detects content and error chunks", () => {
++    expect(isContentChunk({ type: "text-delta" })).toBe(true);
++    expect(isContentChunk({ type: "start" })).toBe(false);
++    expect(isErrorChunk({ type: "error" })).toBe(true);
++    expect(isErrorChunk({ type: "text-delta" })).toBe(false);
++  });
++});
+diff --git a/src/lib/ai/uiStreamProbe.js b/src/lib/ai/uiStreamProbe.js
+new file mode 100644
+index 0000000..c9ed438
+--- /dev/null
++++ b/src/lib/ai/uiStreamProbe.js
+@@ -0,0 +1,79 @@
++/**
++ * Commit-point probe for a UI message chunk stream.
++ *
++ * Why this exists (verified against the AI SDK v7, not assumed):
++ *  - "start" and "start-step" chunks are emitted BEFORE the provider
++ *    request is sent. Committing on them commits to a model that has not
++ *    answered yet.
++ *  - A provider error (429 rate limit, quota, 5xx) arrives as an
++ *    {"type":"error"} CHUNK. The stream then closes normally, so
++ *    reader.read() does not reject.
++ *  - The structured error (statusCode, data.error.type, retry-after) is
++ *    only reachable through the onError callback of toUIMessageStream().
++ *
++ * So the commit point is the first CONTENT chunk. Chunks before it are
++ * buffered and flushed to the client when the commit happens.
++ */
++
++/** Chunk types that carry model output worth committing to the client. */
++export const CONTENT_CHUNK_TYPES = new Set([
++  "text-delta",
++  "reasoning-delta",
++  "tool-call",
++  "tool-input-start",
++  "tool-input-delta",
++  "source-url",
++  "source-document",
++]);
++
++export function isContentChunk(chunk) {
++  return CONTENT_CHUNK_TYPES.has(chunk?.type);
++}
++
++export function isErrorChunk(chunk) {
++  return chunk?.type === "error";
++}
++
++/**
++ * Read chunks until the commit point.
++ *
++ * @param {ReadableStreamDefaultReader} reader - Reader over UI message chunks.
++ * @returns {Promise<{outcome: "commit" | "failover", chunks: Array}>}
++ *   "commit"  - a content chunk arrived, or the stream ended.
++ *   "failover" - an error chunk arrived before any content chunk.
++ */
++export async function probeUiStream(reader) {
++  const chunks = [];
++  for (;;) {
++    const { done, value } = await reader.read();
++    if (done) {
++      return { outcome: "commit", chunks };
++    }
++    chunks.push(value);
++    if (isErrorChunk(value)) {
++      return { outcome: "failover", chunks };
++    }
++    if (isContentChunk(value)) {
++      return { outcome: "commit", chunks };
++    }
++  }
++}
++
++/**
++ * Re-emit the buffered chunks followed by the rest of the stream.
++ *
++ * @param {Array} buffered - Chunks already consumed by the probe.
++ * @param {ReadableStreamDefaultReader} reader - Reader to drain.
++ */
++export async function* iterateChunks(buffered, reader) {
++  for (const chunk of buffered) {
++    yield chunk;
++  }
++  for (;;) {
++    const { done, value } = await reader.read();
++    if (done) {
++      return;
++    }
++    yield value;
++  }
++}
+diff --git a/src/pages/api/chat.js b/src/pages/api/chat.js
+index b17d5c1..7680874 100644
+--- a/src/pages/api/chat.js
++++ b/src/pages/api/chat.js
+@@ -36,6 +36,7 @@ import {
+   recordCooldown,
+   resolveChain,
+ } from "../../lib/ai/failover";
++import { iterateChunks, probeUiStream } from "../../lib/ai/uiStreamProbe";
+ 
+ /**
+  * Chat streaming endpoint using Vercel AI SDK (Pages Router, Node runtime)
+@@ -153,22 +154,25 @@ const handler = withErrorHandling(async (req, res) => {
+         maxRetries: 0,
+       });
+ 
+-      // Same SSE pipeline as pipeUIMessageStreamToResponse, but readable
+-      // chunk-by-chunk so we can fail over before committing a response.
++      // The UI chunk stream is probed before it is converted to SSE, so a
++      // provider error can still swap the model before anything is written.
++      // The provider error arrives as an "error" chunk; the structured error
++      // (status code, error type, retry-after) only comes through onError.
++      let providerError = null;
+       const reader = result
+-        .toUIMessageStream()
+-        .pipeThrough(new JsonToSseTransformStream())
+-        .pipeThrough(new TextEncoderStream())
++        .toUIMessageStream({
++          onError: (error) => {
++            providerError = error;
++            return "An error occurred.";
++          },
++        })
+         .getReader();
+ 
+-      let firstChunk;
+-      try {
+-        // Probe: usage-limit errors reject here, before any byte reaches res.
+-        firstChunk = await reader.read();
+-      } catch (error) {
+-        const verdict = classifyProviderError(error);
++      const probe = await probeUiStream(reader);
++      if (probe.outcome === "failover") {
++        const verdict = classifyProviderError(providerError);
+         if (verdict.kind === "other") {
+-          throw error;
++          throw providerError ?? new Error("AI stream failed");
+         }
+         recordCooldown(cooldowns, candidateId, verdict, CURATED_AI_MODELS);
+         if (i === candidates.length - 1) {
+@@ -191,10 +195,15 @@ const handler = withErrorHandling(async (req, res) => {
+         "X-AI-Model": candidateId,
+         ...(fallbackFrom ? { "X-AI-Fallback-From": fallbackFrom } : {}),
+       });
+-      res.write(firstChunk.value);
++      const sseReader = ReadableStream.from(
++        iterateChunks(probe.chunks, reader),
++      )
++        .pipeThrough(new JsonToSseTransformStream())
++        .pipeThrough(new TextEncoderStream())
++        .getReader();
+       try {
+         for (;;) {
+-          const { done, value } = await reader.read();
++          const { done, value } = await sseReader.read();
+           if (done) break;
+           res.write(value);
+         }

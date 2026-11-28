@@ -22,7 +22,10 @@
     "yes": "是",
     "no": "否",
     "rows_per_page": "每頁行數",
-    "total": "總計 {{total}} 項"
+    "total": "總計 {{total}} 項",
+    "send": "送出",
+    "sending": "傳送中...",
+    "saving": "儲存中..."
   },
   "header": {
     "herohub": "HeroHub",
@@ -47,7 +50,8 @@
     "language_menu": "語言選單",
     "switch_theme": "切換主題",
     "switch_design_style": "切換設計風格",
-    "design_style_menu": "設計風格選單"
+    "design_style_menu": "設計風格選單",
+    "write": "寫作"
   },
   "design_style": {
     "label": "設計風格",
@@ -79,7 +83,11 @@
     "created": "建立",
     "empty": "無問題顯示",
     "new": "新建",
-    "edit": "編輯"
+    "edit": "編輯",
+    "create_error": "發生錯誤",
+    "edit_title": "編輯 Issue",
+    "new_title": "新增 Issue",
+    "title_required": "標題不能空白"
   },
   "index": {
     "title": "目錄"
@@ -92,7 +100,9 @@
   },
   "layout": {
     "version": "版本",
-    "scroll_to_top": "回到頂部"
+    "scroll_to_top": "回到頂部",
+    "footer_nav": "頁尾",
+    "skip_to_content": "跳到內容"
   },
   "joke": {
     "error": "加載笑話錯誤",
@@ -132,7 +142,11 @@
   "comment": {
     "loading_comments": "正在加載評論...",
     "error_loading_comments": "加載評論錯誤",
-    "avatar": "頭像"
+    "avatar": "頭像",
+    "add": "新增留言",
+    "added": "留言新增成功",
+    "create_error": "發生錯誤",
+    "placeholder": "寫下留言..."
   },
   "settings": {}
 }
