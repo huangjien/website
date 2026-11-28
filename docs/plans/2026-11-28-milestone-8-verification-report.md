@@ -102,6 +102,13 @@ For the checks above, a throwaway stub outside the repository served the public 
 - The first Workers Builds run failed with "Could not find compiled Open Next config, did you run the build command?". Cause: the dashboard had no build command, so the deploy command ran on its own. The deploy step looks for `.open-next/.build/open-next.config.edge.mjs`, which only the OpenNext build writes; its fallback compiles the Node config (`open-next.config.mjs`) and then looks for the Edge config, so the fallback can never satisfy its own check. Reproduced locally by moving `.open-next` aside and running the deploy. The dashboard build command is now `pnpm install --frozen-lockfile && pnpm exec opennextjs-cloudflare build`, with `NODE_VERSION=24`.
 - The Google provider is now optional. The credentials exist only on the old deployment, so the sign-in page offered a Google button that could not work. The provider is only added when both of its environment variables are set, and the Worker now shows GitHub only. Adding the two secrets brings Google back.
 
+## Two label bugs found on the deployed Worker
+
+- The navigation showed the raw key `header.write` because that key was never in the locale files. A scan of every `t("…")` call in the code found 14 missing keys, not just that one. All 14 now exist in `en.json` and in the six strict locales, with translations. The other 13 had a `defaultValue` fallback, so they showed English but could not be translated.
+- A new test, `src/locales/__tests__/locale-keys.test.js`, scans the source for translation keys and fails when one has no English string. A missing key can no longer reach the page.
+- `/api/author` answered 304 from the browser cache, so the navigation kept the value from before the sign-in and the Write link never appeared. The route now sends `Cache-Control: no-store`.
+- Checked on the deployed Worker with a signed-in session: the navigation reads Home, Write, Settings, About, the index lists the five articles of the page, and no raw key is visible.
+
 ## Risks that remain
 
 1. The complete sign-in flow can only be tested after the cutover. The GitHub OAuth app has one callback URL, and it points at the production hostname.
