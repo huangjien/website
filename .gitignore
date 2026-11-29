@@ -153,6 +153,7 @@ temp/
 # Cloudflare Workers (OpenNext build output, Wrangler state, local secrets)
 /.open-next/
 /.wrangler/
+/.quality-verification/
 /.dev.vars
 /.dev.vars.*
 /cloudflare-env.d.ts

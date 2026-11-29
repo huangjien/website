@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Token 管理 | AI Video Factory</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        color: #192a32;
+        background: #edf3f4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        background: #15353e;
+        color: #fff;
+      }
+      header div,
+      main {
+        max-width: 72rem;
+        margin: auto;
+        padding: 1.2rem clamp(1rem, 5vw, 3rem);
+      }
+      main {
+        padding-block: 2.5rem;
+      }
+      h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2rem, 6vw, 3.4rem);
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1.25rem;
+      }
+      section,
+      #login {
+        background: white;
+        padding: 1.4rem;
+        border: 1px solid #cad8db;
+        border-radius: 0.65rem;
+        margin-bottom: 1.25rem;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 0.75rem;
+      }
+      label {
+        display: grid;
+        gap: 0.25rem;
+      }
+      label:first-child {
+        flex: 1 1 14rem;
+      }
+      input,
+      select,
+      button,
+      textarea {
+        font: inherit;
+        border: 1px solid #829aa0;
+        border-radius: 0.35rem;
+        padding: 0.48rem 0.7rem;
+      }
+      input,
+      select,
+      textarea {
+        min-width: 0;
+        background: #fff;
+        color: inherit;
+      }
+      input[type="number"] {
+        width: 6.5rem;
+      }
+      button {
+        background: #126452;
+        border-color: #126452;
+        color: #fff;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #fff;
+        border-color: #829aa0;
+        color: #192a32;
+      }
+      button.revoke {
+        background: #fff;
+        color: #9b2633;
+        border-color: #d3a2a8;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      :focus-visible {
+        outline: 3px solid #147caa;
+        outline-offset: 3px;
+      }
+      .heading,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 0.65rem 0.75rem;
+        border-bottom: 1px solid #d7e2e4;
+      }
+      th {
+        background: #edf3f4;
+        font-weight: 600;
+      }
+      code {
+        display: block;
+        font-size: 0.75rem;
+        color: #475d64;
+      }
+      textarea {
+        width: 100%;
+        resize: vertical;
+        font-family: monospace;
+      }
+      #message {
+        color: #9b2633;
+      }
+      .active {
+        color: #126452;
+      }
+    </style>
+  </head>
+  <body>
+    <header><div>AI Video Factory</div></header>
+    <main>
+      <div class="heading">
+        <h1>Token 管理</h1>
+        <button id="logout" class="secondary" hidden>退出</button>
+      </div>
+      <form id="login">
+        <label>
+          管理员密钥
+          <input id="key" type="password" required autocomplete="off" />
+        </label>
+        <button>解锁</button>
+      </form>
+      <p id="message" role="alert"></p>
+      <div id="workspace" hidden>
+        <section>
+          <h2>签发 Token</h2>
+          <form id="create">
+            <label>
+              名称
+              <input
+                name="name"
+                required
+                maxlength="80"
+                placeholder="例如 video-sync"
+              />
+            </label>
+            <label>
+              权限
+              <select name="scope">
+                <option value="read">只读</option>
+                <option value="write">读写</option>
+              </select>
+            </label>
+            <label>
+              有效天数
+              <input
+                name="days"
+                type="number"
+                min="1"
+                max="365"
+                value="30"
+                required
+              />
+            </label>
+            <button>签发</button>
+          </form>
+        </section>
+        <section id="issued" hidden>
+          <h2>新 Token</h2>
+          <p>完整 Token 只显示一次，请保存到调用方的密钥配置。</p>
+          <textarea
+            id="secret"
+            aria-label="完整 Token"
+            readonly
+            rows="2"
+          ></textarea>
+          <div class="actions">
+            <button id="copy">复制 Token</button>
+            <button id="dismiss" class="secondary">关闭</button>
+          </div>
+          <p id="copy-status" role="status"></p>
+        </section>
+        <section>
+          <div class="heading">
+            <h2>已签发 Token</h2>
+            <button id="refresh" class="secondary">刷新</button>
+          </div>
+          <p id="empty" hidden>暂无 Token。</p>
+          <div
+            class="scroll"
+            role="region"
+            aria-label="Token 列表"
+            tabindex="0"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>名称和 ID</th>
+                  <th>权限</th>
+                  <th>到期时间</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const api = "/admin/tokens/api";
+      let key = "";
+      let session = 0;
+      const format = new Intl.DateTimeFormat("zh-CN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      function hideToken() {
+        get("secret").value = "";
+        get("copy-status").textContent = "";
+        get("issued").hidden = true;
+      }
+      function lock() {
+        session++;
+        key = "";
+        hideToken();
+        get("rows").replaceChildren();
+        get("workspace").hidden = true;
+        get("logout").hidden = true;
+        get("login").hidden = false;
+        get("key").focus();
+      }
+      async function request(path = api, method = "GET", body) {
+        const currentSession = session;
+        const response = await fetch(path, {
+          method,
+          redirect: "error",
+          headers: {
+            Authorization: "Bearer " + key,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+        const result = await response.json();
+        if (currentSession !== session) throw new Error("会话已结束");
+        if (response.status === 401) lock();
+        if (!response.ok) throw new Error(result.error || "操作失败");
+        return result;
+      }
+      async function refresh() {
+        const { items } = await request();
+        const now = Date.now() / 1000;
+        get("empty").hidden = items.length > 0;
+        const rows = items.map((item) => {
+          const row = document.createElement("tr");
+          const values = [
+            item.name,
+            item.scope === "read" ? "只读" : "读写",
+            format.format(item.expires_at * 1000),
+            item.revoked_at
+              ? "已撤销"
+              : item.expires_at <= now
+                ? "已过期"
+                : "有效",
+          ];
+          for (const value of values) row.insertCell().textContent = value;
+          const id = document.createElement("code");
+          id.textContent = item.id;
+          row.cells[0].append(id);
+          const action = row.insertCell();
+          if (!item.revoked_at && item.expires_at > now) {
+            row.cells[3].className = "active";
+            const button = document.createElement("button");
+            button.className = "revoke";
+            button.textContent = "撤销";
+            button.setAttribute("aria-label", "撤销 " + item.name);
+            button.onclick = () => {
+              if (confirm("撤销「" + item.name + "」？该 Token 将立即失效。"))
+                run(button, async () => {
+                  await request(api + "/" + item.id, "DELETE");
+                  await refresh();
+                });
+            };
+            action.append(button);
+          }
+          return row;
+        });
+        get("rows").replaceChildren(...rows);
+      }
+      async function run(button, operation) {
+        button.disabled = true;
+        get("message").textContent = "";
+        try {
+          await operation();
+        } catch (error) {
+          get("message").textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      }
+      get("login").onsubmit = (event) => {
+        event.preventDefault();
+        run(event.submitter, async () => {
+          key = get("key").value.trim();
+          get("key").value = "";
+          await refresh();
+          get("login").hidden = true;
+          get("workspace").hidden = false;
+          get("logout").hidden = false;
+          get("create").elements.name.focus();
+        });
+      };
+      get("create").onsubmit = (event) => {
+        event.preventDefault();
+        const values = new FormData(event.currentTarget);
+        run(event.submitter, async () => {
+          const { token } = await request(api, "POST", {
+            name: values.get("name").trim(),
+            scope: values.get("scope"),
+            days: Number(values.get("days")),
+          });
+          hideToken();
+          get("secret").value = token;
+          get("issued").hidden = false;
+          get("secret").focus();
+          await refresh();
+        });
+      };
+      get("refresh").onclick = (event) => run(event.currentTarget, refresh);
+      get("logout").onclick = lock;
+      get("dismiss").onclick = () => {
+        hideToken();
+        get("create").elements.name.focus();
+      };
+      get("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(get("secret").value);
+          get("copy-status").textContent = "已复制";
+        } catch {
+          get("secret").select();
+          get("copy-status").textContent = "请手动复制选中的 Token";
+        }
+      };
+    </script>
+  </body>
+</html>

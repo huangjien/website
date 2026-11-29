@@ -1,0 +1,95 @@
+# AI Video Factory Data API
+
+The standalone Cloudflare Worker serves files at
+`https://data.huangjien.com/api/v1/`. D1 stores the index and token hashes, and
+a private R2 bucket stores file contents by SHA-256.
+
+## Run locally
+
+Run the commands from the website repository root. The sync CLI uses Node.js
+and the system `file` command.
+
+```sh
+pnpm exec wrangler d1 migrations apply DB --local --config services/data-api/wrangler.jsonc
+pnpm exec wrangler dev --port 8789 --config services/data-api/wrangler.jsonc
+```
+
+In a second terminal, run the smoke test against the local Worker. It syncs
+`the-last-leaf` and `brand/icon.png`, verifies downloads and permissions, and
+revokes the temporary tokens.
+
+```sh
+node services/data-api/verify.mjs --local ~/workspace/ai-video-factory
+```
+
+## Deploy to Cloudflare
+
+Enable the account's R2 subscription under **Storage & databases → R2 →
+Overview** in the Cloudflare Dashboard before creating the bucket. Use a
+Wrangler login with access to D1, R2, Workers, and the domain. If an expired
+`CLOUDFLARE_API_TOKEN` overrides a valid Wrangler OAuth login, unset that
+variable in the deployment shell.
+
+```sh
+pnpm exec wrangler r2 bucket create ai-video-data
+pnpm exec wrangler d1 migrations apply DB --remote --config services/data-api/wrangler.jsonc
+pnpm exec wrangler deploy --config services/data-api/wrangler.jsonc
+node services/data-api/verify.mjs --remote ~/workspace/ai-video-factory
+```
+
+Create the bucket once. The configured production database is `ai-video-data`.
+Keep the bucket private. Wrangler binds the custom domain during deployment.
+
+## Manage access and sync files
+
+```sh
+node services/data-api/token.mjs --remote create website read 30
+node services/data-api/token.mjs --remote list
+node services/data-api/token.mjs --remote revoke <token-id>
+```
+
+Creation prints the plaintext token once. Store it in the caller's secret
+store and send it as `Authorization: Bearer <token>`. Create a separate
+`write` token for the sync script and load it as `DATA_API_TOKEN`. A write
+token can also read. The CLI defaults to 30 days and accepts 1–365 days. To
+rotate a token, create and verify its replacement before revoking the old ID.
+
+```sh
+node services/data-api/sync.mjs ~/workspace/ai-video-factory project the-last-leaf
+node services/data-api/sync.mjs ~/workspace/ai-video-factory asset brand/icon.png
+node services/data-api/sync.mjs ~/workspace/ai-video-factory asset
+```
+
+The sync CLI skips project images and videos, hidden entries, symlinks, and
+unchanged files. Project types are defined in `policy.mjs`. Full asset sync
+recurses under `assets/` and includes media. The per-file upload limit is
+25 MiB. Local deletions do not delete remote files.
+
+## API routes
+
+| Method         | Path relative to `/api/v1/`                   | Purpose                            |
+| -------------- | --------------------------------------------- | ---------------------------------- |
+| GET            | `health`                                      | Public liveness check              |
+| GET            | `projects`, `projects/{id}/files`, `assets`   | List records                       |
+| GET, HEAD, PUT | `projects/{id}/files/{path}`, `assets/{path}` | Download, inspect or upload a file |
+
+Lists accept `limit` (1–500) and `after`. Pass the returned `next` value as
+`after` until it is null. URL-encode file path segments individually. Uploads
+take a raw body, `Content-Length`, `Content-Type` and `X-Content-SHA256`.
+Downloads return `X-Content-SHA256` for verification.
+
+## Manage tokens in the browser
+
+The management page is at `/admin/tokens`. Set a separate, randomly generated
+administrator key with at least 32 bytes of entropy. To generate a key and save
+it in your password manager, run `openssl rand -hex 32`. Store it as a Worker
+secret using Wrangler's interactive input after deploying the updated Worker.
+
+```sh
+pnpm exec wrangler secret put TOKEN_ADMIN_SECRET --config services/data-api/wrangler.jsonc
+```
+
+For local development set `TOKEN_ADMIN_SECRET` in
+`services/data-api/.dev.vars`. The page holds the key in memory until you sign
+out or reload. Business tokens issued in the browser use the same D1 registry
+as CLI tokens.

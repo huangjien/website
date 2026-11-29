@@ -1,0 +1,195 @@
+import { tokenAdmin } from "./admin.mjs";
+import { projectMediaType, sha256, validSegment } from "./policy.mjs";
+
+const root = "/api/v1/";
+const privateHeaders = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+const json = (data, status = 200, headers = {}) =>
+  Response.json(data, { status, headers: { ...privateHeaders, ...headers } });
+const error = (code, status, headers) => json({ error: code }, status, headers);
+
+async function authorize(request, db) {
+  const match = /^Bearer ([a-f0-9]{32})\.([a-f0-9]{64})$/i.exec(
+    request.headers.get("Authorization") ?? "",
+  );
+  if (!match) return null;
+  return db
+    .prepare(
+      "SELECT scope FROM tokens WHERE id = ? AND hash = ? AND revoked_at IS NULL AND expires_at > ?",
+    )
+    .bind(
+      match[1],
+      await sha256(new TextEncoder().encode(match[2])),
+      Math.floor(Date.now() / 1000),
+    )
+    .first();
+}
+
+async function list(db, url, namespace) {
+  const after = url.searchParams.get("after") ?? "";
+  const limit = Number(url.searchParams.get("limit") ?? 100);
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 500 ||
+    after.length > 2048
+  ) {
+    return error("invalid_pagination", 400);
+  }
+  const query = namespace
+    ? db
+        .prepare(
+          "SELECT path, sha256, size, media_type FROM files WHERE namespace = ? AND path > ? ORDER BY path LIMIT ?",
+        )
+        .bind(namespace, after, limit + 1)
+    : db
+        .prepare(
+          "SELECT DISTINCT substr(namespace, 10) AS id FROM files WHERE namespace > ? AND namespace < 'projects0' ORDER BY id LIMIT ?",
+        )
+        .bind(`projects/${after}`, limit + 1);
+  const { results } = await query.all();
+  const items = results.slice(0, limit);
+  const last = items.at(-1);
+  return json({
+    items,
+    next: results.length > limit ? (last.path ?? last.id) : null,
+  });
+}
+
+async function file(request, env, namespace, path) {
+  const current = await env.DB.prepare(
+    "SELECT sha256, size, media_type FROM files WHERE namespace = ? AND path = ?",
+  )
+    .bind(namespace, path)
+    .first();
+
+  if (request.method !== "PUT") {
+    if (!current) return error("not_found", 404);
+    const key = `sha256/${current.sha256}`;
+    const object =
+      request.method === "HEAD"
+        ? await env.FILES.head(key)
+        : await env.FILES.get(key);
+    if (!object) return error("object_unavailable", 503);
+    return new Response(request.method === "HEAD" ? null : object.body, {
+      headers: {
+        ...privateHeaders,
+        "Content-Type": current.media_type,
+        "Content-Length": String(current.size),
+        "Content-Disposition": "attachment",
+        "X-Content-SHA256": current.sha256,
+      },
+    });
+  }
+
+  const suppliedType = request.headers
+    .get("Content-Type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+  const mediaType =
+    namespace === "assets"
+      ? (suppliedType ?? "application/octet-stream")
+      : projectMediaType(path);
+  if (
+    !mediaType ||
+    (namespace !== "assets" && /^(image|video)\//.test(suppliedType ?? ""))
+  ) {
+    return error("unsupported_media_type", 415);
+  }
+  if (!/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(mediaType)) {
+    return error("invalid_content_type", 400);
+  }
+  const checksum = request.headers.get("X-Content-SHA256") ?? "";
+  if (!/^[a-f0-9]{64}$/.test(checksum)) return error("invalid_checksum", 400);
+  const length = request.headers.get("Content-Length") ?? "";
+  if (!/^\d+$/.test(length)) return error("length_required", 411);
+  const size = Number(length);
+  if (size > 25 * 1024 * 1024) return error("file_too_large", 413);
+  const body = await request.arrayBuffer();
+  if (body.byteLength !== size || (await sha256(body)) !== checksum) {
+    return error("checksum_or_size_mismatch", 422);
+  }
+  const key = `sha256/${checksum}`;
+  if (!(await env.FILES.head(key))) await env.FILES.put(key, body);
+  await env.DB.prepare(
+    `INSERT INTO files (namespace, path, sha256, size, media_type) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (namespace, path) DO UPDATE SET
+       sha256 = excluded.sha256, size = excluded.size, media_type = excluded.media_type`,
+  )
+    .bind(namespace, path, checksum, size, mediaType)
+    .run();
+  return json(
+    { path, sha256: checksum, size, media_type: mediaType },
+    current ? 200 : 201,
+  );
+}
+
+async function route(request, env) {
+  const url = new URL(request.url);
+  const method = request.method;
+  if (
+    url.pathname === "/admin/tokens" ||
+    url.pathname.startsWith("/admin/tokens/")
+  ) {
+    return tokenAdmin(request, env, url.pathname);
+  }
+  if (!url.pathname.startsWith(root)) return error("not_found", 404);
+  if (url.pathname === root || url.pathname === root + "health") {
+    return method === "GET"
+      ? json({ status: "ok" })
+      : error("method_not_allowed", 405, { Allow: "GET" });
+  }
+  const token = await authorize(request, env.DB);
+  if (!token)
+    return error("unauthorized", 401, { "WWW-Authenticate": "Bearer" });
+
+  let segments;
+  try {
+    segments = url.pathname
+      .slice(root.length)
+      .split("/")
+      .map(decodeURIComponent);
+  } catch {
+    return error("invalid_path", 400);
+  }
+  if (segments.some((segment) => !validSegment(segment)))
+    return error("invalid_path", 400);
+  const [kind, project, collection] = segments;
+  const isProject = kind === "projects";
+  if (kind !== "assets" && !isProject) return error("not_found", 404);
+  if (isProject && project && collection !== "files")
+    return error("not_found", 404);
+  const namespace = isProject
+    ? project
+      ? `projects/${project}`
+      : null
+    : "assets";
+  const path = segments.slice(isProject ? 3 : 1).join("/");
+  if (path.length > 2048 || (project && isProject && project.length > 255))
+    return error("invalid_path", 400);
+  if (!path) {
+    return method === "GET"
+      ? list(env.DB, url, namespace)
+      : error("method_not_allowed", 405, { Allow: "GET" });
+  }
+  if (!["GET", "HEAD", "PUT"].includes(method))
+    return error("method_not_allowed", 405, { Allow: "GET, HEAD, PUT" });
+  if (method === "PUT" && token.scope !== "write")
+    return error("forbidden", 403);
+  return file(request, env, namespace, path);
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await route(request, env);
+    } catch (cause) {
+      const requestId = crypto.randomUUID();
+      console.error({ requestId, method: request.method, error: cause.name });
+      return json({ error: "internal_error", requestId }, 500);
+    }
+  },
+};

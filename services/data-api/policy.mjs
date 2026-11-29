@@ -1,0 +1,41 @@
+const projectTypes = new Map(
+  Object.entries({
+    md: "text/markdown",
+    yaml: "application/yaml",
+    yml: "application/yaml",
+    json: "application/json",
+    jsonl: "application/jsonl",
+    txt: "text/plain",
+    srt: "application/x-subrip",
+    vtt: "text/vtt",
+    log: "text/plain",
+    wav: "audio/wav",
+    mp3: "audio/mpeg",
+    flac: "audio/flac",
+    html: "text/html",
+    mjs: "text/javascript",
+    sh: "text/plain",
+    bak: "application/octet-stream",
+  }),
+);
+
+export function validSegment(segment) {
+  return (
+    segment.length > 0 &&
+    !segment.startsWith(".") &&
+    !/[\/\\\u0000-\u001f\u007f]/u.test(segment)
+  );
+}
+
+export function projectMediaType(path) {
+  const filename = path.split("/").at(-1);
+  if (!filename.includes(".")) return "application/octet-stream";
+  return projectTypes.get(filename.split(".").at(-1).toLowerCase());
+}
+
+export async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", value);
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
