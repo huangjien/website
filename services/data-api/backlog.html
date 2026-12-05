@@ -220,7 +220,9 @@
           </label>
           <label>
             Status
-            <select id="status"><option value="">All</option></select>
+            <select id="status">
+              <option value="">All</option>
+            </select>
           </label>
         </div>
         <p id="count" class="muted" role="status"></p>
@@ -248,7 +250,9 @@
       function loadSession() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null");
-          return saved?.v && Number.isFinite(saved.exp) && saved.exp > Date.now()
+          return saved?.v &&
+            Number.isFinite(saved.exp) &&
+            saved.exp > Date.now()
             ? saved.v
             : "";
         } catch {
@@ -264,9 +268,7 @@
       };
       const unquote = (value) => {
         const quote = value[0];
-        return quote === '"' || quote === "'"
-          ? value.slice(1, -1)
-          : value;
+        return quote === '"' || quote === "'" ? value.slice(1, -1) : value;
       };
       /**
        * Minimal parser for `schema: backlog/1`: a top-level `ideas:` list of
@@ -366,13 +368,18 @@
         if (item.note) li.append(el("p", "note", item.note));
         if (item.anchors?.length) {
           const chips = el("p", "chips");
-          for (const anchor of item.anchors) chips.append(el("span", "", anchor));
+          for (const anchor of item.anchors)
+            chips.append(el("span", "", anchor));
           li.append(chips);
         }
         if (item.content) {
           const details = el("details");
           details.append(
-            el("summary", "", "Content (" + count.format(item.content.length) + " chars)"),
+            el(
+              "summary",
+              "",
+              "Content (" + count.format(item.content.length) + " chars)",
+            ),
             el("pre", "", item.content),
           );
           li.append(details);
@@ -399,9 +406,13 @@
         const list = get("ideas");
         const restoreFocus = list.contains(document.activeElement);
         list.replaceChildren(...visible.map(card));
-        if (restoreFocus) list.querySelector("h2")?.focus({ preventScroll: true });
+        if (restoreFocus)
+          list.querySelector("h2")?.focus({ preventScroll: true });
         get("count").textContent =
-          count.format(visible.length) + " of " + count.format(ideas.length) + " ideas";
+          count.format(visible.length) +
+          " of " +
+          count.format(ideas.length) +
+          " ideas";
       }
       function lock() {
         session.abort();

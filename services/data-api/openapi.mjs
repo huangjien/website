@@ -119,7 +119,9 @@ const putResponses = {
     "`invalid_path`, `invalid_checksum` (X-Content-SHA256 is not 64 hex chars), or `invalid_content_type`.",
   ),
   401: unauthorized(),
-  403: errorResponse("Token scope is `read`; uploads need `write` (`forbidden`)."),
+  403: errorResponse(
+    "Token scope is `read`; uploads need `write` (`forbidden`).",
+  ),
   411: errorResponse("Content-Length header missing (`length_required`)."),
   413: errorResponse("Body larger than 25 MiB (`file_too_large`)."),
   415: errorResponse(
@@ -165,7 +167,10 @@ export default {
   ],
   security: [{ bearerAuth: [] }],
   tags: [
-    { name: "meta", description: "Liveness and machine-readable API description" },
+    {
+      name: "meta",
+      description: "Liveness and machine-readable API description",
+    },
     { name: "projects", description: "Per-project files" },
     { name: "backlog", description: "The backlog.yaml idea document" },
     { name: "assets", description: "Shared asset files" },
@@ -317,7 +322,10 @@ export default {
         type: "object",
         required: ["error"],
         properties: {
-          error: { type: "string", description: "Machine-readable error code." },
+          error: {
+            type: "string",
+            description: "Machine-readable error code.",
+          },
           requestId: {
             type: "string",
             format: "uuid",
