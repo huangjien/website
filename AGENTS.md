@@ -24,6 +24,8 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 
 This file contains instructions for agentic coding assistants working in this repository.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the commit message format, accessibility checks, and links to historical plans.
+
 ## Essential Commands
 
 ### Package Manager

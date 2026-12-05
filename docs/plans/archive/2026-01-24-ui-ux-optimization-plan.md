@@ -1,5 +1,7 @@
 # UI/UX 深度优化方案
 
+> 这份历史方案记录了 2026 年 1 月的界面审查和改进建议。文中的源码路径与行号对应当时的代码。
+
 ## 一、执行摘要
 
 **核心发现：**
@@ -37,29 +39,29 @@
 
 \| ID | 问题 | 位置 | 描述 | 证据 |
 \|----|------|------|------|
-\| A1 | 移动端导航菜单未实现 | [NavigationBar.js:39](file:///Users/huangjien/workspace/website/src/components/NavigationBar.js#L39) | 桌面版使用`lg:flex hidden`隐藏移动端导航，移动端无汉堡菜单 | `lg:flex items-center gap-2 hidden` |
-\| A2 | 固定底部输入框遮挡内容 | [ai.js:305](file:///Users/huangjien/workspace/website/src/pages/ai.js#L305) | AI页面底部固定输入框`fixed bottom-0`，消息区域底部无足够padding导致内容被遮挡 | `pb-28` padding可能不足 |
-\| A3 | 表格在移动端水平滚动 | [settings.js:129](file:///Users/huangjien/workspace/website/src/pages/settings.js#L129) | Settings表格未设置`overflow-x-auto`，小屏幕下可能出现水平滚动 | 仅`overflow-auto` |
-\| A4 | 键盘导航焦点指示不明显 | 全局 | Button组件缺少明显的focus状态样式，`ring-2`太细 | [button.jsx:6](file:///Users/huangjien/workspace/website/src/components/ui/button.jsx#L6) |
-\| A5 | 加载状态不明确 | [QuestionTabs.js:22](file:///Users/huangjien/workspace/website/src/components/QuestionTabs.js#L22) | 仅显示"Loading..."文本，无骨架屏或加载动画 | 文本仅显示 |
-\| A6 | 错误反馈位置不明确 | [ai.js:163](file:///Users/huangjien/workspace/website/src/pages/ai.js#L163) | 错误仅`console.error`，用户无感知 | 无UI错误显示 |
+\| A1 | 移动端导航菜单未实现 | `src/components/NavigationBar.js#L39` | 桌面版使用`lg:flex hidden`隐藏移动端导航，移动端无汉堡菜单 | `lg:flex items-center gap-2 hidden` |
+\| A2 | 固定底部输入框遮挡内容 | `src/pages/ai.js#L305` | AI页面底部固定输入框`fixed bottom-0`，消息区域底部无足够padding导致内容被遮挡 | `pb-28` padding可能不足 |
+\| A3 | 表格在移动端水平滚动 | `src/pages/settings.js#L129` | Settings表格未设置`overflow-x-auto`，小屏幕下可能出现水平滚动 | 仅`overflow-auto` |
+\| A4 | 键盘导航焦点指示不明显 | 全局 | Button组件缺少明显的focus状态样式，`ring-2`太细 | `src/components/ui/button.jsx#L6` |
+\| A5 | 加载状态不明确 | `src/components/QuestionTabs.js#L22` | 仅显示"Loading..."文本，无骨架屏或加载动画 | 文本仅显示 |
+\| A6 | 错误反馈位置不明确 | `src/pages/ai.js#L163` | 错误仅`console.error`，用户无感知 | 无UI错误显示 |
 
 ### 中优先级
 
 \| ID | 问题 | 位置 | 描述 |
 \|----|------|------|
-\| M1 | 分页控件触摸目标过小 | [IssueList.js:144](file:///Users/huangjien/workspace/website/src/components/IssueList.js#L144) | Previous/Next按钮`px-3 py-1.5`，小于44x44px最小触摸目标 |
-\| M2 | 设置表格行高不一致 | [settings.js:147](file:///Users/huangjien/workspace/website/src/pages/settings.js#L147) | 使用`p-3`固定行高，内容多时可能拥挤 |
-\| M3 | 对话框关闭无焦点陷阱 | [dialog.jsx:21](file:///Users/huangjien/workspace/website/src/components/ui/dialog.jsx#L21) | 关闭后焦点未返回触发元素 |
-\| M4 | 语言切换无视觉反馈 | [LanguageSwitch.js:69](file:///Users/huangjien/workspace/website/src/components/LanguageSwitch.js#L69) | 选中项仅显示✓，无背景高亮 |
-\| M5 | AI响应消息无时间戳 | [ai.js:275](file:///Users/huangjien/workspace/website/src/pages/ai.js#L275) | 消息列表未显示发送/接收时间 |
+\| M1 | 分页控件触摸目标过小 | `src/components/IssueList.js#L144` | Previous/Next按钮`px-3 py-1.5`，小于44x44px最小触摸目标 |
+\| M2 | 设置表格行高不一致 | `src/pages/settings.js#L147` | 使用`p-3`固定行高，内容多时可能拥挤 |
+\| M3 | 对话框关闭无焦点陷阱 | `src/components/ui/dialog.jsx#L21` | 关闭后焦点未返回触发元素 |
+\| M4 | 语言切换无视觉反馈 | `src/components/LanguageSwitch.js#L69` | 选中项仅显示✓，无背景高亮 |
+\| M5 | AI响应消息无时间戳 | `src/pages/ai.js#L275` | 消息列表未显示发送/接收时间 |
 
 ### 低优先级
 
 \| ID | 问题 | 位置 | 描述 |
 \|----|------|------|
-\| L1 | Joke组件与上下文无关 | [IssueList.js:125](file:///Users/huangjien/workspace/website/src/components/IssueList.js#L125) | Joke组件在IssueList中显示，功能关联性弱 |
-\| L2 | 滚动到顶部按钮动画过慢 | [layout.js:44](file:///Users/huangjien/workspace/website/src/pages/layout.js#L44) | `animate-slide-up` 300ms，可优化至200ms |
+\| L1 | Joke组件与上下文无关 | `src/components/IssueList.js#L125` | Joke组件在IssueList中显示，功能关联性弱 |
+\| L2 | 滚动到顶部按钮动画过慢 | `src/pages/layout.js#L44` | `animate-slide-up` 300ms，可优化至200ms |
 
 ---
 
@@ -69,7 +71,7 @@
 
 #### 移动端汉堡菜单
 
-**位置：** [NavigationBar.js](file:///Users/huangjien/workspace/website/src/components/NavigationBar.js)
+**位置：** `src/components/NavigationBar.js`
 
 **方案：**
 
@@ -262,7 +264,7 @@ if (error) {
 
 #### 按钮组件增强
 
-**位置：** [button.jsx](file:///Users/huangjien/workspace/website/src/components/ui/button.jsx)
+**位置：** `src/components/ui/button.jsx`
 
 **优化：**
 

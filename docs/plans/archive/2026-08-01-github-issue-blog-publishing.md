@@ -1,5 +1,7 @@
 # GitHub Issue Blog Publishing Implementation Plan
 
+> This historical plan describes the original allowlisted-author proposal. [Milestone 8](../2026-11-28-milestone-8-verification-report.md#phase-39-any-signed-in-user-can-add-an-article) changed publishing to allow any signed-in user.
+
 > **For implementation:** Execute task-by-task with TDD and independent review before commit.
 
 **Goal:** Allow an explicitly authorized author to compose Markdown in the website, publish it as a GitHub Issue with the `blog` label, and immediately surface the new article on the homepage.

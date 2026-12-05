@@ -125,6 +125,12 @@ docs: update API endpoint documentation
 - Use shadcn/ui components for UI elements
 - Follow the existing theme tokens in `globals.css`
 
+### Accessibility
+
+- Use semantic HTML, a logical heading order, and accessible names for interactive controls.
+- Check keyboard navigation, visible focus, and focus restoration when dialogs close.
+- Check color contrast and provide meaningful alt text for informative images.
+
 ### Testing
 
 - Write unit tests for all new components and utilities
@@ -168,6 +174,13 @@ src/
 2. Add translations to all other locale files
 3. Update `src/locales/resources.js` if needed
 4. Test the translations in the UI
+
+## Historical Plans
+
+- [Codebase improvement plan](docs/plans/archive/2026-02-13-codebase-improvement-plan.md)
+- [UI/UX optimization plan](docs/plans/archive/2026-01-24-ui-ux-optimization-plan.md)
+- [Resilient image delivery design](docs/plans/archive/2026-01-30-resilient-image-delivery-design.md)
+- [GitHub Issue blog publishing plan](docs/plans/archive/2026-08-01-github-issue-blog-publishing.md)
 
 ## Reporting Issues
 

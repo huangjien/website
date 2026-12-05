@@ -1,5 +1,7 @@
 # Website Codebase Improvement Plan
 
+> This historical proposal records the codebase priorities discussed in February 2026. See [the roadmap](../../../ROADMAP.md) for subsequent project milestones.
+
 ## Phase 1: Critical Bug Fixes (High Priority)
 
 1. Fix typos in `src/components/ai-elements/response.jsx`:
