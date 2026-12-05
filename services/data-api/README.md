@@ -60,8 +60,8 @@ node services/data-api/sync.mjs ~/workspace/ai-video-factory asset brand/icon.pn
 node services/data-api/sync.mjs ~/workspace/ai-video-factory asset
 ```
 
-The sync CLI skips project images and videos, hidden entries, symlinks, and
-unchanged files. Project types are defined in `policy.mjs`. Full asset sync
+The sync CLI skips project images, videos, and WAV, MP3, and FLAC files, as well as hidden
+entries, symlinks, and unchanged files. Project types are defined in `policy.mjs`. Full asset sync
 recurses under `assets/` and includes media. The per-file upload limit is
 25 MiB. Local deletions do not delete remote files.
 

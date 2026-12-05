@@ -86,7 +86,6 @@ try {
 
   let after = "";
   let count = 0;
-  let audio = false;
   const prefix = `projects/${project}/files`;
   do {
     const page = await request(
@@ -96,8 +95,7 @@ try {
     assert.equal(page.status, 200);
     const { items, next } = await page.json();
     for (const item of items) {
-      assert.doesNotMatch(item.path, /\.(png|jpe?g|mp4|webm)$/i);
-      audio ||= /\.(wav|mp3)$/i.test(item.path);
+      assert.doesNotMatch(item.path, /\.(png|jpe?g|mp4|webm|wav|mp3|flac)$/i);
       const path = item.path.split("/").map(encodeURIComponent).join("/");
       await verifyFile(
         `${prefix}/${path}`,
@@ -110,7 +108,6 @@ try {
     after = next;
   } while (after !== null);
   assert.equal(count, repeat.unchanged);
-  assert.ok(audio);
   await verifyFile(`assets/${asset}`, `assets/${asset}`, reader);
   assert.equal((await request("projects", null)).status, 401);
   assert.equal(
