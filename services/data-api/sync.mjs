@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join, resolve, sep } from "node:path";
-import { projectMediaType, validSegment } from "./policy.mjs";
+import { isMediaSidecar, projectMediaType, validSegment } from "./policy.mjs";
 
 const [, , sourceRoot, kind, target] = process.argv;
 const token = process.env.DATA_API_TOKEN;
@@ -92,6 +92,15 @@ for await (const { absolute, parts } of stat.isDirectory()
   ? files(source, project ? [] : pieces)
   : [{ absolute: source, parts: pieces }]) {
   const path = parts.join("/");
+  if (project && parts.includes("runs")) {
+    // Pipeline run records and render artifacts are local state.
+    summary.skipped++;
+    continue;
+  }
+  if (project && isMediaSidecar(path)) {
+    summary.skipped++;
+    continue;
+  }
   if (project && !projectMediaType(path)) {
     summary.skipped++;
     continue;

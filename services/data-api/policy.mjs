@@ -30,6 +30,16 @@ export function projectMediaType(path) {
   return projectTypes.get(filename.split(".").at(-1).toLowerCase());
 }
 
+// Cache sidecars written next to media/image files (e.g.
+// `scene_1.wav.json`, `scene_10.cache.json`); useful locally,
+// meaningless once uploaded.
+const mediaSidecar =
+  /\.(wav|mp3|flac|mp4|webm|mov|png|jpg|jpeg)\.json$|\.cache\.json$/i;
+
+export function isMediaSidecar(path) {
+  return mediaSidecar.test(path);
+}
+
 export async function sha256(value) {
   const digest = await crypto.subtle.digest("SHA-256", value);
   return Array.from(new Uint8Array(digest), (byte) =>
