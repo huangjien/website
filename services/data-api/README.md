@@ -104,6 +104,14 @@ filter by file path, preview text files up to 1 MiB, play stored audio, and
 download original files. The page keeps the token in memory until you lock it
 or reload.
 
+## Browse assets
+
+Open [the assets browser](https://data.huangjien.com/assets) and unlock it
+with a business token. A read-only token is sufficient. Shared assets are one
+flat namespace under `assets/`, so the page lists paths with size and media
+type, filters by path, and downloads originals. The page keeps the token in
+memory until you lock it or reload.
+
 ## View the backlog
 
 Open [the backlog viewer](https://data.huangjien.com/backlog) and unlock it

@@ -1,3 +1,4 @@
+import assetsPage from "./assets.html";
 import projectsPage from "./projects.html";
 import backlogPage from "./backlog.html";
 import openapi from "./openapi.mjs";
@@ -155,6 +156,19 @@ async function route(request, env) {
   if (url.pathname === "/backlog" || url.pathname === "/backlog/") {
     return method === "GET"
       ? new Response(backlogPage, {
+          headers: {
+            ...privateHeaders,
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Security-Policy":
+              "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            "Referrer-Policy": "no-referrer",
+          },
+        })
+      : error("method_not_allowed", 405, { Allow: "GET" });
+  }
+  if (url.pathname === "/assets" || url.pathname === "/assets/") {
+    return method === "GET"
+      ? new Response(assetsPage, {
           headers: {
             ...privateHeaders,
             "Content-Type": "text/html; charset=utf-8",

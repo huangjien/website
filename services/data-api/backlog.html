@@ -192,6 +192,8 @@
         <nav>
           <a href="/projects">Projects</a>
           ·
+          <a href="/assets">Assets</a>
+          ·
           <a href="/admin/tokens">Manage tokens</a>
         </nav>
       </div>
@@ -220,7 +222,6 @@
             Status
             <select id="status"><option value="">All</option></select>
           </label>
-          <button id="download" class="secondary">Download backlog.yaml</button>
         </div>
         <p id="count" class="muted" role="status"></p>
         <ul id="ideas"></ul>
@@ -339,8 +340,11 @@
         const statuses = [...new Set(ideas.map((item) => item.status || "?"))];
         const all = el("option", "", "All");
         all.value = "";
+        const candidate = el("option", "", "candidate");
+        candidate.value = "candidate";
         select.replaceChildren(
           all,
+          candidate,
           ...statuses.map((status) => el("option", "", status)),
         );
       }
@@ -378,9 +382,14 @@
       function draw() {
         const filter = get("search").value.trim().toLowerCase();
         const status = get("status").value;
+        const matchesStatus = (item) =>
+          !status ||
+          (status === "candidate"
+            ? ["idea", "proposed"].includes(item.status || "?")
+            : (item.status || "?") === status);
         const visible = ideas.filter(
           (item) =>
-            (!status || (item.status || "?") === status) &&
+            matchesStatus(item) &&
             (!filter ||
               [item.id, item.topic, item.note, ...(item.anchors ?? [])]
                 .join("\n")
@@ -488,23 +497,6 @@
           load(session.signal, null);
         }
       }
-      get("download").onclick = async (event) => {
-        const button = event.currentTarget;
-        button.disabled = true;
-        try {
-          const blob = await (await request(session.signal)).blob();
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = "backlog.yaml";
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        } catch (error) {
-          showError(error);
-        } finally {
-          button.disabled = false;
-        }
-      };
       get("search").oninput = draw;
       get("status").oninput = draw;
       get("lock").onclick = () => {
