@@ -67,11 +67,13 @@ recurses under `assets/` and includes media. The per-file upload limit is
 
 ## API routes
 
-| Method         | Path relative to `/api/v1/`                   | Purpose                            |
-| -------------- | --------------------------------------------- | ---------------------------------- |
-| GET            | `health`                                      | Public liveness check              |
-| GET            | `projects`, `projects/{id}/files`, `assets`   | List records                       |
-| GET, HEAD, PUT | `projects/{id}/files/{path}`, `assets/{path}` | Download, inspect or upload a file |
+| Method         | Path relative to `/api/v1/`                   | Purpose                                                     |
+| -------------- | --------------------------------------------- | ----------------------------------------------------------- |
+| GET            | `health`                                      | Public liveness check                                       |
+| GET            | `openapi.json`                                | OpenAPI 3.1 spec for this API                               |
+| GET            | `projects`, `projects/{id}/files`, `assets`   | List records                                                |
+| GET, HEAD, PUT | `projects/{id}/files/{path}`, `assets/{path}` | Download, inspect or upload a file                          |
+| GET, HEAD, PUT | `backlog`                                     | Read, inspect or replace the single `backlog.yaml` document |
 
 Lists accept `limit` (1–500) and `after`. Pass the returned `next` value as
 `after` until it is null. URL-encode file path segments individually. Uploads
@@ -93,3 +95,28 @@ For local development set `TOKEN_ADMIN_SECRET` in
 `services/data-api/.dev.vars`. The page holds the key in memory until you sign
 out or reload. Business tokens issued in the browser use the same D1 registry
 as CLI tokens.
+
+## Browse projects
+
+Open [the project browser](https://data.huangjien.com/projects) and unlock it
+with a business token. A read-only token is sufficient. Search by project ID,
+filter by file path, preview text files up to 1 MiB, play stored audio, and
+download original files. The page keeps the token in memory until you lock it
+or reload.
+
+## View the backlog
+
+Open [the backlog viewer](https://data.huangjien.com/backlog) and unlock it
+with a business token. It renders each idea in `backlog.yaml` as a card
+(topic, status, dates, note, anchors, collapsible content), with search and a
+status filter. The page remembers the token in `localStorage` for a sliding
+30-minute session, so reloads stay unlocked; **Lock** clears it. Replace the
+document from a machine with a write token:
+
+```sh
+SHA=$(shasum -a 256 ~/workspace/ai-video-factory/backlog.yaml | awk '{print $1}')
+curl -X PUT -H "Authorization: Bearer $DATA_API_TOKEN" \
+  -H "Content-Type: application/yaml" -H "X-Content-SHA256: $SHA" \
+  --data-binary @~/workspace/ai-video-factory/backlog.yaml \
+  https://data.huangjien.com/api/v1/backlog
+```

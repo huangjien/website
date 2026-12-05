@@ -1,3 +1,6 @@
+import projectsPage from "./projects.html";
+import backlogPage from "./backlog.html";
+import openapi from "./openapi.mjs";
 import { tokenAdmin } from "./admin.mjs";
 import { projectMediaType, sha256, validSegment } from "./policy.mjs";
 
@@ -136,15 +139,53 @@ async function route(request, env) {
   ) {
     return tokenAdmin(request, env, url.pathname);
   }
+  if (url.pathname === "/projects" || url.pathname === "/projects/") {
+    return method === "GET"
+      ? new Response(projectsPage, {
+          headers: {
+            ...privateHeaders,
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Security-Policy":
+              "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            "Referrer-Policy": "no-referrer",
+          },
+        })
+      : error("method_not_allowed", 405, { Allow: "GET" });
+  }
+  if (url.pathname === "/backlog" || url.pathname === "/backlog/") {
+    return method === "GET"
+      ? new Response(backlogPage, {
+          headers: {
+            ...privateHeaders,
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Security-Policy":
+              "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            "Referrer-Policy": "no-referrer",
+          },
+        })
+      : error("method_not_allowed", 405, { Allow: "GET" });
+  }
   if (!url.pathname.startsWith(root)) return error("not_found", 404);
   if (url.pathname === root || url.pathname === root + "health") {
     return method === "GET"
       ? json({ status: "ok" })
       : error("method_not_allowed", 405, { Allow: "GET" });
   }
+  if (url.pathname === root + "openapi.json") {
+    return method === "GET"
+      ? json(openapi)
+      : error("method_not_allowed", 405, { Allow: "GET" });
+  }
   const token = await authorize(request, env.DB);
   if (!token)
     return error("unauthorized", 401, { "WWW-Authenticate": "Bearer" });
+  if (url.pathname === root + "backlog") {
+    if (!["GET", "HEAD", "PUT"].includes(method))
+      return error("method_not_allowed", 405, { Allow: "GET, HEAD, PUT" });
+    if (method === "PUT" && token.scope !== "write")
+      return error("forbidden", 403);
+    return file(request, env, "backlog", "backlog.yaml");
+  }
 
   let segments;
   try {

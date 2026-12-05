@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Projects | AI Video Factory</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        color: #192a32;
+        background: #edf3f4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        background: #15353e;
+        color: white;
+      }
+      header div,
+      main {
+        max-width: 92rem;
+        margin: auto;
+        padding: 1.1rem clamp(1rem, 4vw, 3rem);
+      }
+      main {
+        padding-block: 2.25rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.16rem;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: inherit;
+      }
+      .bar {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.8rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      form {
+        display: flex;
+        gap: 0.7rem;
+        flex-wrap: wrap;
+        align-items: end;
+        max-width: 33rem;
+        margin-block: 1rem;
+      }
+      form label {
+        flex: 1 1 17rem;
+      }
+      label {
+        display: grid;
+        gap: 0.3rem;
+        font-weight: 600;
+      }
+      input,
+      button {
+        font: inherit;
+      }
+      input {
+        width: 100%;
+        min-width: 0;
+        padding: 0.55rem 0.7rem;
+        border: 1px solid #829aa0;
+        border-radius: 0.35rem;
+      }
+      button {
+        color: #fff;
+        background: #126452;
+        border: 1px solid #126452;
+        border-radius: 0.35rem;
+        padding: 0.55rem 0.7rem;
+        cursor: pointer;
+      }
+      button.secondary {
+        color: #192a32;
+        background: white;
+        border-color: #829aa0;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      :focus-visible {
+        outline: 3px solid #147caa;
+        outline-offset: 2px;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(12rem, 1fr) minmax(15rem, 1.3fr) minmax(
+            0,
+            2fr
+          );
+        gap: 1rem;
+      }
+      section {
+        min-width: 0;
+        background: white;
+        border: 1px solid #cad8db;
+        border-radius: 0.65rem;
+        padding: 1rem;
+      }
+      section label {
+        margin-top: 0.75rem;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0;
+        max-height: 62vh;
+        overflow: auto;
+      }
+      li + li {
+        border-top: 1px solid #e0e8ea;
+      }
+      li button {
+        display: block;
+        color: inherit;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        width: 100%;
+        overflow-wrap: anywhere;
+      }
+      li button:hover {
+        background: #edf3f4;
+      }
+      li button[aria-pressed="true"] {
+        background: #d5ebe4;
+        color: #064936;
+        font-weight: 650;
+      }
+      small,
+      .muted {
+        color: #475d64;
+      }
+      small {
+        display: block;
+        font-variant-numeric: tabular-nums;
+      }
+      pre {
+        overflow: auto;
+        max-height: 66vh;
+        background: #f2f6f7;
+        padding: 1rem;
+        border-radius: 0.35rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      audio {
+        width: 100%;
+        margin-top: 1rem;
+      }
+      #error {
+        min-height: 1.5em;
+        color: #9b2633;
+      }
+      @media (max-width: 58rem) {
+        .workspace {
+          grid-template-columns: 1fr 1fr;
+        }
+        #viewer {
+          grid-column: 1 / -1;
+        }
+      }
+      @media (max-width: 37rem) {
+        .workspace {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        ul {
+          max-height: 18rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <strong>AI Video Factory</strong>
+        <nav>
+          <a href="/backlog">Backlog</a>
+          ·
+          <a href="/admin/tokens">Manage tokens</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="bar">
+        <h1>Projects</h1>
+        <button id="lock" class="secondary" hidden>Lock</button>
+      </div>
+      <form id="login">
+        <label>
+          Data API token
+          <input id="token" type="password" autocomplete="off" required />
+        </label>
+        <button>Unlock projects</button>
+      </form>
+      <p id="error" role="alert"></p>
+      <div id="workspace" class="workspace" hidden>
+        <section aria-labelledby="catalog">
+          <h2 id="catalog">Project catalog</h2>
+          <label>
+            Search projects
+            <input id="search-projects" type="search" />
+          </label>
+          <p id="project-count" class="muted" role="status"></p>
+          <ul id="project-list"></ul>
+        </section>
+        <section aria-labelledby="files-title">
+          <h2 id="files-title">Project files</h2>
+          <label>
+            Filter files
+            <input id="search-files" type="search" disabled />
+          </label>
+          <p id="file-count" class="muted" role="status">Select a project.</p>
+          <ul id="file-list"></ul>
+        </section>
+        <section id="viewer" aria-labelledby="file-title">
+          <div class="bar">
+            <h2 id="file-title">File preview</h2>
+            <button id="download" class="secondary" hidden>Download</button>
+          </div>
+          <p id="file-status" class="muted" role="status">Select a file.</p>
+          <pre id="preview" hidden></pre>
+          <audio id="audio" controls hidden></audio>
+        </section>
+      </div>
+    </main>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const api = "/api/v1/projects";
+      const count = new Intl.NumberFormat();
+      let token = "",
+        session = new AbortController(),
+        project = "",
+        selection = "",
+        projects = [],
+        files = [],
+        objectUrl = "";
+      function clearPreview() {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = "";
+        get("audio").removeAttribute("src");
+        get("audio").load();
+        get("audio").hidden = true;
+        get("preview").textContent = "";
+        get("preview").hidden = get("download").hidden = true;
+        get("file-title").textContent = "File preview";
+        get("file-status").textContent = "Select a file.";
+        selection = "";
+      }
+      function lock() {
+        session.abort();
+        session = new AbortController();
+        token = project = "";
+        projects = files = [];
+        clearPreview();
+        get("search-projects").value = get("search-files").value = "";
+        get("search-files").disabled = true;
+        get("file-count").textContent = "Select a project.";
+        get("project-list").replaceChildren();
+        get("file-list").replaceChildren();
+        get("workspace").hidden = get("lock").hidden = true;
+        get("login").hidden = false;
+        get("token").focus();
+      }
+      async function request(path, signal) {
+        const response = await fetch(path, {
+          headers: { Authorization: "Bearer " + token },
+          signal,
+          redirect: "error",
+        });
+        if (response.status === 401 && !signal.aborted) {
+          lock();
+          const message = "This token is invalid, expired, or revoked.";
+          get("error").textContent = message;
+          throw new Error(message);
+        }
+        if (!response.ok)
+          throw new Error(
+            "Request failed (HTTP " + response.status + "). Try again.",
+          );
+        return response;
+      }
+      async function list(path, signal) {
+        const items = [];
+        let after = "";
+        do {
+          const page = await (
+            await request(
+              path + "?limit=500&after=" + encodeURIComponent(after),
+              signal,
+            )
+          ).json();
+          items.push(...page.items);
+          after = page.next;
+        } while (after !== null);
+        return items;
+      }
+      function render(id, items, selected, select, label, search, status) {
+        const filter = get(search).value.trim().toLowerCase();
+        const visible = items.filter((item) =>
+          label(item).toLowerCase().includes(filter),
+        );
+        const container = get(id);
+        const restoreFocus = container.contains(document.activeElement);
+        const fragment = document.createDocumentFragment();
+        for (const item of visible) {
+          const li = document.createElement("li");
+          const button = document.createElement("button");
+          const text = label(item);
+          button.textContent = text;
+          button.setAttribute("aria-pressed", String(text === selected));
+          button.onclick = () => select(item);
+          li.append(button);
+          fragment.append(li);
+        }
+        container.replaceChildren(fragment);
+        if (restoreFocus)
+          container
+            .querySelector('[aria-pressed="true"]')
+            ?.focus({ preventScroll: true });
+        get(status).textContent =
+          count.format(visible.length) + " of " + count.format(items.length);
+      }
+      const drawProjects = () =>
+        render(
+          "project-list",
+          projects,
+          project,
+          selectProject,
+          (item) => item.id,
+          "search-projects",
+          "project-count",
+        );
+      const drawFiles = () =>
+        render(
+          "file-list",
+          files,
+          selection,
+          selectFile,
+          (item) => item.path,
+          "search-files",
+          "file-count",
+        );
+      const projectPath = (id) => api + "/" + encodeURIComponent(id) + "/files";
+      const filePath = (id, path) =>
+        projectPath(id) +
+        "/" +
+        path.split("/").map(encodeURIComponent).join("/");
+      function showError(error) {
+        if (error.name !== "AbortError")
+          get("error").textContent = error.message;
+      }
+      async function selectProject(item) {
+        project = item.id;
+        const signal = session.signal;
+        clearPreview();
+        files = [];
+        get("error").textContent = "";
+        get("search-files").value = "";
+        get("search-files").disabled = true;
+        drawProjects();
+        drawFiles();
+        get("files-title").textContent = item.id;
+        get("file-count").textContent = "Loading files…";
+        try {
+          const result = await list(projectPath(item.id), signal);
+          if (signal.aborted || project !== item.id) return;
+          files = result;
+          get("search-files").disabled = false;
+          drawFiles();
+        } catch (error) {
+          if (project === item.id)
+            get("file-count").textContent = "Unable to load files.";
+          showError(error);
+        }
+      }
+      async function selectFile(item) {
+        clearPreview();
+        selection = item.path;
+        const id = project;
+        const signal = session.signal;
+        drawFiles();
+        get("file-title").textContent = item.path;
+        get("error").textContent = "";
+        get("file-status").textContent = count.format(item.size) + " bytes";
+        const path = filePath(id, item.path);
+        get("download").hidden = false;
+        get("download").onclick = async (event) => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          try {
+            const blob = await (await request(path, signal)).blob();
+            if (signal.aborted) return;
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = item.path.split("/").at(-1);
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (error) {
+            showError(error);
+          } finally {
+            button.disabled = false;
+          }
+        };
+        const audio = item.media_type.startsWith("audio/");
+        const text = /^(text\/|application\/(jsonl?|yaml|x-subrip)$)/.test(
+          item.media_type,
+        );
+        if (!audio && (!text || item.size > 1024 * 1024)) {
+          get("file-status").textContent += " · Download to open";
+          return;
+        }
+        try {
+          const response = await request(path, signal);
+          const content = audio ? await response.blob() : await response.text();
+          if (signal.aborted || project !== id || selection !== item.path)
+            return;
+          if (audio) {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = URL.createObjectURL(content);
+            get("audio").src = objectUrl;
+            get("audio").hidden = false;
+          } else {
+            get("preview").textContent = content;
+            get("preview").hidden = false;
+          }
+        } catch (error) {
+          if (project === id && selection === item.path) showError(error);
+        }
+      }
+      get("search-projects").oninput = drawProjects;
+      get("search-files").oninput = drawFiles;
+      get("lock").onclick = () => {
+        lock();
+        get("error").textContent = "";
+      };
+      get("login").onsubmit = async (event) => {
+        event.preventDefault();
+        const button = event.submitter;
+        const signal = session.signal;
+        token = get("token").value.trim();
+        get("token").value = "";
+        get("error").textContent = "";
+        button.disabled = true;
+        try {
+          projects = await list(api, signal);
+          if (signal.aborted) return;
+          get("login").hidden = true;
+          get("workspace").hidden = get("lock").hidden = false;
+          drawProjects();
+          get("search-projects").focus();
+        } catch (error) {
+          showError(error);
+        } finally {
+          button.disabled = false;
+        }
+      };
+    </script>
+  </body>
+</html>

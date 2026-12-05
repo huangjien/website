@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Backlog | AI Video Factory</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        color: #192a32;
+        background: #edf3f4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        background: #15353e;
+        color: white;
+      }
+      header div,
+      main {
+        max-width: 60rem;
+        margin: auto;
+        padding: 1.1rem clamp(1rem, 4vw, 3rem);
+      }
+      main {
+        padding-block: 2.25rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.16rem;
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: inherit;
+      }
+      .bar {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.8rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .controls {
+        margin-block: 1rem;
+      }
+      .controls label {
+        flex: 0 1 16rem;
+      }
+      form {
+        display: flex;
+        gap: 0.7rem;
+        flex-wrap: wrap;
+        align-items: end;
+        max-width: 33rem;
+        margin-block: 1rem;
+      }
+      form label {
+        flex: 1 1 17rem;
+      }
+      label {
+        display: grid;
+        gap: 0.3rem;
+        font-weight: 600;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+      }
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+        padding: 0.55rem 0.7rem;
+        border: 1px solid #829aa0;
+        border-radius: 0.35rem;
+        background: white;
+      }
+      button {
+        color: #fff;
+        background: #126452;
+        border: 1px solid #126452;
+        border-radius: 0.35rem;
+        padding: 0.55rem 0.7rem;
+        cursor: pointer;
+      }
+      button.secondary {
+        color: #192a32;
+        background: white;
+        border-color: #829aa0;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      :focus-visible {
+        outline: 3px solid #147caa;
+        outline-offset: 2px;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0;
+        display: grid;
+        gap: 0.9rem;
+      }
+      .card {
+        background: white;
+        border: 1px solid #cad8db;
+        border-radius: 0.65rem;
+        padding: 1rem;
+      }
+      .meta {
+        color: #475d64;
+        margin: 0.4rem 0 0;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .note {
+        margin: 0.6rem 0 0;
+        overflow-wrap: anywhere;
+      }
+      .badge {
+        align-self: start;
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid #829aa0;
+        background: #f2f6f7;
+        white-space: nowrap;
+        font-weight: 600;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding: 0;
+        margin: 0.6rem 0 0;
+      }
+      .chips span {
+        background: #d5ebe4;
+        color: #064936;
+        border-radius: 999px;
+        padding: 0.1rem 0.6rem;
+        font-size: 0.88em;
+      }
+      details {
+        margin-top: 0.6rem;
+      }
+      summary {
+        cursor: pointer;
+        color: #126452;
+        font-weight: 600;
+      }
+      pre {
+        overflow: auto;
+        max-height: 60vh;
+        background: #f2f6f7;
+        padding: 1rem;
+        border-radius: 0.35rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      small,
+      .muted {
+        color: #475d64;
+      }
+      #error {
+        min-height: 1.5em;
+        color: #9b2633;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <strong>AI Video Factory</strong>
+        <nav>
+          <a href="/projects">Projects</a>
+          ·
+          <a href="/admin/tokens">Manage tokens</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="bar">
+        <h1>Backlog</h1>
+        <button id="lock" class="secondary" hidden>Lock</button>
+      </div>
+      <form id="login">
+        <label>
+          Data API token
+          <input id="token" type="password" autocomplete="off" required />
+        </label>
+        <button>Unlock backlog</button>
+      </form>
+      <p id="error" role="alert"></p>
+      <div id="workspace" hidden>
+        <p id="file-meta" class="muted" role="status"></p>
+        <div class="bar controls">
+          <label>
+            Search
+            <input id="search" type="search" />
+          </label>
+          <label>
+            Status
+            <select id="status"><option value="">All</option></select>
+          </label>
+          <button id="download" class="secondary">Download backlog.yaml</button>
+        </div>
+        <p id="count" class="muted" role="status"></p>
+        <ul id="ideas"></ul>
+      </div>
+    </main>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const api = "/api/v1/backlog";
+      const count = new Intl.NumberFormat();
+      let token = "",
+        session = new AbortController(),
+        ideas = [],
+        schema = "",
+        digest = "",
+        bytes = 0;
+      const STORE_KEY = "data-api-backlog-session";
+      const SESSION_MS = 30 * 60 * 1000;
+      function saveSession() {
+        localStorage.setItem(
+          STORE_KEY,
+          JSON.stringify({ v: token, exp: Date.now() + SESSION_MS }),
+        );
+      }
+      function loadSession() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null");
+          return saved?.v && Number.isFinite(saved.exp) && saved.exp > Date.now()
+            ? saved.v
+            : "";
+        } catch {
+          localStorage.removeItem(STORE_KEY);
+          return "";
+        }
+      }
+      const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+      const unquote = (value) => {
+        const quote = value[0];
+        return quote === '"' || quote === "'"
+          ? value.slice(1, -1)
+          : value;
+      };
+      /**
+       * Minimal parser for `schema: backlog/1`: a top-level `ideas:` list of
+       * two-space-indented entries whose keys sit at four spaces, `anchors`
+       * is a six-space dash list, and `content: |` holds an indented block
+       * scalar. Anything unexpected aborts parsing; the caller falls back to
+       * showing the raw YAML.
+       */
+      function parseBacklog(text) {
+        const lines = text.split("\n");
+        const schemaLine = lines.find((line) => /^schema: ?/.test(line));
+        let i = lines.findIndex((line) => line === "ideas:");
+        if (i < 0) throw new Error("no ideas list");
+        i++;
+        const itemStart = /^ {2}- id:(.*)$/;
+        const keyLine = /^ {4}([A-Za-z][\w]*):(.*)$/;
+        const anchorLine = /^ {6}- (.+)$/;
+        const ideas = [];
+        while (i < lines.length) {
+          const header = itemStart.exec(lines[i]);
+          if (!header) {
+            i++;
+            continue;
+          }
+          const item = { id: unquote(header[1].trim()), anchors: [] };
+          let key = "id";
+          let block = false;
+          let quote = "";
+          const closeQuote = (value) => {
+            if (quote && value.endsWith(quote)) {
+              quote = "";
+              return value.slice(0, -1);
+            }
+            return value;
+          };
+          i++;
+          while (i < lines.length && !itemStart.test(lines[i])) {
+            const line = lines[i];
+            const kv = keyLine.exec(line);
+            const anchor = anchorLine.exec(line);
+            const indent = line.match(/^ */)[0].length;
+            if (kv) {
+              key = kv[1];
+              const raw = kv[2].trim();
+              block = ["|", "|-", ">", ">-"].includes(raw);
+              if (key === "anchors" && !raw) item.anchors = [];
+              else if (/^["']/.test(raw)) {
+                quote = raw[0];
+                item[key] = closeQuote(raw.slice(1));
+              } else item[key] = block ? "" : raw;
+            } else if (/^\s*$/.test(line) && !block) {
+              // skip
+            } else if (block && (/^\s*$/.test(line) || indent >= 6)) {
+              item[key] += (item[key] ? "\n" : "") + line.slice(6);
+            } else if (anchor) {
+              block = quote = "";
+              item.anchors.push(unquote(anchor[1].trim()));
+            } else if (!block && indent >= 6) {
+              item[key] = closeQuote((item[key] + " " + line.trim()).trim());
+            } else {
+              throw new Error("unexpected line " + (i + 1) + ": " + line);
+            }
+            i++;
+          }
+          ideas.push(item);
+        }
+        return { schema: schemaLine ? schemaLine.slice(8).trim() : "", ideas };
+      }
+      function drawStatuses() {
+        const select = get("status");
+        const statuses = [...new Set(ideas.map((item) => item.status || "?"))];
+        const all = el("option", "", "All");
+        all.value = "";
+        select.replaceChildren(
+          all,
+          ...statuses.map((status) => el("option", "", status)),
+        );
+      }
+      function card(item) {
+        const li = el("li", "card");
+        const head = el("div", "bar");
+        head.append(
+          el("h2", "", item.topic || item.id),
+          el("span", "badge", item.status || "?"),
+        );
+        li.append(head);
+        const facts = [
+          item.created ? "created " + item.created : "",
+          item.drafted_at ? "drafted " + item.drafted_at.slice(0, 10) : "",
+          item.lang,
+          item.source ? "source " + item.source : "",
+        ].filter(Boolean);
+        if (facts.length) li.append(el("p", "meta", facts.join(" · ")));
+        if (item.note) li.append(el("p", "note", item.note));
+        if (item.anchors?.length) {
+          const chips = el("p", "chips");
+          for (const anchor of item.anchors) chips.append(el("span", "", anchor));
+          li.append(chips);
+        }
+        if (item.content) {
+          const details = el("details");
+          details.append(
+            el("summary", "", "Content (" + count.format(item.content.length) + " chars)"),
+            el("pre", "", item.content),
+          );
+          li.append(details);
+        }
+        return li;
+      }
+      function draw() {
+        const filter = get("search").value.trim().toLowerCase();
+        const status = get("status").value;
+        const visible = ideas.filter(
+          (item) =>
+            (!status || (item.status || "?") === status) &&
+            (!filter ||
+              [item.id, item.topic, item.note, ...(item.anchors ?? [])]
+                .join("\n")
+                .toLowerCase()
+                .includes(filter)),
+        );
+        const list = get("ideas");
+        const restoreFocus = list.contains(document.activeElement);
+        list.replaceChildren(...visible.map(card));
+        if (restoreFocus) list.querySelector("h2")?.focus({ preventScroll: true });
+        get("count").textContent =
+          count.format(visible.length) + " of " + count.format(ideas.length) + " ideas";
+      }
+      function lock() {
+        session.abort();
+        session = new AbortController();
+        token = "";
+        localStorage.removeItem(STORE_KEY);
+        ideas = [];
+        get("search").value = "";
+        const all = el("option", "", "All");
+        all.value = "";
+        get("status").replaceChildren(all);
+        get("ideas").replaceChildren();
+        get("workspace").hidden = get("lock").hidden = true;
+        get("login").hidden = false;
+        get("token").focus();
+      }
+      function showError(error) {
+        if (error.name !== "AbortError")
+          get("error").textContent = error.message;
+      }
+      async function request(signal) {
+        const response = await fetch(api, {
+          headers: { Authorization: "Bearer " + token },
+          signal,
+          redirect: "error",
+        });
+        if (response.status === 401 && !signal.aborted) {
+          lock();
+          const message = "This token is invalid, expired, or revoked.";
+          get("error").textContent = message;
+          throw new Error(message);
+        }
+        if (!response.ok)
+          throw new Error(
+            "Request failed (HTTP " + response.status + "). Try again.",
+          );
+        saveSession();
+        return response;
+      }
+      async function load(signal, button) {
+        get("error").textContent = "";
+        if (button) button.disabled = true;
+        try {
+          const response = await request(signal);
+          const text = await response.text();
+          if (signal.aborted) return;
+          bytes = Number(response.headers.get("Content-Length")) || 0;
+          digest = response.headers.get("X-Content-SHA256") ?? "";
+          let parsed;
+          try {
+            parsed = parseBacklog(text);
+          } catch (cause) {
+            parsed = null;
+          }
+          ideas = parsed?.ideas ?? [];
+          schema = parsed?.schema ?? "";
+          get("file-meta").textContent =
+            "backlog.yaml · " +
+            count.format(bytes) +
+            " bytes" +
+            (digest ? " · sha256 " + digest.slice(0, 12) + "…" : "") +
+            (schema ? " · " + schema : "");
+          if (!ideas.length) {
+            get("workspace").hidden = get("lock").hidden = false;
+            get("file-meta").textContent +=
+              " — could not parse; showing raw YAML";
+            const pre = el("pre", "", text);
+            get("workspace").append(pre);
+          } else {
+            drawStatuses();
+            draw();
+            get("login").hidden = true;
+            get("workspace").hidden = get("lock").hidden = false;
+            get("search").focus();
+          }
+        } catch (error) {
+          showError(error);
+        } finally {
+          if (button) button.disabled = false;
+        }
+      }
+      async function unlock(event) {
+        event.preventDefault();
+        const button = event.submitter;
+        token = get("token").value.trim();
+        get("token").value = "";
+        await load(session.signal, button);
+      }
+      {
+        const saved = loadSession();
+        if (saved) {
+          token = saved;
+          load(session.signal, null);
+        }
+      }
+      get("download").onclick = async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const blob = await (await request(session.signal)).blob();
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "backlog.yaml";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) {
+          showError(error);
+        } finally {
+          button.disabled = false;
+        }
+      };
+      get("search").oninput = draw;
+      get("status").oninput = draw;
+      get("lock").onclick = () => {
+        lock();
+        get("error").textContent = "";
+      };
+      get("login").onsubmit = unlock;
+    </script>
+  </body>
+</html>
