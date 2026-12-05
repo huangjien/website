@@ -1,6 +1,8 @@
 import React from "react";
+import { MdCheck, MdContentCopy } from "react-icons/md";
 import * as Accordion from "./ui/accordion";
 import Badge from "./ui/badge";
+import Button from "./ui/button";
 import { useTranslation } from "react-i18next";
 import { Comment } from "./Comment";
 import { sanitizeMarkdown } from "../lib/markdown-utils";
@@ -9,8 +11,24 @@ import { MarkdownContent } from "./MarkdownContent";
 
 export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
   const { t } = useTranslation();
+  const [copied, setCopied] = React.useState(false);
+  const copyTimer = React.useRef(null);
+
+  React.useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   if (!issue) return null;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(issue.body ?? "");
+      setCopied(true);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable (insecure context or denied permission);
+      // keep the previous state rather than faking success.
+    }
+  };
 
   const sanitizedBody = sanitizeMarkdown(issue.body);
   const commentsData = Array.isArray(issue.commentsData)
@@ -71,6 +89,29 @@ export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
           </Accordion.Trigger>
         </Accordion.Header>
         <Accordion.Content className='px-6 pb-6'>
+          <div className='flex justify-end'>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon'
+              data-testid='issue-copy'
+              aria-label={t("copy_button.copy_to_clipboard", {
+                defaultValue: "Copy to clipboard",
+              })}
+              title={
+                copied
+                  ? t("copy_button.copied", { defaultValue: "Copied!" })
+                  : undefined
+              }
+              onClick={handleCopy}
+            >
+              {copied ? (
+                <MdCheck size='1.25rem' aria-hidden='true' />
+              ) : (
+                <MdContentCopy size='1.25rem' aria-hidden='true' />
+              )}
+            </Button>
+          </div>
           <div className='prose prose-stone dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-muted-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline'>
             <MarkdownContent>{sanitizedBody}</MarkdownContent>
           </div>

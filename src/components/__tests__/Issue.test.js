@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { Issue } from "../Issue";
 import userEvent from "@testing-library/user-event";
 
@@ -31,6 +31,8 @@ jest.mock("remark-gfm", () => ({}));
 // Mock react-icons
 jest.mock("react-icons/md", () => ({
   MdComment: () => <div data-testid='comment-icon' />,
+  MdContentCopy: () => <div data-testid='copy-icon' />,
+  MdCheck: () => <div data-testid='copied-icon' />,
 }));
 
 // Mock Comment component to avoid dependency on HeroUI within Comment
@@ -280,5 +282,105 @@ describe("Issue Component", () => {
     expect(markdownContent.textContent).toContain(
       "https://github.com/user-attachments/assets/abcdef12-3456-7890-abcd-ef1234567890",
     );
+  });
+
+  describe("copy button", () => {
+    let originalNavigator;
+    const setupClipboard = (writeText) => {
+      originalNavigator = window.navigator;
+      Object.defineProperty(window, "navigator", {
+        value: { ...window.navigator, clipboard: { writeText } },
+        configurable: true,
+        writable: true,
+      });
+    };
+
+    afterEach(() => {
+      if (originalNavigator) {
+        Object.defineProperty(window, "navigator", {
+          value: originalNavigator,
+          configurable: true,
+          writable: true,
+        });
+        originalNavigator = undefined;
+      }
+      jest.useRealTimers();
+    });
+
+    it("probe navigator identity", () => {
+      setupClipboard(jest.fn());
+      console.log(
+        "PROBE9",
+        "window read:",
+        window.navigator.clipboard.writeText.name,
+        "| bare read:",
+        navigator.clipboard.writeText.name,
+        "| stable:",
+        window.navigator.clipboard === window.navigator.clipboard,
+        "| window===global:",
+        window === globalThis.window,
+        "| navigator===global.navigator:",
+        window.navigator === globalThis.navigator,
+      );
+    });
+
+    it("copies the issue body to the clipboard", async () => {
+      const writeText = jest.fn().mockResolvedValue();
+      const user = userEvent.setup();
+      setupClipboard(writeText);
+
+      render(<Issue issue={mockIssue} open />);
+
+      await user.click(screen.getByTestId("issue-copy"));
+
+      expect(writeText).toHaveBeenCalledWith(mockIssue.body);
+      expect(screen.getByTestId("copied-icon")).toBeInTheDocument();
+      expect(screen.queryByTestId("copy-icon")).not.toBeInTheDocument();
+    });
+
+    it("copies an empty string when the issue has no body", async () => {
+      const writeText = jest.fn().mockResolvedValue();
+      const user = userEvent.setup();
+      setupClipboard(writeText);
+
+      render(<Issue issue={{ ...mockIssue, body: null }} open />);
+
+      await user.click(screen.getByTestId("issue-copy"));
+
+      expect(writeText).toHaveBeenCalledWith("");
+    });
+
+    it("reverts to the copy icon after two seconds", async () => {
+      jest.useFakeTimers();
+      const writeText = jest.fn().mockResolvedValue();
+      setupClipboard(writeText);
+
+      render(<Issue issue={mockIssue} open />);
+
+      fireEvent.click(screen.getByTestId("issue-copy"));
+      await act(async () => {});
+      expect(screen.getByTestId("copied-icon")).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(2000);
+      });
+
+      expect(screen.getByTestId("copy-icon")).toBeInTheDocument();
+      expect(screen.queryByTestId("copied-icon")).not.toBeInTheDocument();
+    });
+
+    it("keeps the copy icon when the clipboard rejects", async () => {
+      const writeText = jest.fn().mockRejectedValue(new Error("denied"));
+      const user = userEvent.setup();
+      setupClipboard(writeText);
+
+      render(<Issue issue={mockIssue} open />);
+
+      await user.click(screen.getByTestId("issue-copy"));
+
+      expect(writeText).toHaveBeenCalledWith(mockIssue.body);
+      expect(screen.getByTestId("copy-icon")).toBeInTheDocument();
+      expect(screen.queryByTestId("copied-icon")).not.toBeInTheDocument();
+    });
   });
 });

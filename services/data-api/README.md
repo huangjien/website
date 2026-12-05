@@ -60,6 +60,15 @@ node services/data-api/sync.mjs ~/workspace/ai-video-factory asset brand/icon.pn
 node services/data-api/sync.mjs ~/workspace/ai-video-factory asset
 ```
 
+`restore.mjs` pulls in the other direction — rebuild a factory checkout from
+the index (a `read` token suffices):
+
+```sh
+node services/data-api/restore.mjs ~/workspace/ai-video-factory asset
+node services/data-api/restore.mjs ~/workspace/ai-video-factory project the-last-leaf
+node services/data-api/restore.mjs ~/workspace/ai-video-factory all
+```
+
 The sync CLI skips project images, videos, and WAV, MP3, and FLAC files, as well as hidden
 entries, symlinks, and unchanged files. Project types are defined in `policy.mjs`. Full asset sync
 recurses under `assets/` and includes media. The per-file upload limit is
