@@ -21,9 +21,18 @@ set -e
 
 # 0. Node version gate.
 REQUIRED_NODE="$(tr -cd '0-9' < .nvmrc | cut -c1-2)"
-ACTUAL_NODE="$(node -p 'process.versions.node.split(".")[0]')"
+ACTUAL_NODE="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo none)"
+# Shells, GUIs, and harness terminals that never ran 'fnm use' sit on the
+# system or Homebrew Node. Switch this hook process via fnm before refusing,
+# so a commit from any context runs against the .nvmrc version. The gate
+# still refuses when the required version cannot be obtained.
+if [ "$REQUIRED_NODE" != "$ACTUAL_NODE" ] && command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --shell bash 2>/dev/null)"
+  fnm use >/dev/null 2>&1 || true
+  ACTUAL_NODE="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo none)"
+fi
 if [ "$REQUIRED_NODE" != "$ACTUAL_NODE" ]; then
-  echo "Node $REQUIRED_NODE is required (.nvmrc), found $(node -v)."
+  echo "Node $REQUIRED_NODE is required (.nvmrc), found $(node -v 2>/dev/null || echo 'no node on PATH')."
   echo "Run 'fnm use' in the repository to switch, then commit again."
   exit 1
 fi
