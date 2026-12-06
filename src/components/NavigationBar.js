@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
-import { BiCog, BiDetail, BiEditAlt, BiHome } from "react-icons/bi";
+import { BiCog, BiDetail, BiEditAlt, BiHome, BiTable } from "react-icons/bi";
 import Login from "./Login";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -14,6 +14,7 @@ import { useAuthorCapability } from "../lib/useAuthorCapability";
 
 const NAV_ITEMS = [
   { href: "/", icon: BiHome, key: "header.home" },
+  { href: "/model-prices", icon: BiTable, key: "header.prices" },
   { href: "/admin/settings", icon: BiCog, key: "header.admin" },
   { href: "/about", icon: BiDetail, key: "header.about" },
 ];

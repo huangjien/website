@@ -32,6 +32,7 @@
     "home": "Главная",
     "settings": "Настройки",
     "about": "Информация",
+    "prices": "Цены",
     "login_username": "Имя пользователя",
     "login_token": "Токен",
     "login_username_placeholder": "Введите ваше имя пользователя GitHub",

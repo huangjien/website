@@ -32,6 +32,7 @@
     "home": "홈",
     "settings": "설정",
     "about": "정보",
+    "prices": "가격",
     "login_username": "사용자 이름",
     "login_token": "토큰",
     "login_username_placeholder": "GitHub 사용자 이름을 입력하세요",

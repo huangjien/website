@@ -56,6 +56,7 @@ jest.mock("react-icons/bi", () => {
       React.createElement("div", { "data-testid": "detail-icon" }),
     BiEditAlt: () => React.createElement("div", { "data-testid": "edit-icon" }),
     BiHome: () => React.createElement("div", { "data-testid": "home-icon" }),
+    BiTable: () => React.createElement("div", { "data-testid": "table-icon" }),
   };
 });
 

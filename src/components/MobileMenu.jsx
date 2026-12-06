@@ -8,6 +8,7 @@ import {
   BiDetail,
   BiEditAlt,
   BiMenu,
+  BiTable,
   BiX,
 } from "react-icons/bi";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -85,6 +86,17 @@ export const MobileMenu = ({ canPublish = false }) => {
           >
             <Link href='/about' className='w-full'>
               <BiDetail size='1.2em' aria-hidden='true' /> {t("header.about")}
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            className='flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground transition-all duration-fast ease-out'
+            onSelect={handleClose}
+            role='menuitem'
+            asChild
+          >
+            <Link href='/model-prices' className='w-full'>
+              <BiTable size='1.2em' aria-hidden='true' />{" "}
+              {t("header.prices", { defaultValue: "Prices" })}
             </Link>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
