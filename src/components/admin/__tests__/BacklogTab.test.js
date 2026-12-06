@@ -29,7 +29,7 @@ const ideas = [
     id: "idea-2",
     topic: "Podcast feed",
     status: "idea",
-    note: "Weekly episodes",
+    note: "原文链接：https://zh.wikisource.org/zh-hans/聊齋志異/第12卷#毛大福",
     source: "manual",
     links: [{ label: "yt-en", url: "https://example.com/feed" }],
     judge: {
@@ -132,7 +132,7 @@ describe("BacklogTab", () => {
     render(<BacklogTab />);
 
     const input = screen.getByTestId("input");
-    fireEvent.change(input, { target: { value: "episodes" } });
+    fireEvent.change(input, { target: { value: "wikisource" } });
 
     expect(screen.getAllByText("Podcast feed").length).toBeGreaterThan(0);
     expect(screen.queryAllByText("Video factory")).toHaveLength(0);

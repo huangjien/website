@@ -24,6 +24,44 @@ const STATUS_VARIANT = {
  * searchable, status-filterable cards.
  * @returns {JSX.Element} The rendered backlog tab.
  */
+/**
+ * Split text into strings and anchor elements for bare http(s) URLs.
+ * Trailing CJK/ASCII punctuation stays outside the link.
+ * @param {string} text
+ * @returns {Array<string|JSX.Element>} Alternating text/link segments.
+ */
+const URL_PATTERN = /https?:\/\/\S+/g;
+function linkifySegments(text) {
+  const segments = [];
+  let cursor = 0;
+  for (const match of text.matchAll(URL_PATTERN)) {
+    let url = match[0];
+    while (url && /[)）.,;:!?"'】」』。，；、！？]$/.test(url)) {
+      url = url.slice(0, -1);
+    }
+    const start = match.index;
+    if (start > cursor) {
+      segments.push(text.slice(cursor, start));
+    }
+    segments.push(
+      <a
+        key={url}
+        href={url}
+        target='_blank'
+        rel='noopener noreferrer'
+        className='text-primary hover:underline break-all'
+      >
+        {url}
+      </a>,
+    );
+    cursor = start + url.length;
+  }
+  if (cursor < text.length) {
+    segments.push(text.slice(cursor));
+  }
+  return segments;
+}
+
 export default function BacklogTab() {
   const { t } = useTranslation();
   const [filterValue, setFilterValue] = useState("");
@@ -152,7 +190,9 @@ export default function BacklogTab() {
               </p>
             )}
             {idea.note && (
-              <p className='text-sm mt-2 text-foreground/90'>{idea.note}</p>
+              <p className='text-sm mt-2 text-foreground/90'>
+                {linkifySegments(idea.note)}
+              </p>
             )}
             {Array.isArray(idea.anchors) && idea.anchors.length > 0 && (
               <div className='flex flex-wrap gap-1 mt-2'>
