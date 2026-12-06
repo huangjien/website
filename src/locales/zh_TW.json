@@ -224,8 +224,7 @@
       "status_all": "全部",
       "empty": "沒有待辦事項",
       "parse_error": "無法解析待辦文件。",
-      "content": "內容",
-      "status_candidate": "候選（想法 + 已提議）"
+      "content": "內容"
     },
     "projects": {
       "files_for": "{{id}} 的檔案",

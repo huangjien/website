@@ -224,8 +224,7 @@
       "status_all": "الكل",
       "empty": "لا توجد مهام معلقة",
       "parse_error": "تعذّر تحليل مستند المهام المعلقة.",
-      "content": "المحتوى",
-      "status_candidate": "مرشح (فكرة + مقترح)"
+      "content": "المحتوى"
     },
     "projects": {
       "files_for": "ملفات {{id}}",

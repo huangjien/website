@@ -72,10 +72,29 @@ describe("BacklogTab", () => {
     expect(screen.getAllByText("render").length).toBeGreaterThan(0);
   });
 
-  it("collapses long content behind a details element", () => {
+  it("sorts ideas newest first by updated date", () => {
     load({
       schema: "backlog/1",
-      ideas: [{ ...ideas[1], content: "line one\nline two" }],
+      ideas: [
+        { id: "old", topic: "Old idea", status: "idea", created: "2026-01-15" },
+        { id: "new", topic: "New idea", status: "idea", created: "2026-12-01" },
+        { id: "mid", topic: "Mid idea", status: "idea", updated: "2026-06-01" },
+      ],
+      parseError: null,
+    });
+    render(<BacklogTab />);
+
+    expect(
+      [...screen.getAllByTestId("backlog-card")].map(
+        (card) => card.querySelector("h3").textContent,
+      ),
+    ).toEqual(["New idea", "Mid idea", "Old idea"]);
+  });
+
+  it("renders idea content as markdown behind a details element", () => {
+    load({
+      schema: "backlog/1",
+      ideas: [{ ...ideas[1], content: "## Layer one\n- point" }],
       parseError: null,
     });
     const { container } = render(<BacklogTab />);
@@ -83,7 +102,10 @@ describe("BacklogTab", () => {
     const details = container.querySelector("details");
     expect(details).not.toBeNull();
     expect(details).not.toHaveAttribute("open");
-    expect(details.textContent).toContain("line one");
+    // Content renders through the markdown renderer, not a raw <pre>.
+    expect(details.querySelector("[data-testid=markdown]")).not.toBeNull();
+    expect(details.textContent).toContain("Layer one");
+    expect(details.querySelector("pre")).toBeNull();
   });
 
   it("filters by status through the select", () => {

@@ -224,8 +224,7 @@
       "status_all": "Todos",
       "empty": "No hay elementos en el backlog",
       "parse_error": "No se pudo analizar el documento del backlog.",
-      "content": "Contenido",
-      "status_candidate": "Candidato (idea + propuesto)"
+      "content": "Contenido"
     },
     "projects": {
       "files_for": "Archivos en {{id}}",

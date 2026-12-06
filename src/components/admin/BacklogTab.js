@@ -8,6 +8,7 @@ import Input from "../ui/input";
 import EmptyState from "../EmptyState";
 import { Select, SelectItem } from "../ui/select";
 import { fetchAdminResource } from "../../lib/useAdminResource";
+import { MarkdownContent } from "../MarkdownContent";
 import { TabError, TabLoading } from "./TabStates";
 
 const STATUS_VARIANT = {
@@ -44,7 +45,17 @@ export default function BacklogTab() {
     { wait: 500 },
   );
 
-  const ideas = useMemo(() => data?.ideas || [], [data]);
+  // Newest first: updated date wins, created date is the fallback;
+  // ideas without dates keep their document order (stable sort).
+  const ideas = useMemo(() => {
+    const list = data?.ideas || [];
+    const timeOf = (idea) => {
+      const raw = idea?.updated || idea?.created || "";
+      const parsed = Date.parse(raw);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    };
+    return [...list].sort((a, b) => timeOf(b) - timeOf(a));
+  }, [data]);
   const statuses = useMemo(
     () => [...new Set(ideas.map((item) => item.status || "?"))],
     [ideas],
@@ -101,9 +112,7 @@ export default function BacklogTab() {
               setStatus(next);
             }}
           >
-            <SelectItem value='candidate'>
-              {t("admin.backlog.status_candidate")}
-            </SelectItem>
+            <SelectItem value='candidate'>candidate</SelectItem>
             <SelectItem value=''>{t("admin.backlog.status_all")}</SelectItem>
             {statuses.map((item) => (
               <SelectItem key={item} value={item}>
@@ -162,9 +171,11 @@ export default function BacklogTab() {
                 <summary className='text-sm text-muted-foreground cursor-pointer'>
                   {t("admin.backlog.content")}
                 </summary>
-                <pre className='mt-2 whitespace-pre-wrap text-sm text-foreground/90'>
-                  {idea.content}
-                </pre>
+                <div className='mt-2 max-h-[50vh] overflow-auto rounded-md bg-muted/40 p-3'>
+                  <MarkdownContent className='prose prose-sm prose-stone dark:prose-invert max-w-none'>
+                    {idea.content}
+                  </MarkdownContent>
+                </div>
               </details>
             )}
           </article>

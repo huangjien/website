@@ -224,8 +224,7 @@
       "status_all": "Gach",
       "empty": "Níl aon mhíreanna backlog ann",
       "parse_error": "Ní fhéadfaí an doiciméad backlog a pharsáil.",
-      "content": "Inneachar",
-      "status_candidate": "Iarrthóir (smaoineamh + beartaithe)"
+      "content": "Inneachar"
     },
     "projects": {
       "files_for": "Comhaid in {{id}}",
