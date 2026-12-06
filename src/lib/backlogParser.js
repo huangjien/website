@@ -5,10 +5,11 @@ const unquote = (value) => {
 
 /**
  * Minimal parser for `schema: backlog/1`: a top-level `ideas:` list of
- * two-space-indented entries whose keys sit at four spaces, `anchors`
- * is a six-space dash list, and `content: |` holds an indented block
- * scalar. Anything unexpected aborts parsing; parseBacklogSafe turns
- * that into an error envelope.
+ * two-space-indented entries whose keys sit at four spaces, `anchors` and
+ * `links` are six-space dash lists, a six-space `subkey: value` block under
+ * an empty-valued key (e.g. `judge:`) becomes a nested object, and
+ * `content: |` holds an indented block scalar. Anything unexpected aborts
+ * parsing; parseBacklogSafe turns that into an error envelope.
  */
 export function parseBacklog(text) {
   const lines = text.split("\n");
@@ -26,8 +27,9 @@ export function parseBacklog(text) {
       i++;
       continue;
     }
-    const item = { id: unquote(header[1].trim()), anchors: [] };
+    const item = { id: unquote(header[1].trim()), anchors: [], links: [] };
     let key = "id";
+    let nested = null;
     let block = false;
     let quote = "";
     const closeQuote = (value) => {
@@ -42,13 +44,18 @@ export function parseBacklog(text) {
       const line = lines[i];
       const kv = keyLine.exec(line);
       const anchor = anchorLine.exec(line);
+      const sub = nested ? /^ {6}([A-Za-z_][\w]*): ?(.*)$/.exec(line) : null;
       const indent = line.match(/^ */)[0].length;
       if (kv) {
         key = kv[1];
         const raw = kv[2].trim();
         block = ["|", "|-", ">", ">-"].includes(raw);
-        if (key === "anchors" && !raw) item.anchors = [];
-        else if (/^["']/.test(raw)) {
+        nested = null;
+        if ((key === "anchors" || key === "links") && !raw) item[key] = [];
+        else if (!raw && !block) {
+          item[key] = {};
+          nested = key;
+        } else if (/^["']/.test(raw)) {
           quote = raw[0];
           item[key] = closeQuote(raw.slice(1));
         } else item[key] = block ? "" : raw;
@@ -56,9 +63,14 @@ export function parseBacklog(text) {
         // skip
       } else if (block && (/^\s*$/.test(line) || indent >= 6)) {
         item[key] += (item[key] ? "\n" : "") + line.slice(6);
+      } else if (nested && sub) {
+        item[nested][sub[1]] = sub[2].trim();
+      } else if (nested && indent >= 6) {
+        throw new Error("unexpected nested line " + (i + 1) + ": " + line);
       } else if (anchor) {
         block = quote = "";
-        item.anchors.push(unquote(anchor[1].trim()));
+        if (key === "links") item.links.push(unquote(anchor[1].trim()));
+        else item.anchors.push(unquote(anchor[1].trim()));
       } else if (!block && indent >= 6) {
         item[key] = closeQuote((item[key] + " " + line.trim()).trim());
       } else {

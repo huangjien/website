@@ -5,12 +5,21 @@ ideas:
   - id: idea-1
     status: idea
     topic: Search revamp
+    source: harvest:docs/plans/revamp.md
     note: "Quoted note: with colon"
     created: 2026-01-02
     updated: 2026-02-03
+    judge:
+      score: 47
+      rank: 47
+      eligible: true
+      judged_at: 2026-12-06T11:43:55.198Z
     anchors:
       - "issue-1"
       - issue-2
+    links:
+      - https://example.com/spec
+      - https://example.com/notes
     content: |
       First line of content.
 
@@ -57,6 +66,18 @@ describe("parseBacklog", () => {
     const { ideas } = parseBacklog(fixture);
 
     expect(ideas[0].anchors).toEqual(["issue-1", "issue-2"]);
+    expect(ideas[0].links).toEqual([
+      "https://example.com/spec",
+      "https://example.com/notes",
+    ]);
+    expect(ideas[0].source).toBe("harvest:docs/plans/revamp.md");
+    expect(ideas[0].judge).toEqual({
+      score: "47",
+      rank: "47",
+      eligible: "true",
+      judged_at: "2026-12-06T11:43:55.198Z",
+    });
+    expect(ideas[2].links).toEqual([]);
     expect(ideas[1].anchors).toEqual(["anchor-x"]);
     // inline `[]` stays a raw string — faithful to the ported worker parser
     expect(ideas[2].anchors).toBe("[]");

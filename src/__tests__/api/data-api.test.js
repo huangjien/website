@@ -107,7 +107,7 @@ describe("/api/data-api/backlog", () => {
 
   it("returns parsed ideas with null parseError", async () => {
     dataApiFetch.mockResolvedValueOnce(
-      "schema: backlog/1\nideas:\n  - id: a\n    status: idea\n",
+      "schema: backlog/1\nideas:\n  - id: a\n    status: idea\n    source: manual\n    links:\n      - https://example.com/a\n",
     );
 
     const res = await call(handlers.backlog);
@@ -117,7 +117,15 @@ describe("/api/data-api/backlog", () => {
     expect(res.getHeader("Cache-Control")).toBe("no-store");
     const data = JSON.parse(res._getData());
     expect(data.schema).toBe("backlog/1");
-    expect(data.ideas).toEqual([{ id: "a", status: "idea", anchors: [] }]);
+    expect(data.ideas).toEqual([
+      {
+        id: "a",
+        status: "idea",
+        anchors: [],
+        links: ["https://example.com/a"],
+        source: "manual",
+      },
+    ]);
     expect(data.parseError).toBeNull();
   });
 

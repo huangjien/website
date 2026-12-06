@@ -30,6 +30,13 @@ const ideas = [
     topic: "Podcast feed",
     status: "idea",
     note: "Weekly episodes",
+    source: "manual",
+    links: ["https://example.com/feed"],
+    judge: {
+      score: "47",
+      rank: "47",
+      judged_at: "2026-12-06T11:43:55.198Z",
+    },
   },
 ];
 

@@ -166,6 +166,47 @@ export default function BacklogTab() {
                 ))}
               </div>
             )}
+            {idea.source && (
+              <p className='text-xs text-muted-foreground mt-2 break-all'>
+                source: {idea.source}
+              </p>
+            )}
+            {idea.judge &&
+              typeof idea.judge === "object" &&
+              (idea.judge.score || idea.judge.rank || idea.judge.judged_at) && (
+                <div className='flex flex-wrap gap-1 mt-2'>
+                  {idea.judge.score && (
+                    <span className='text-xs rounded-full bg-muted px-2 py-0.5 text-muted-foreground'>
+                      score {idea.judge.score}
+                    </span>
+                  )}
+                  {idea.judge.rank && (
+                    <span className='text-xs rounded-full bg-muted px-2 py-0.5 text-muted-foreground'>
+                      rank {idea.judge.rank}
+                    </span>
+                  )}
+                  {idea.judge.judged_at && (
+                    <span className='text-xs rounded-full bg-muted px-2 py-0.5 text-muted-foreground'>
+                      judged {String(idea.judge.judged_at).slice(0, 10)}
+                    </span>
+                  )}
+                </div>
+              )}
+            {Array.isArray(idea.links) && idea.links.length > 0 && (
+              <div className='flex flex-wrap gap-1 mt-2'>
+                {idea.links.map((link) => (
+                  <a
+                    key={link}
+                    href={link}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-xs rounded-full bg-muted px-2 py-0.5 text-primary hover:underline break-all'
+                  >
+                    {link}
+                  </a>
+                ))}
+              </div>
+            )}
             {idea.content && (
               <details className='mt-2'>
                 <summary className='text-sm text-muted-foreground cursor-pointer'>
