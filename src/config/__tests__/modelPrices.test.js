@@ -1,7 +1,11 @@
 import {
+  capabilityChains,
+  decisionModels,
+  draftPool,
   freshness,
   modelPrices,
   priceStats,
+  roleRoutes,
   sortedPrices,
 } from "../modelPrices";
 
@@ -58,5 +62,51 @@ describe("modelPrices snapshot", () => {
     for (const entry of modelPrices.prices) {
       expect(freshness(entry)).toBe("ok");
     }
+  });
+
+  it("merges consecutive roles with identical chains", () => {
+    expect(roleRoutes.map((r) => r.roles)).toEqual([
+      ["research"],
+      ["script", "storyboard", "visual", "motion"],
+      ["review"],
+    ]);
+    for (const route of roleRoutes) {
+      expect(route.chain).toHaveLength(2);
+      for (const node of route.chain) {
+        expect(node.model).toBe(modelPrices.llm.models.chat[node.provider]);
+        expect(node.plan).toBe(
+          modelPrices.plans.find((p) => p.provider === node.provider) ?? null,
+        );
+      }
+    }
+  });
+
+  it("groups every price into one capability chain", () => {
+    expect(capabilityChains.map((c) => c.capability)).toEqual([
+      "image",
+      "chat",
+      "tts",
+      "video",
+    ]);
+    const total = capabilityChains.reduce((sum, c) => sum + c.steps.length, 0);
+    expect(total).toBe(sortedPrices.length);
+    // each chain keeps the sorted order and is capability-pure
+    for (const { capability, steps } of capabilityChains) {
+      expect(steps).toEqual(
+        sortedPrices.filter((p) => p.capability === capability),
+      );
+    }
+  });
+
+  it("resolves draft pool and decision models to chat ids", () => {
+    expect(draftPool).toHaveLength(modelPrices.llm.draft.generatorPool.length);
+    for (const node of draftPool) {
+      expect(node.model).toBe(modelPrices.llm.models.chat[node.provider]);
+    }
+    expect(decisionModels.map((n) => n.provider)).toEqual([
+      "openai",
+      "google",
+      "minimax",
+    ]);
   });
 });

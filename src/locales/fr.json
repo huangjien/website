@@ -312,6 +312,16 @@
     "roleVisual": "Visuel",
     "roleMotion": "Mouvement",
     "roleReview": "Revue",
-    "legend": "Paliers : T1 privilégié · T2 secours · T3 dernier recours (classés à la main ; tier+price alimentent l'ordre de la chaîne). Sources : measured > official > third-party. Points = fraîcheur de verified (vert ≤30j, jaune 31–90j, rouge >90j et la porte refuse). Workers AI inclut en plus 10k neurons gratuits par jour."
+    "legend": "Paliers : T1 privilégié · T2 secours · T3 dernier recours (classés à la main ; tier+price alimentent l'ordre de la chaîne). Sources : measured > official > third-party. Points = fraîcheur de verified (vert ≤30j, jaune 31–90j, rouge >90j et la porte refuse). Workers AI inclut en plus 10k neurons gratuits par jour.",
+    "routesTitle": "Routage des modèles",
+    "routesRoles": "Routes par rôle du pipeline",
+    "routesChains": "Chaînes de repli par capacité",
+    "routesSpecial": "Rotation et cas particuliers",
+    "routesChainHint": "Ordre de la chaîne : en-forfait ≈0 d'abord → palier croissant → prix croissant → en attente en dernier ; quand une fenêtre s'épuise, la chaîne bascule sur l'étape suivante",
+    "routePlanLimited": "forfait, quota hebdo limité",
+    "routeRandom": "choix aléatoire (seuls les fournisseurs avec une clé entrent dans le pool)",
+    "routeDecisionNote": "facturé différemment du chat",
+    "draftPool": "Pool de rotation des brouillons",
+    "decisionApi": "Decisions API"
   }
 }

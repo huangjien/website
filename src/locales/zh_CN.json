@@ -312,6 +312,16 @@
     "roleVisual": "视觉",
     "roleMotion": "运动",
     "roleReview": "评审",
-    "legend": "档位：T1 首选 · T2 备选 · T3 兜底（人工核定；tier+price 参与链序）。来源：measured 实测 > official 官方页 > third-party 聚合。圆点 = verified 新鲜度（绿 ≤30d，黄 31–90d，红 >90d 且闸门拒绝）。Workers AI 每日另有 10k neurons 免费额度。"
+    "legend": "档位：T1 首选 · T2 备选 · T3 兜底（人工核定；tier+price 参与链序）。来源：measured 实测 > official 官方页 > third-party 聚合。圆点 = verified 新鲜度（绿 ≤30d，黄 31–90d，红 >90d 且闸门拒绝）。Workers AI 每日另有 10k neurons 免费额度。",
+    "routesTitle": "模型路由",
+    "routesRoles": "流水线角色路由",
+    "routesChains": "能力降级链",
+    "routesSpecial": "轮换与特例",
+    "routesChainHint": "链序：套餐窗口≈0 优先 → tier 升序 → 单价升序 → 待核实殿后；窗口干涸后自动落到下一档",
+    "routePlanLimited": "套餐·周有限",
+    "routeRandom": "随机选一（有 key 才入池）",
+    "routeDecisionNote": "计价单位与 chat 不同",
+    "draftPool": "草稿轮换池",
+    "decisionApi": "Decisions API"
   }
 }

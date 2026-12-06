@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import {
   modelPrices,
   priceStats,
+  roleRoutes,
   sortedPrices,
 } from "../../config/modelPrices";
 
@@ -30,7 +31,7 @@ describe("ModelPrices page", () => {
   it("renders one row per price entry", () => {
     const { container } = render(<ModelPrices />);
     const tables = container.querySelectorAll("table");
-    expect(tables).toHaveLength(3);
+    expect(tables).toHaveLength(2);
 
     const priceRows = tables[0].querySelectorAll("tbody tr");
     expect(priceRows).toHaveLength(sortedPrices.length);
@@ -40,14 +41,21 @@ describe("ModelPrices page", () => {
     expect(priceRows[0]).toHaveTextContent("image-01");
   });
 
-  it("renders plan windows and llm roles", () => {
+  it("renders plan windows with a route step per price entry", () => {
     const { container } = render(<ModelPrices />);
     const tables = container.querySelectorAll("table");
     expect(tables[1].querySelectorAll("tbody tr")).toHaveLength(
       modelPrices.plans.length,
     );
-    expect(tables[2].querySelectorAll("tbody tr")).toHaveLength(
-      Object.keys(modelPrices.llm.roles).length,
+
+    // capability chains cover every price exactly once
+    const steps = container.querySelectorAll(".hp-route-step");
+    expect(steps).toHaveLength(sortedPrices.length);
+    expect(container.textContent).toContain("×4");
+
+    // one route row per merged role run plus draft pool and decisions
+    expect(container.querySelectorAll(".hp-route-row")).toHaveLength(
+      roleRoutes.length + 2,
     );
   });
 

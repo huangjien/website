@@ -312,6 +312,16 @@
     "roleVisual": "Visual",
     "roleMotion": "Motion",
     "roleReview": "Review",
-    "legend": "Stufen: T1 bevorzugt · T2 Ersatzstufe · T3 letzte Rückfallebene (manuell gereiht; tier+price fließen in die Kettenreihenfolge ein). Quellen: measured > official > third-party. Punkte = verified-Frische (grün ≤30 T, gelb 31–90 T, rot >90 T und Gate lehnt ab). Workers AI enthält zusätzlich täglich 10k neurons gratis."
+    "legend": "Stufen: T1 bevorzugt · T2 Ersatzstufe · T3 letzte Rückfallebene (manuell gereiht; tier+price fließen in die Kettenreihenfolge ein). Quellen: measured > official > third-party. Punkte = verified-Frische (grün ≤30 T, gelb 31–90 T, rot >90 T und Gate lehnt ab). Workers AI enthält zusätzlich täglich 10k neurons gratis.",
+    "routesTitle": "Modell-Routing",
+    "routesRoles": "Pipeline-Rollenrouten",
+    "routesChains": "Fähigkeits-Fallback-Ketten",
+    "routesSpecial": "Rotation und Sonderfälle",
+    "routesChainHint": "Kettenreihenfolge: Tarif ≈0 zuerst → Stufe aufsteigend → Preis aufsteigend → offene zuletzt; trocknet ein Fenster, fällt die Kette zum nächsten Schritt durch",
+    "routePlanLimited": "Tarif, Wochenlimit",
+    "routeRandom": "zufällige Auswahl (Provider mit Key kommen in den Pool)",
+    "routeDecisionNote": "anders abgerechnet als Chat",
+    "draftPool": "Entwurfs-Rotationspool",
+    "decisionApi": "Decisions API"
   }
 }

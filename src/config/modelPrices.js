@@ -487,3 +487,47 @@ export const priceStats = {
     (p) => !p.pending && (updatedMs - Date.parse(p.verified)) / DAY_MS > 30,
   ).length,
 };
+
+/**
+ * Role routes from llm.yaml: runs of consecutive roles sharing an
+ * identical primary→fallback chat chain are merged into one route.
+ */
+export const roleRoutes = (() => {
+  const runs = [];
+  for (const role of Object.keys(modelPrices.llm.roles)) {
+    const { primary, fallback } = modelPrices.llm.roles[role];
+    const last = runs[runs.length - 1];
+    if (last && last.primary === primary && last.fallback === fallback) {
+      last.roles.push(role);
+    } else {
+      runs.push({ roles: [role], primary, fallback });
+    }
+  }
+  return runs.map((run) => ({
+    roles: run.roles,
+    chain: [run.primary, run.fallback].map((provider) => ({
+      provider,
+      model: modelPrices.llm.models.chat[provider],
+      plan: modelPrices.plans.find((p) => p.provider === provider) ?? null,
+    })),
+  }));
+})();
+
+/** Fallback chain per capability, in the same order as `sortedPrices`. */
+export const capabilityChains = CAPABILITY_ORDER.map((capability) => ({
+  capability,
+  steps: sortedPrices.filter((p) => p.capability === capability),
+}));
+
+/** Draft generator pool with each provider's chat model. */
+export const draftPool = modelPrices.llm.draft.generatorPool.map(
+  (provider) => ({
+    provider,
+    model: modelPrices.llm.models.chat[provider],
+  }),
+);
+
+/** Decisions API models (priced separately from chat). */
+export const decisionModels = Object.entries(
+  modelPrices.llm.models.decision,
+).map(([provider, model]) => ({ provider, model }));

@@ -1,9 +1,14 @@
+import { Fragment } from "react";
 import { useTitle } from "ahooks";
 import { useTranslation } from "react-i18next";
 import {
+  capabilityChains,
+  decisionModels,
+  draftPool,
   freshness,
   modelPrices,
   priceStats,
+  roleRoutes,
   sortedPrices,
 } from "../config/modelPrices";
 
@@ -44,6 +49,31 @@ const FRESHNESS_KEYS = {
 const PRICE_PLAN_PROVIDERS = new Set(
   modelPrices.plans.filter((p) => p.window !== "-").map((p) => p.provider),
 );
+
+const planOf = (entry) =>
+  (entry.plan && modelPrices.plans.find((p) => p.provider === entry.plan)) ||
+  null;
+
+/**
+ * Route node chip: green when the plan window makes marginal cost ≈0,
+ * amber for limited weekly quota, pay-as-you-go plans and free plans
+ * carry their plan name.
+ */
+const RouteChip = ({ t, plan }) => {
+  if (!plan) return null;
+  if (plan.window !== "-") {
+    return plan.weekly === "limited" ? (
+      <span className='hp-pending'>{t("prices.routePlanLimited")}</span>
+    ) : (
+      <span className='hp-chip'>{t("prices.planChip")}</span>
+    );
+  }
+  return (
+    <span className={plan.plan === "free" ? "hp-chip" : "hp-pending"}>
+      {plan.plan}
+    </span>
+  );
+};
 
 const Capability = ({ t, value }) => (
   <span className='hp-badge hp-cap'>{t(CAP_KEYS[value])}</span>
@@ -235,29 +265,99 @@ export default function ModelPrices() {
           </table>
         </div>
 
-        <h2>{t("prices.rolesTitle")}</h2>
-        <div className='hp-table-scroll'>
-          <table>
-            <thead>
-              <tr>
-                <th scope='col'>{t("prices.colRole")}</th>
-                <th scope='col'>{t("prices.colPrimary")}</th>
-                <th scope='col'>{t("prices.colFallback")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(modelPrices.llm.roles).map(([role, chain]) => (
-                <tr key={role}>
-                  <td>
-                    {t(ROLE_KEYS[role])}{" "}
-                    <span className='hp-mono hp-dim'>{role}</span>
-                  </td>
-                  <td>{chain.primary}</td>
-                  <td>{chain.fallback}</td>
-                </tr>
+        <h2>{t("prices.routesTitle")}</h2>
+
+        <p className='hp-routes-label'>{t("prices.routesRoles")}</p>
+        {roleRoutes.map((route) => (
+          <div className='hp-route-row' key={route.roles[0]}>
+            <span className='hp-route-name'>
+              {route.roles.map((role) => t(ROLE_KEYS[role])).join("/")}
+              <span className='hp-mono hp-dim'>
+                {" "}
+                {route.roles.join(" · ")}
+                {route.roles.length > 1 && ` ×${route.roles.length}`}
+              </span>
+            </span>
+            <span className='hp-route-chain'>
+              {route.chain.map((node, i) => (
+                <Fragment key={node.provider}>
+                  {i > 0 && <span className='hp-route-arrow'>→</span>}
+                  <span className='hp-route-node'>
+                    <b>{node.provider}</b>
+                    <RouteChip t={t} plan={node.plan} />
+                    <span className='hp-mono hp-dim'>{node.model}</span>
+                  </span>
+                </Fragment>
               ))}
-            </tbody>
-          </table>
+            </span>
+          </div>
+        ))}
+
+        <p className='hp-routes-label'>{t("prices.routesChains")}</p>
+        <p className='hp-sub'>{t("prices.routesChainHint")}</p>
+        {capabilityChains.map(({ capability, steps }) => (
+          <div className='hp-cap-chain' key={capability}>
+            <p className='hp-cap-chain-head'>
+              <span className='hp-badge hp-cap'>{t(CAP_KEYS[capability])}</span>
+              <span className='hp-dim'>{steps.length}</span>
+            </p>
+            <div className='hp-route-chain'>
+              {steps.map((step, i) => (
+                <Fragment key={`${step.provider}/${step.model}`}>
+                  {i > 0 && <span className='hp-route-arrow'>→</span>}
+                  <span className='hp-route-step'>
+                    <span className='hp-route-step-top'>
+                      <span className={`hp-badge hp-tier-${step.tier}`}>
+                        T{step.tier}
+                      </span>
+                      <span className='hp-route-step-prov'>
+                        {step.provider}
+                      </span>
+                      <RouteChip t={t} plan={planOf(step)} />
+                    </span>
+                    <span className='hp-mono hp-dim'>{step.model}</span>
+                    <span className='hp-route-step-price'>
+                      <Price t={t} entry={step} />
+                    </span>
+                  </span>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <p className='hp-routes-label'>{t("prices.routesSpecial")}</p>
+        <div className='hp-route-row'>
+          <span className='hp-route-name'>{t("prices.draftPool")}</span>
+          <span className='hp-route-chain'>
+            {draftPool.map((node, i) => (
+              <Fragment key={node.provider}>
+                {i > 0 && <span className='hp-route-arrow'>⋄</span>}
+                <span className='hp-route-node'>
+                  <b>{node.provider}</b>
+                  <span className='hp-mono hp-dim'>{node.model}</span>
+                </span>
+              </Fragment>
+            ))}
+            <span className='hp-route-note'>{t("prices.routeRandom")}</span>
+          </span>
+        </div>
+        <div className='hp-route-row'>
+          <span className='hp-route-name'>{t("prices.decisionApi")}</span>
+          <span className='hp-route-chain'>
+            {decisionModels.map((node, i) => (
+              <Fragment key={node.provider}>
+                {i > 0 && <span className='hp-route-arrow'>⋄</span>}
+                <span className='hp-route-node'>
+                  <b>{node.provider}</b>
+                  <span className='hp-mono hp-dim'>{node.model}</span>
+                </span>
+              </Fragment>
+            ))}
+            <span className='hp-route-note'>
+              {t("prices.routeDecisionNote")}
+            </span>
+          </span>
         </div>
       </div>
     </div>

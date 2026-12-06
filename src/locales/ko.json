@@ -312,6 +312,16 @@
     "roleVisual": "비주얼",
     "roleMotion": "모션",
     "roleReview": "검토",
-    "legend": "등급: T1 우선 · T2 대체 · T3 최종 폴백(수동 지정; tier+price 가 체인 순서에 반영). 출처: measured 실측 > official 공식 페이지 > third-party 집계. 점 = verified 신선도(초록 ≤30일, 노랑 31–90일, 빨강 >90일이며 게이트 거부). Workers AI는 매일 10k neurons 무료 한도가 있음."
+    "legend": "등급: T1 우선 · T2 대체 · T3 최종 폴백(수동 지정; tier+price 가 체인 순서에 반영). 출처: measured 실측 > official 공식 페이지 > third-party 집계. 점 = verified 신선도(초록 ≤30일, 노랑 31–90일, 빨강 >90일이며 게이트 거부). Workers AI는 매일 10k neurons 무료 한도가 있음.",
+    "routesTitle": "모델 라우팅",
+    "routesRoles": "파이프라인 역할 라우트",
+    "routesChains": "기능 폴백 체인",
+    "routesSpecial": "순환 및 특례",
+    "routesChainHint": "체인 순서: 플랜 윈도우≈0 우선 → 등급 오름차순 → 단가 오름차순 → 확인 대기 마지막; 윈도우 소진 시 다음 단계로 자동 폴백",
+    "routePlanLimited": "플랜·주간 제한",
+    "routeRandom": "무작위 선택(키가 있는 공급자만 풀에 합류)",
+    "routeDecisionNote": "chat 과 과금 단위가 다름",
+    "draftPool": "초안 로테이션 풀",
+    "decisionApi": "Decisions API"
   }
 }

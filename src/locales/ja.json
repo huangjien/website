@@ -312,6 +312,16 @@
     "roleVisual": "ビジュアル",
     "roleMotion": "モーション",
     "roleReview": "レビュー",
-    "legend": "ティア：T1 第一候補 · T2 予備 · T3 最終フォールバック（手動ランク付け；tier+price がチェーン順に反映）。ソース：measured 実測 > official 公式ページ > third-party 集約。ドット = verified の鮮度（緑 ≤30日、黄 31–90日、赤 >90日でゲート拒否）。Workers AI は毎日 10k neurons の無料枠あり。"
+    "legend": "ティア：T1 第一候補 · T2 予備 · T3 最終フォールバック（手動ランク付け；tier+price がチェーン順に反映）。ソース：measured 実測 > official 公式ページ > third-party 集約。ドット = verified の鮮度（緑 ≤30日、黄 31–90日、赤 >90日でゲート拒否）。Workers AI は毎日 10k neurons の無料枠あり。",
+    "routesTitle": "モデルルーティング",
+    "routesRoles": "パイプライン役割ルート",
+    "routesChains": "能力フォールバックチェーン",
+    "routesSpecial": "ローテーションと特例",
+    "routesChainHint": "チェーン順：プラン窓≈0 を優先 → ティア昇順 → 単価昇順 → 要確認は最後；ウィンドウ枯渇で次の段へ自動フォールバック",
+    "routePlanLimited": "プラン・週間制限",
+    "routeRandom": "ランダムに 1 つ選択（キーがあるプロバイダのみプール入り）",
+    "routeDecisionNote": "chat とは計価単位が異なる",
+    "draftPool": "ドラフトローテーションプール",
+    "decisionApi": "Decisions API"
   }
 }

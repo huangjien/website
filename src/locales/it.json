@@ -312,6 +312,16 @@
     "roleVisual": "Visivo",
     "roleMotion": "Movimento",
     "roleReview": "Revisione",
-    "legend": "Livelli: T1 preferito · T2 riserva · T3 ultima risorsa (ordinati a mano; tier+price alimentano l'ordine della catena). Fonti: measured > official > third-party. Punti = freschezza di verified (verde ≤30g, giallo 31–90g, rosso >90g e il gate rifiuta). Workers AI include inoltre 10k neurons gratis al giorno."
+    "legend": "Livelli: T1 preferito · T2 riserva · T3 ultima risorsa (ordinati a mano; tier+price alimentano l'ordine della catena). Fonti: measured > official > third-party. Punti = freschezza di verified (verde ≤30g, giallo 31–90g, rosso >90g e il gate rifiuta). Workers AI include inoltre 10k neurons gratis al giorno.",
+    "routesTitle": "Routing dei modelli",
+    "routesRoles": "Route per ruolo della pipeline",
+    "routesChains": "Catene di fallback per capacità",
+    "routesSpecial": "Rotazione e casi particolari",
+    "routesChainHint": "Ordine della catena: prima in-piano ≈0 → livello crescente → prezzo crescente → in attesa per ultimi; quando una finestra si esaurisce la catena passa al passo successivo",
+    "routePlanLimited": "piano, quota settimanale limitata",
+    "routeRandom": "scelta casuale (solo i provider con una chiave entrano nel pool)",
+    "routeDecisionNote": "fatturato in modo diverso dalla chat",
+    "draftPool": "Pool di rotazione delle bozze",
+    "decisionApi": "Decisions API"
   }
 }

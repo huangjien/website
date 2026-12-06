@@ -312,6 +312,16 @@
     "roleVisual": "Visual",
     "roleMotion": "Movimiento",
     "roleReview": "Revisión",
-    "legend": "Niveles: T1 preferido · T2 respaldo · T3 último recurso (ordenados a mano; tier+price alimentan el orden de la cadena). Fuentes: measured > official > third-party. Puntos = frescura de verified (verde ≤30d, amarillo 31–90d, rojo >90d y la compuerta rechaza). Workers AI incluye además 10k neurons gratis al día."
+    "legend": "Niveles: T1 preferido · T2 respaldo · T3 último recurso (ordenados a mano; tier+price alimentan el orden de la cadena). Fuentes: measured > official > third-party. Puntos = frescura de verified (verde ≤30d, amarillo 31–90d, rojo >90d y la compuerta rechaza). Workers AI incluye además 10k neurons gratis al día.",
+    "routesTitle": "Rutas de modelos",
+    "routesRoles": "Rutas por rol del pipeline",
+    "routesChains": "Cadenas de reserva por capacidad",
+    "routesSpecial": "Rotación y casos especiales",
+    "routesChainHint": "Orden de la cadena: primero en-plan ≈0 → nivel ascendente → precio ascendente → pendientes al final; cuando una ventana se agota la cadena cae al siguiente paso",
+    "routePlanLimited": "plan, cuota semanal limitada",
+    "routeRandom": "elección aleatoria (solo proveedores con key entran al pool)",
+    "routeDecisionNote": "se factura de forma distinta al chat",
+    "draftPool": "Pool de rotación de borradores",
+    "decisionApi": "Decisions API"
   }
 }

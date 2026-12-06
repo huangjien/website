@@ -312,6 +312,16 @@
     "roleVisual": "Amharc",
     "roleMotion": "Gluaiseacht",
     "roleReview": "Athbhreithniú",
-    "legend": "Gráid: T1 rogha · T2 cúltaca · T3 capsta deiridh (t-ordú de láimh; cuireann tier+price san áireamh san ord slabhra). Foinsí: measured tomhas > official leathanach oifigiúil > third-party comhiomlán. Ponc = úire verified (glas ≤30l, buí 31–90l, dearg >90l agus diúltaíonn an geata). Tá 10k neurons saor in aisce sa lá ag Workers AI."
+    "legend": "Gráid: T1 rogha · T2 cúltaca · T3 capsta deiridh (t-ordú de láimh; cuireann tier+price san áireamh san ord slabhra). Foinsí: measured tomhas > official leathanach oifigiúil > third-party comhiomlán. Ponc = úire verified (glas ≤30l, buí 31–90l, dearg >90l agus diúltaíonn an geata). Tá 10k neurons saor in aisce sa lá ag Workers AI.",
+    "routesTitle": "Rónta samhlacha",
+    "routesRoles": "Róil róil na píblíne",
+    "routesChains": "Slabhra ionadaithe de réir cumais",
+    "routesSpecial": "Rothaíocht agus cásanna speisialta",
+    "routesChainHint": "Ord na slabhra: plean ≈0 ar dtús → grád suas → praghas suas → athbhreithniú sa deireadh; nuair a thriomaíonn an fhuinneog, téann an slabhra ar aghaidh go dtí an chéad chéim eile",
+    "routePlanLimited": "plean, cuóta seachtainiúil teoranta",
+    "routeRandom": "rogha randamach (níl sa lpool ach soláthraithe a bhfuill eochair acu)",
+    "routeDecisionNote": "ar táillí go difriúil ó chat",
+    "draftPool": "Linn rothlaithe dréachtaí",
+    "decisionApi": "Decisions API"
   }
 }

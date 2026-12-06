@@ -312,6 +312,16 @@
     "roleVisual": "Visual",
     "roleMotion": "Motion",
     "roleReview": "Review",
-    "legend": "Tiers: T1 preferred · T2 backup · T3 fallback (manually ranked; tier+price feed the chain order). Sources: measured > official > third-party. Dots = verified freshness (green ≤30d, yellow 31–90d, red >90d and the gate rejects). Workers AI also includes a daily free 10k-neuron allowance."
+    "legend": "Tiers: T1 preferred · T2 backup · T3 fallback (manually ranked; tier+price feed the chain order). Sources: measured > official > third-party. Dots = verified freshness (green ≤30d, yellow 31–90d, red >90d and the gate rejects). Workers AI also includes a daily free 10k-neuron allowance.",
+    "routesTitle": "Model routes",
+    "routesRoles": "Pipeline role routes",
+    "routesChains": "Capability fallback chains",
+    "routesSpecial": "Rotation and specials",
+    "routesChainHint": "Chain order: in-plan ≈0 first → tier ascending → price ascending → pending last; when a window runs dry the chain falls through to the next step",
+    "routePlanLimited": "plan, limited weekly",
+    "routeRandom": "random pick (providers with a key join the pool)",
+    "routeDecisionNote": "priced differently from chat",
+    "draftPool": "Draft rotation pool",
+    "decisionApi": "Decisions API"
   }
 }

@@ -312,6 +312,16 @@
     "roleVisual": "視覺",
     "roleMotion": "運動",
     "roleReview": "評審",
-    "legend": "檔位：T1 首選 · T2 備選 · T3 兜底（人工核定；tier+price 參與鏈序）。來源：measured 實測 > official 官方頁 > third-party 聚合。圓點 = verified 新鮮度（綠 ≤30d，黃 31–90d，紅 >90d 且閘門拒絕）。Workers AI 每日另有 10k neurons 免費額度。"
+    "legend": "檔位：T1 首選 · T2 備選 · T3 兜底（人工核定；tier+price 參與鏈序）。來源：measured 實測 > official 官方頁 > third-party 聚合。圓點 = verified 新鮮度（綠 ≤30d，黃 31–90d，紅 >90d 且閘門拒絕）。Workers AI 每日另有 10k neurons 免費額度。",
+    "routesTitle": "模型路由",
+    "routesRoles": "流水線角色路由",
+    "routesChains": "能力降級鏈",
+    "routesSpecial": "輪換與特例",
+    "routesChainHint": "鏈序：方案窗口≈0 優先 → tier 升序 → 單價升序 → 待核實殿後；窗口乾涸後自動落到下一檔",
+    "routePlanLimited": "方案·週有限",
+    "routeRandom": "隨機選一（有 key 才入池）",
+    "routeDecisionNote": "計價單位與 chat 不同",
+    "draftPool": "草稿輪換池",
+    "decisionApi": "Decisions API"
   }
 }
