@@ -14,7 +14,7 @@ import { useAuthorCapability } from "../lib/useAuthorCapability";
 
 const NAV_ITEMS = [
   { href: "/", icon: BiHome, key: "header.home" },
-  { href: "/settings", icon: BiCog, key: "header.settings" },
+  { href: "/admin/settings", icon: BiCog, key: "header.admin" },
   { href: "/about", icon: BiDetail, key: "header.about" },
 ];
 

@@ -52,7 +52,8 @@
     "switch_theme": "Cambia tema",
     "switch_design_style": "Cambia stile design",
     "design_style_menu": "Menu stili design",
-    "write": "Scrivi"
+    "write": "Scrivi",
+    "admin": "Amministrazione"
   },
   "design_style": {
     "label": "Stile di design",
@@ -199,5 +200,58 @@
     "write_another": "Scrivi un altro",
     "open_in_github": "Apri su GitHub",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "Impostazioni",
+      "backlog": "Backlog",
+      "projects": "Progetti",
+      "assets": "Asset",
+      "tokens": "Token"
+    },
+    "load_more": "Carica altro",
+    "error": "Impossibile caricare i dati.",
+    "retry": "Riprova",
+    "column": {
+      "id": "ID",
+      "path": "Percorso",
+      "size": "Dimensione",
+      "media_type": "Tipo",
+      "file": "File"
+    },
+    "backlog": {
+      "status": "Stato",
+      "status_all": "Tutti",
+      "empty": "Nessun elemento in backlog",
+      "parse_error": "Impossibile analizzare il documento del backlog.",
+      "content": "Contenuto"
+    },
+    "projects": {
+      "files_for": "File in {{id}}",
+      "back": "Torna ai progetti",
+      "empty": "Nessun progetto",
+      "empty_files": "Nessun file in questo progetto"
+    },
+    "assets": {
+      "empty": "Nessun asset"
+    },
+    "tokens": {
+      "name": "Nome",
+      "name_placeholder": "Nome del token",
+      "scope": "Ambito",
+      "days": "Valido per (giorni)",
+      "create": "Crea token",
+      "expires": "Scadenza",
+      "status": "Stato",
+      "active": "Attivo",
+      "revoked": "Revocato",
+      "expired": "Scaduto",
+      "revoke": "Revoca",
+      "revoke_confirm_title": "Revoca token",
+      "revoke_confirm": "Revocare \"{{name}}\"? I client che usano questo token riceveranno immediatamente 401.",
+      "created_warning": "Copia il token ora — viene mostrato una sola volta.",
+      "empty": "Nessun token",
+      "not_configured": "La gestione dei token non è configurata su questa distribuzione."
+    }
   }
 }

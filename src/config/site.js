@@ -8,9 +8,9 @@ export const siteConfig = {
       href: "/",
     },
     {
-      label: "Settings",
-      labelKey: "header.settings",
-      href: "/settings",
+      label: "Admin",
+      labelKey: "header.admin",
+      href: "/admin/settings",
     },
     {
       label: "About",

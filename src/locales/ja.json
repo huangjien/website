@@ -52,7 +52,8 @@
     "switch_theme": "テーマを切り替え",
     "switch_design_style": "デザインスタイルを切り替え",
     "design_style_menu": "デザインスタイルメニュー",
-    "write": "作成"
+    "write": "作成",
+    "admin": "管理"
   },
   "design_style": {
     "label": "デザインスタイル",
@@ -199,5 +200,58 @@
     "write_another": "もう1件書く",
     "open_in_github": "GitHub で開く",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "設定",
+      "backlog": "バックログ",
+      "projects": "プロジェクト",
+      "assets": "アセット",
+      "tokens": "トークン"
+    },
+    "load_more": "さらに読み込む",
+    "error": "データの読み込みに失敗しました。",
+    "retry": "再試行",
+    "column": {
+      "id": "ID",
+      "path": "パス",
+      "size": "サイズ",
+      "media_type": "種類",
+      "file": "ファイル"
+    },
+    "backlog": {
+      "status": "ステータス",
+      "status_all": "すべて",
+      "empty": "バックログ項目はありません",
+      "parse_error": "バックログドキュメントを解析できませんでした。",
+      "content": "内容"
+    },
+    "projects": {
+      "files_for": "{{id}} のファイル",
+      "back": "プロジェクトに戻る",
+      "empty": "プロジェクトはありません",
+      "empty_files": "このプロジェクトにはファイルがありません"
+    },
+    "assets": {
+      "empty": "アセットはありません"
+    },
+    "tokens": {
+      "name": "名前",
+      "name_placeholder": "トークン名",
+      "scope": "スコープ",
+      "days": "有効期間（日）",
+      "create": "トークンを作成",
+      "expires": "有効期限",
+      "status": "ステータス",
+      "active": "有効",
+      "revoked": "失効済み",
+      "expired": "期限切れ",
+      "revoke": "失効",
+      "revoke_confirm_title": "トークンを失効",
+      "revoke_confirm": "「{{name}}」を失効させますか？このトークンを使用中のクライアントは直ちに 401 を受け取ります。",
+      "created_warning": "トークンは今すぐコピーしてください——一度しか表示されません。",
+      "empty": "トークンはありません",
+      "not_configured": "このデプロイではトークン管理が設定されていません。"
+    }
   }
 }

@@ -52,7 +52,8 @@
     "switch_theme": "切换主题",
     "switch_design_style": "切换设计风格",
     "design_style_menu": "设计风格菜单",
-    "write": "写作"
+    "write": "写作",
+    "admin": "管理"
   },
   "design_style": {
     "label": "设计风格",
@@ -199,5 +200,58 @@
     "write_another": "再写一篇",
     "open_in_github": "在 GitHub 中打开",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "设置",
+      "backlog": "待办",
+      "projects": "项目",
+      "assets": "资产",
+      "tokens": "令牌"
+    },
+    "load_more": "加载更多",
+    "error": "数据加载失败。",
+    "retry": "重试",
+    "column": {
+      "id": "ID",
+      "path": "路径",
+      "size": "大小",
+      "media_type": "类型",
+      "file": "文件"
+    },
+    "backlog": {
+      "status": "状态",
+      "status_all": "全部",
+      "empty": "没有待办事项",
+      "parse_error": "无法解析待办文档。",
+      "content": "内容"
+    },
+    "projects": {
+      "files_for": "{{id}} 的文件",
+      "back": "返回项目列表",
+      "empty": "没有项目",
+      "empty_files": "此项目没有文件"
+    },
+    "assets": {
+      "empty": "没有资产"
+    },
+    "tokens": {
+      "name": "名称",
+      "name_placeholder": "令牌名称",
+      "scope": "范围",
+      "days": "有效期（天）",
+      "create": "创建令牌",
+      "expires": "过期时间",
+      "status": "状态",
+      "active": "有效",
+      "revoked": "已吊销",
+      "expired": "已过期",
+      "revoke": "吊销",
+      "revoke_confirm_title": "吊销令牌",
+      "revoke_confirm": "确定吊销“{{name}}”吗？使用此令牌的客户端将立即收到 401。",
+      "created_warning": "请立即复制令牌——它仅显示一次。",
+      "empty": "没有令牌",
+      "not_configured": "此部署未配置令牌管理。"
+    }
   }
 }

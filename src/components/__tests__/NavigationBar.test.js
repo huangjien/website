@@ -157,13 +157,13 @@ describe("NavigationBar Component (shadcn/ui)", () => {
     expect(brandLink).toHaveAttribute("href", "/");
   });
 
-  it("renders all navigation links (home, settings, about)", () => {
+  it("renders all navigation links (home, admin, about)", () => {
     mockUseSession.mockReturnValue({ data: null, status: "unauthenticated" });
 
     render(<NavigationBar />);
 
     expect(screen.getByText("header.home")).toBeInTheDocument();
-    expect(screen.getByText("header.settings")).toBeInTheDocument();
+    expect(screen.getByText("header.admin")).toBeInTheDocument();
     expect(screen.getByText("header.about")).toBeInTheDocument();
   });
 
@@ -208,7 +208,7 @@ describe("NavigationBar Component (shadcn/ui)", () => {
     render(<NavigationBar />);
 
     expect(screen.getByText("header.home")).toBeInTheDocument();
-    expect(screen.getByText("header.settings")).toBeInTheDocument();
+    expect(screen.getByText("header.admin")).toBeInTheDocument();
     expect(screen.getByText("header.about")).toBeInTheDocument();
   });
 
@@ -219,7 +219,7 @@ describe("NavigationBar Component (shadcn/ui)", () => {
 
     expect(screen.getByText("header.home")).toBeInTheDocument();
     // Other links are still rendered in current implementation
-    expect(screen.getByText("header.settings")).toBeInTheDocument();
+    expect(screen.getByText("header.admin")).toBeInTheDocument();
     expect(screen.getByText("header.about")).toBeInTheDocument();
   });
 });

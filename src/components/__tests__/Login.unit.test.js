@@ -63,7 +63,7 @@ describe("Login - Exported Functions", () => {
 
       expect(result).toBe(true);
       expect(window.open).toHaveBeenCalledWith(
-        "/settings",
+        "/admin/settings",
         "_blank",
         "noopener,noreferrer",
       );

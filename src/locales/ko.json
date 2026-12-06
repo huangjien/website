@@ -52,7 +52,8 @@
     "switch_theme": "테마 전환",
     "switch_design_style": "디자인 스타일 전환",
     "design_style_menu": "디자인 스타일 메뉴",
-    "write": "작성"
+    "write": "작성",
+    "admin": "관리"
   },
   "design_style": {
     "label": "디자인 스타일",
@@ -199,5 +200,58 @@
     "write_another": "다른 글 작성",
     "open_in_github": "GitHub에서 열기",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "설정",
+      "backlog": "백로그",
+      "projects": "프로젝트",
+      "assets": "에셋",
+      "tokens": "토큰"
+    },
+    "load_more": "더 불러오기",
+    "error": "데이터를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "column": {
+      "id": "ID",
+      "path": "경로",
+      "size": "크기",
+      "media_type": "유형",
+      "file": "파일"
+    },
+    "backlog": {
+      "status": "상태",
+      "status_all": "전체",
+      "empty": "백로그 항목이 없습니다",
+      "parse_error": "백로그 문서를 구문 분석할 수 없습니다.",
+      "content": "내용"
+    },
+    "projects": {
+      "files_for": "{{id}}의 파일",
+      "back": "프로젝트로 돌아가기",
+      "empty": "프로젝트가 없습니다",
+      "empty_files": "이 프로젝트에 파일이 없습니다"
+    },
+    "assets": {
+      "empty": "에셋이 없습니다"
+    },
+    "tokens": {
+      "name": "이름",
+      "name_placeholder": "토큰 이름",
+      "scope": "범위",
+      "days": "유효 기간(일)",
+      "create": "토큰 생성",
+      "expires": "만료",
+      "status": "상태",
+      "active": "활성",
+      "revoked": "폐기됨",
+      "expired": "만료됨",
+      "revoke": "폐기",
+      "revoke_confirm_title": "토큰 폐기",
+      "revoke_confirm": "\"{{name}}\"을(를) 폐기하시겠습니까? 이 토큰을 사용하는 클라이언트는 즉시 401을 받게 됩니다.",
+      "created_warning": "지금 토큰을 복사하세요—한 번만 표시됩니다.",
+      "empty": "토큰이 없습니다",
+      "not_configured": "이 배포에는 토큰 관리가 구성되어 있지 않습니다."
+    }
   }
 }

@@ -52,7 +52,8 @@
     "switch_theme": "切換主題",
     "switch_design_style": "切換設計風格",
     "design_style_menu": "設計風格選單",
-    "write": "寫作"
+    "write": "寫作",
+    "admin": "管理"
   },
   "design_style": {
     "label": "設計風格",
@@ -199,5 +200,58 @@
     "write_another": "再寫一篇",
     "open_in_github": "在 GitHub 中開啟",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "設定",
+      "backlog": "待辦",
+      "projects": "專案",
+      "assets": "資產",
+      "tokens": "權杖"
+    },
+    "load_more": "載入更多",
+    "error": "資料載入失敗。",
+    "retry": "重試",
+    "column": {
+      "id": "ID",
+      "path": "路徑",
+      "size": "大小",
+      "media_type": "類型",
+      "file": "檔案"
+    },
+    "backlog": {
+      "status": "狀態",
+      "status_all": "全部",
+      "empty": "沒有待辦事項",
+      "parse_error": "無法解析待辦文件。",
+      "content": "內容"
+    },
+    "projects": {
+      "files_for": "{{id}} 的檔案",
+      "back": "返回專案列表",
+      "empty": "沒有專案",
+      "empty_files": "此專案沒有檔案"
+    },
+    "assets": {
+      "empty": "沒有資產"
+    },
+    "tokens": {
+      "name": "名稱",
+      "name_placeholder": "權杖名稱",
+      "scope": "範圍",
+      "days": "有效期（天）",
+      "create": "建立權杖",
+      "expires": "到期時間",
+      "status": "狀態",
+      "active": "有效",
+      "revoked": "已撤銷",
+      "expired": "已過期",
+      "revoke": "撤銷",
+      "revoke_confirm_title": "撤銷權杖",
+      "revoke_confirm": "確定撤銷「{{name}}」嗎？使用此權杖的用戶端將立即收到 401。",
+      "created_warning": "請立即複製權杖——它僅顯示一次。",
+      "empty": "沒有權杖",
+      "not_configured": "此部署未設定權杖管理。"
+    }
   }
 }

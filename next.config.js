@@ -106,6 +106,14 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      // Legacy settings page moved under the admin hub (plan:
+      // docs/plans/2026-12-06-admin-tabs-implementation-plan.md).
+      { source: "/settings", destination: "/admin/settings", permanent: true },
+      { source: "/admin", destination: "/admin/settings", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,13 +1,19 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import Settings from "../../pages/settings";
+import AdminPage from "../../pages/admin/[tab]";
 import { useSession } from "next-auth/react";
 import { useTitle } from "ahooks";
 import { useSettings } from "../../lib/useSettings";
 
+const mockRouter = { isReady: true, query: { tab: "settings" } };
+jest.mock("next/router", () => ({
+  useRouter: () => mockRouter,
+}));
+
 // Mock next-auth/react
 jest.mock("next-auth/react", () => ({
   useSession: jest.fn(),
+  signIn: jest.fn(),
 }));
 
 // Mock ahooks
@@ -26,12 +32,31 @@ jest.mock("../../lib/useSettings", () => ({
   useSettings: jest.fn(),
 }));
 
-// Mock react-icons (used as startContent)
+// Sibling tabs are covered by their own suites; stub them here.
+jest.mock("../../components/admin/BacklogTab", () => () => (
+  <div data-testid='backlog-tab-stub' />
+));
+jest.mock("../../components/admin/ProjectsTab", () => () => (
+  <div data-testid='projects-tab-stub' />
+));
+jest.mock("../../components/admin/AssetsTab", () => () => (
+  <div data-testid='assets-tab-stub' />
+));
+jest.mock("../../components/admin/TokensTab", () => () => (
+  <div data-testid='tokens-tab-stub' />
+));
+
+// Mock react-icons (used as startContent and tab icons)
 jest.mock("react-icons/bi", () => ({
   BiSearch: () => <div data-testid='search-icon' />,
+  BiCog: () => <div data-testid='cog-icon' />,
+  BiListUl: () => <div data-testid='list-icon' />,
+  BiFolder: () => <div data-testid='folder-icon' />,
+  BiImage: () => <div data-testid='image-icon' />,
+  BiKey: () => <div data-testid='key-icon' />,
 }));
 
-describe("Settings Page Component (shadcn/ui)", () => {
+describe("Admin Page Component (shadcn/ui)", () => {
   const mockUpdateSetting = jest.fn();
   const mockSettings = [
     { id: 1, name: "theme", value: "light" },
@@ -44,6 +69,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRouter.query = { tab: "settings" };
     useSession.mockReturnValue({
       data: { user: { name: "Test User", email: "test@example.com" } },
       status: "authenticated",
@@ -54,8 +80,8 @@ describe("Settings Page Component (shadcn/ui)", () => {
     });
   });
 
-  it("renders settings page with input, table, and pagination", () => {
-    render(<Settings />);
+  it("renders settings tab with input, table, and pagination", () => {
+    render(<AdminPage />);
 
     expect(screen.getByTestId("input")).toBeInTheDocument();
     expect(screen.getByTestId("table")).toBeInTheDocument();
@@ -63,18 +89,64 @@ describe("Settings Page Component (shadcn/ui)", () => {
   });
 
   it("sets page title using useTitle hook", () => {
-    render(<Settings />);
-    expect(useTitle).toHaveBeenCalledWith("header.settings");
+    render(<AdminPage />);
+    expect(useTitle).toHaveBeenCalledWith("header.admin");
+  });
+
+  it("renders the five tab links with active state", () => {
+    render(<AdminPage />);
+
+    ["settings", "backlog", "projects", "assets", "tokens"].forEach((id) => {
+      expect(screen.getByTestId(`admin-tab-${id}`)).toHaveAttribute(
+        "href",
+        `/admin/${id}`,
+      );
+    });
+    expect(screen.getByTestId("admin-tab-settings")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByTestId("admin-tab-backlog")).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("renders the routed tab component for a deep link", () => {
+    mockRouter.query = { tab: "tokens" };
+    render(<AdminPage />);
+
+    expect(screen.getByTestId("tokens-tab-stub")).toBeInTheDocument();
+    expect(screen.getByTestId("admin-tab-tokens")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("renders nothing until the router is ready", () => {
+    mockRouter.isReady = false;
+    const { container } = render(<AdminPage />);
+    expect(container).toBeEmptyDOMElement();
+    mockRouter.isReady = true;
+  });
+
+  it("renders 404 for an unknown tab segment", () => {
+    mockRouter.query = { tab: "nope" };
+    render(<AdminPage />);
+
+    expect(screen.getByText("404")).toBeInTheDocument();
+    expect(
+      screen.getByText(/This page could not be found/i),
+    ).toBeInTheDocument();
   });
 
   it("renders search input with i18n placeholder", () => {
-    render(<Settings />);
+    render(<AdminPage />);
     const input = screen.getByTestId("input");
     expect(input).toHaveAttribute("placeholder", "global.search");
   });
 
   it("renders table headers and body", () => {
-    render(<Settings />);
+    render(<AdminPage />);
     const table = screen.getByTestId("table");
     expect(table).toHaveAttribute("aria-label", "Settings");
 
@@ -84,7 +156,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
   });
 
   it("displays settings in the table (first page)", () => {
-    render(<Settings />);
+    render(<AdminPage />);
 
     // First page shows first 5 items
     expect(screen.getAllByText("theme").length).toBeGreaterThan(0);
@@ -97,7 +169,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
   });
 
   it("displays setting values correctly (first page)", () => {
-    render(<Settings />);
+    render(<AdminPage />);
 
     expect(screen.getAllByText("light").length).toBeGreaterThan(0);
     expect(screen.getAllByText("en").length).toBeGreaterThan(0);
@@ -110,7 +182,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
 
   it("handles search input changes and filters results", async () => {
     const user = userEvent.setup();
-    render(<Settings />);
+    render(<AdminPage />);
 
     const input = screen.getByTestId("input");
     await user.type(input, "lang");
@@ -121,7 +193,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
 
   it("clears search via clear button", async () => {
     const user = userEvent.setup();
-    render(<Settings />);
+    render(<AdminPage />);
 
     const input = screen.getByTestId("input");
     await user.type(input, "theme");
@@ -134,7 +206,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
 
   it("paginates with Prev/Next and shows total pages", async () => {
     const user = userEvent.setup();
-    render(<Settings />);
+    render(<AdminPage />);
 
     // total pages should be 2
     expect(screen.getByTestId("total-pages")).toHaveTextContent("2");
@@ -151,7 +223,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
   });
 
   it("rows per page selector resets to first page", () => {
-    render(<Settings />);
+    render(<AdminPage />);
 
     // Move to page 2 first
     fireEvent.click(screen.getByTestId("next-page"));
@@ -165,7 +237,7 @@ describe("Settings Page Component (shadcn/ui)", () => {
 
   it("maintains search state across re-renders", async () => {
     const user = userEvent.setup();
-    render(<Settings />);
+    render(<AdminPage />);
 
     const input = screen.getByTestId("input");
     await user.type(input, "lay");

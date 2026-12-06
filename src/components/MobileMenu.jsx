@@ -73,8 +73,8 @@ export const MobileMenu = ({ canPublish = false }) => {
             role='menuitem'
             asChild
           >
-            <Link href='/settings' className='w-full'>
-              <BiCog size='1.2em' aria-hidden='true' /> {t("header.settings")}
+            <Link href='/admin/settings' className='w-full'>
+              <BiCog size='1.2em' aria-hidden='true' /> {t("header.admin")}
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Item

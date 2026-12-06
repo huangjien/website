@@ -52,7 +52,8 @@
     "switch_theme": "Téama a athrú",
     "switch_design_style": "Stíl deartha a athrú",
     "design_style_menu": "Menu stíl deartha",
-    "write": "Scríobh"
+    "write": "Scríobh",
+    "admin": "Riarachán"
   },
   "design_style": {
     "label": "Stíl dearaidh",
@@ -199,5 +200,58 @@
     "write_another": "Scríobh post eile",
     "open_in_github": "Oscail ar GitHub",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "Socruithe",
+      "backlog": "Backlog",
+      "projects": "Tionscadail",
+      "assets": "Sócmhainní",
+      "tokens": "Tocanna"
+    },
+    "load_more": "Lódáil tuilleadh",
+    "error": "Theip ar lódáil na sonraí.",
+    "retry": "Bain triail eile as",
+    "column": {
+      "id": "ID",
+      "path": "Conair",
+      "size": "Méid",
+      "media_type": "Cineál",
+      "file": "Comhad"
+    },
+    "backlog": {
+      "status": "Stádas",
+      "status_all": "Gach",
+      "empty": "Níl aon mhíreanna backlog ann",
+      "parse_error": "Ní fhéadfaí an doiciméad backlog a pharsáil.",
+      "content": "Inneachar"
+    },
+    "projects": {
+      "files_for": "Comhaid in {{id}}",
+      "back": "Ar ais go dtí na tionscadail",
+      "empty": "Níl aon tionscadail ann",
+      "empty_files": "Níl aon chomhaid sa tionscadal seo"
+    },
+    "assets": {
+      "empty": "Níl aon sócmhainní ann"
+    },
+    "tokens": {
+      "name": "Ainm",
+      "name_placeholder": "Ainm an tocain",
+      "scope": "Scóip",
+      "days": "Bailí ar feadh (laethanta)",
+      "create": "Cruthaigh tocan",
+      "expires": "In éag",
+      "status": "Stádas",
+      "active": "Gníomhach",
+      "revoked": "Cúlghairmthe",
+      "expired": "In éag",
+      "revoke": "Cúlghairm",
+      "revoke_confirm_title": "Cúlghairm an tocan",
+      "revoke_confirm": "Cúlghairm \"{{name}}\"? Gheobhaidh cliants atá ag úsáid an tocain seo 401 láithreach.",
+      "created_warning": "Cóipeáil an tocan anois — ní thaispeántar é ach uair amháin.",
+      "empty": "Níl aon tocan ann",
+      "not_configured": "Níl bainistíocht tocanna cumraithe ar this deployment."
+    }
   }
 }

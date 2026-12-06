@@ -1,0 +1,106 @@
+import { parseBacklog, parseBacklogSafe } from "../backlogParser";
+
+const fixture = `schema: backlog/1
+ideas:
+  - id: idea-1
+    status: idea
+    topic: Search revamp
+    note: "Quoted note: with colon"
+    created: 2026-01-02
+    updated: 2026-02-03
+    anchors:
+      - "issue-1"
+      - issue-2
+    content: |
+      First line of content.
+
+      Second paragraph
+      continues here.
+  - id: 'proposed-2'
+    status: proposed
+    topic: >
+      folded topic line one
+      folded line two
+    note: plain note
+    anchors:
+      - anchor-x
+  - id: doing-3
+    status: doing
+    topic: Multi-line topic
+      continued on second line
+    content: |-
+      block with strip chomp
+    anchors: []
+`;
+
+describe("parseBacklog", () => {
+  it("parses schema and all ideas", () => {
+    const { schema, ideas } = parseBacklog(fixture);
+
+    expect(schema).toBe("backlog/1");
+    expect(ideas).toHaveLength(3);
+  });
+
+  it("parses keys, quoted strings, and dates", () => {
+    const { ideas } = parseBacklog(fixture);
+    const first = ideas[0];
+
+    expect(first.id).toBe("idea-1");
+    expect(first.status).toBe("idea");
+    expect(first.topic).toBe("Search revamp");
+    expect(first.note).toBe("Quoted note: with colon");
+    expect(first.created).toBe("2026-01-02");
+    expect(first.updated).toBe("2026-02-03");
+  });
+
+  it("collects anchors including quoted entries", () => {
+    const { ideas } = parseBacklog(fixture);
+
+    expect(ideas[0].anchors).toEqual(["issue-1", "issue-2"]);
+    expect(ideas[1].anchors).toEqual(["anchor-x"]);
+    // inline `[]` stays a raw string — faithful to the ported worker parser
+    expect(ideas[2].anchors).toBe("[]");
+  });
+
+  it("reads block scalar content with blank lines", () => {
+    const { ideas } = parseBacklog(fixture);
+
+    expect(ideas[0].content).toBe(
+      "First line of content.\n\nSecond paragraph\ncontinues here.",
+    );
+  });
+
+  it("reads folded multi-line values and continuation lines", () => {
+    const { ideas } = parseBacklog(fixture);
+
+    expect(ideas[1].topic).toBe("folded topic line one\nfolded line two");
+    expect(ideas[2].topic).toBe("Multi-line topic continued on second line");
+    expect(ideas[2].content).toBe("block with strip chomp");
+  });
+
+  it("returns empty schema when absent", () => {
+    const { schema } = parseBacklog("ideas:\n  - id: x\n");
+
+    expect(schema).toBe("");
+  });
+
+  it("throws on unexpected structure", () => {
+    expect(() => parseBacklog("no ideas here")).toThrow();
+  });
+});
+
+describe("parseBacklogSafe", () => {
+  it("returns parsed document with null error", () => {
+    const result = parseBacklogSafe(fixture);
+
+    expect(result.schema).toBe("backlog/1");
+    expect(result.ideas).toHaveLength(3);
+    expect(result.error).toBeNull();
+  });
+
+  it("returns error envelope on malformed input", () => {
+    const result = parseBacklogSafe("::: not yaml [[[");
+
+    expect(result).toEqual({ schema: "", ideas: [], error: "parse_failed" });
+  });
+});

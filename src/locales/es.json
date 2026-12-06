@@ -52,7 +52,8 @@
     "switch_theme": "Cambiar tema",
     "switch_design_style": "Cambiar estilo de diseño",
     "design_style_menu": "Menú de estilos de diseño",
-    "write": "Escribir"
+    "write": "Escribir",
+    "admin": "Administración"
   },
   "design_style": {
     "label": "Estilo de diseño",
@@ -199,5 +200,58 @@
     "write_another": "Escribir otro",
     "open_in_github": "Abrir en GitHub",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "Ajustes",
+      "backlog": "Backlog",
+      "projects": "Proyectos",
+      "assets": "Recursos",
+      "tokens": "Tokens"
+    },
+    "load_more": "Cargar más",
+    "error": "Error al cargar los datos.",
+    "retry": "Reintentar",
+    "column": {
+      "id": "ID",
+      "path": "Ruta",
+      "size": "Tamaño",
+      "media_type": "Tipo",
+      "file": "Archivo"
+    },
+    "backlog": {
+      "status": "Estado",
+      "status_all": "Todos",
+      "empty": "No hay elementos en el backlog",
+      "parse_error": "No se pudo analizar el documento del backlog.",
+      "content": "Contenido"
+    },
+    "projects": {
+      "files_for": "Archivos en {{id}}",
+      "back": "Volver a proyectos",
+      "empty": "No hay proyectos",
+      "empty_files": "No hay archivos en este proyecto"
+    },
+    "assets": {
+      "empty": "No hay recursos"
+    },
+    "tokens": {
+      "name": "Nombre",
+      "name_placeholder": "Nombre del token",
+      "scope": "Ámbito",
+      "days": "Válido por (días)",
+      "create": "Crear token",
+      "expires": "Caduca",
+      "status": "Estado",
+      "active": "Activo",
+      "revoked": "Revocado",
+      "expired": "Caducado",
+      "revoke": "Revocar",
+      "revoke_confirm_title": "Revocar token",
+      "revoke_confirm": "¿Revocar \"{{name}}\"? Los clientes que usen este token recibirán inmediatamente 401.",
+      "created_warning": "Copia el token ahora — solo se muestra una vez.",
+      "empty": "No hay tokens",
+      "not_configured": "La gestión de tokens no está configurada en este despliegue."
+    }
   }
 }

@@ -52,7 +52,8 @@
     "switch_theme": "Switch theme",
     "switch_design_style": "Switch design style",
     "design_style_menu": "Design style menu",
-    "write": "Write"
+    "write": "Write",
+    "admin": "Admin"
   },
   "design_style": {
     "label": "Design style",
@@ -199,5 +200,58 @@
     "write_another": "Write another",
     "open_in_github": "Open in GitHub",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "Settings",
+      "backlog": "Backlog",
+      "projects": "Projects",
+      "assets": "Assets",
+      "tokens": "Tokens"
+    },
+    "load_more": "Load more",
+    "error": "Failed to load data.",
+    "retry": "Retry",
+    "column": {
+      "id": "ID",
+      "path": "Path",
+      "size": "Size",
+      "media_type": "Type",
+      "file": "File"
+    },
+    "backlog": {
+      "status": "Status",
+      "status_all": "All",
+      "empty": "No backlog items",
+      "parse_error": "Could not parse the backlog document.",
+      "content": "Content"
+    },
+    "projects": {
+      "files_for": "Files in {{id}}",
+      "back": "Back to projects",
+      "empty": "No projects",
+      "empty_files": "No files in this project"
+    },
+    "assets": {
+      "empty": "No assets"
+    },
+    "tokens": {
+      "name": "Name",
+      "name_placeholder": "Token name",
+      "scope": "Scope",
+      "days": "Valid for (days)",
+      "create": "Create token",
+      "expires": "Expires",
+      "status": "Status",
+      "active": "Active",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "revoke": "Revoke",
+      "revoke_confirm_title": "Revoke token",
+      "revoke_confirm": "Revoke \"{{name}}\"? Clients using this token will immediately get 401.",
+      "created_warning": "Copy the token now — it is shown only once.",
+      "empty": "No tokens",
+      "not_configured": "Token management is not configured on this deployment."
+    }
   }
 }

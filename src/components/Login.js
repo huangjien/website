@@ -23,7 +23,7 @@ export const handleDropdownAction = (key) => {
       signOut();
       return true;
     case "settings":
-      openInNewTab("/settings");
+      openInNewTab("/admin/settings");
       return true;
     default:
       return false;
@@ -55,7 +55,7 @@ export const getUserImage = (user) => {
 const Login = ({
   onLogin = () => signIn("github"),
   onLogout = () => signOut(),
-  onSettings = () => openInNewTab("/settings"),
+  onSettings = () => openInNewTab("/admin/settings"),
 } = {}) => {
   const { data: session, status } = useSession();
   const { t } = useTranslation();
@@ -112,7 +112,7 @@ const Login = ({
           className='flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none hover:bg-[hsla(var(--glass-bg-hover))] hover:text-accent-foreground transition-colors duration-fast'
           onSelect={onSettings}
         >
-          <MdSettings /> {t("header.settings", { defaultValue: "Settings" })}
+          <MdSettings /> {t("header.admin", { defaultValue: "Admin" })}
         </DropdownMenu.Item>
         <DropdownMenu.Item
           className='flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none hover:bg-[hsla(var(--glass-bg-hover))] hover:text-accent-foreground transition-colors duration-fast'

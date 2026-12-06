@@ -14,7 +14,7 @@ describe("siteConfig", () => {
 
     const expectedNavItems = [
       { label: "Home", labelKey: "header.home", href: "/" },
-      { label: "Settings", labelKey: "header.settings", href: "/settings" },
+      { label: "Admin", labelKey: "header.admin", href: "/admin/settings" },
       { label: "About", labelKey: "header.about", href: "/about" },
     ];
 
@@ -39,13 +39,13 @@ describe("siteConfig", () => {
       href: "/",
     });
 
-    const settingsItem = siteConfig.navItems.find(
-      (item) => item.label === "Settings",
+    const adminItem = siteConfig.navItems.find(
+      (item) => item.label === "Admin",
     );
-    expect(settingsItem).toEqual({
-      label: "Settings",
-      labelKey: "header.settings",
-      href: "/settings",
+    expect(adminItem).toEqual({
+      label: "Admin",
+      labelKey: "header.admin",
+      href: "/admin/settings",
     });
 
     const aboutItem = siteConfig.navItems.find(

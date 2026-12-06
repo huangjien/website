@@ -70,6 +70,18 @@ BLOG_AUTHOR_EMAILS=your-email@example.com
 
 ```
 
+## 🗂 Admin tabs
+
+`/admin` hosts the tabbed admin hub (Settings, Backlog, Projects, Assets, Tokens). The Backlog/Projects/Assets/Tokens tabs are fed by the Cloudflare data-api worker through session-guarded server proxy routes (`/api/data-api/*`), so worker tokens never reach the browser. See [the implementation plan](docs/plans/2026-12-06-admin-tabs-implementation-plan.md) for details.
+
+Required environment variables (see `.env.local.example`):
+
+- `DATA_API_BASE_URL` — worker base, default `https://data.huangjien.com/api/v1/`
+- `DATA_API_TOKEN` — business token (read scope); create with `node services/data-api/token.mjs --local create website read 30`
+- `DATA_API_ADMIN_KEY` — the worker's `TOKEN_ADMIN_SECRET`, powers the Tokens tab
+
+Without these the tabs show a "not configured" error state instead of data.
+
 ## 📺 Embedding YouTube videos
 
 In any article, comment, or editor preview body:

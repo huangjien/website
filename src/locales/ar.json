@@ -52,7 +52,8 @@
     "switch_theme": "تغيير المظهر",
     "switch_design_style": "تغيير نمط التصميم",
     "design_style_menu": "قائمة أنماط التصميم",
-    "write": "كتابة"
+    "write": "كتابة",
+    "admin": "الإدارة"
   },
   "design_style": {
     "label": "نمط التصميم",
@@ -199,5 +200,58 @@
     "write_another": "اكتب مقالًا آخر",
     "open_in_github": "افتح في GitHub",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "الإعدادات",
+      "backlog": "المهام المعلقة",
+      "projects": "المشاريع",
+      "assets": "الأصول",
+      "tokens": "الرموز"
+    },
+    "load_more": "تحميل المزيد",
+    "error": "فشل تحميل البيانات.",
+    "retry": "إعادة المحاولة",
+    "column": {
+      "id": "المعرّف",
+      "path": "المسار",
+      "size": "الحجم",
+      "media_type": "النوع",
+      "file": "الملف"
+    },
+    "backlog": {
+      "status": "الحالة",
+      "status_all": "الكل",
+      "empty": "لا توجد مهام معلقة",
+      "parse_error": "تعذّر تحليل مستند المهام المعلقة.",
+      "content": "المحتوى"
+    },
+    "projects": {
+      "files_for": "ملفات {{id}}",
+      "back": "العودة إلى المشاريع",
+      "empty": "لا توجد مشاريع",
+      "empty_files": "لا توجد ملفات في هذا المشروع"
+    },
+    "assets": {
+      "empty": "لا توجد أصول"
+    },
+    "tokens": {
+      "name": "الاسم",
+      "name_placeholder": "اسم الرمز",
+      "scope": "النطاق",
+      "days": "صالح لمدة (أيام)",
+      "create": "إنشاء رمز",
+      "expires": "تنتهي",
+      "status": "الحالة",
+      "active": "نشط",
+      "revoked": "ملغى",
+      "expired": "منتهي",
+      "revoke": "إلغاء",
+      "revoke_confirm_title": "إلغاء الرمز",
+      "revoke_confirm": "إلغاء \"{{name}}\"؟ ستحصل العملاء التي تستخدم هذا الرمز على 401 فورًا.",
+      "created_warning": "انسخ الرمز الآن — يظهر مرة واحدة فقط.",
+      "empty": "لا توجد رموز",
+      "not_configured": "إدارة الرموز غير مهيأة في هذا النشر."
+    }
   }
 }

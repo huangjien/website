@@ -181,6 +181,7 @@ src/
 - [UI/UX optimization plan](docs/plans/archive/2026-01-24-ui-ux-optimization-plan.md)
 - [Resilient image delivery design](docs/plans/archive/2026-01-30-resilient-image-delivery-design.md)
 - [GitHub Issue blog publishing plan](docs/plans/archive/2026-08-01-github-issue-blog-publishing.md)
+- [Admin hub tabs plan](docs/plans/archive/2026-12-06-admin-tabs-implementation-plan.md)
 
 ## Reporting Issues
 

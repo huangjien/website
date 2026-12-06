@@ -8,7 +8,8 @@ export const Breadcrumb = () => {
   const pathname = usePathname();
   const { t } = useTranslation();
 
-  const segments = pathname.split("/").filter(Boolean);
+  // usePathname() is null while prerendering dynamic routes.
+  const segments = (pathname || "").split("/").filter(Boolean);
 
   const breadcrumbItems = [
     { href: "/", label: t("header.home") },
@@ -16,6 +17,7 @@ export const Breadcrumb = () => {
       const href = `/${segments.slice(0, index + 1).join("/")}`;
       let label = segment;
 
+      if (segment === "admin") label = t("header.admin");
       if (segment === "settings") label = t("header.settings");
       if (segment === "about") label = t("header.about");
 

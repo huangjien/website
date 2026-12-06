@@ -7,7 +7,7 @@ jest.mock("react-i18next", () => ({
     t: (key) => {
       const translations = {
         "header.home": "Home",
-        "header.settings": "Settings",
+        "header.admin": "Admin",
         "header.about": "About",
         "mobile_menu.toggle_menu": "Toggle menu",
         "global.menu": "Menu",
@@ -73,7 +73,7 @@ describe("MobileMenu Component", () => {
         screen.getByRole("menuitem", { name: /home/i }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("menuitem", { name: /settings/i }),
+        screen.getByRole("menuitem", { name: /admin/i }),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("menuitem", { name: /about/i }),

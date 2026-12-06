@@ -52,7 +52,8 @@
     "switch_theme": "Changer de thème",
     "switch_design_style": "Changer de style de design",
     "design_style_menu": "Menu des styles de design",
-    "write": "Écrire"
+    "write": "Écrire",
+    "admin": "Administration"
   },
   "design_style": {
     "label": "Style de design",
@@ -199,5 +200,58 @@
     "write_another": "Écrire un autre",
     "open_in_github": "Ouvrir sur GitHub",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "Paramètres",
+      "backlog": "Backlog",
+      "projects": "Projets",
+      "assets": "Ressources",
+      "tokens": "Jetons"
+    },
+    "load_more": "Charger plus",
+    "error": "Échec du chargement des données.",
+    "retry": "Réessayer",
+    "column": {
+      "id": "ID",
+      "path": "Chemin",
+      "size": "Taille",
+      "media_type": "Type",
+      "file": "Fichier"
+    },
+    "backlog": {
+      "status": "Statut",
+      "status_all": "Tous",
+      "empty": "Aucun élément de backlog",
+      "parse_error": "Impossible d'analyser le document de backlog.",
+      "content": "Contenu"
+    },
+    "projects": {
+      "files_for": "Fichiers dans {{id}}",
+      "back": "Retour aux projets",
+      "empty": "Aucun projet",
+      "empty_files": "Aucun fichier dans ce projet"
+    },
+    "assets": {
+      "empty": "Aucune ressource"
+    },
+    "tokens": {
+      "name": "Nom",
+      "name_placeholder": "Nom du jeton",
+      "scope": "Portée",
+      "days": "Valide pendant (jours)",
+      "create": "Créer un jeton",
+      "expires": "Expire",
+      "status": "Statut",
+      "active": "Actif",
+      "revoked": "Révoqué",
+      "expired": "Expiré",
+      "revoke": "Révoquer",
+      "revoke_confirm_title": "Révoquer le jeton",
+      "revoke_confirm": "Révoquer \"{{name}}\" ? Les clients utilisant ce jeton recevront immédiatement 401.",
+      "created_warning": "Copiez le jeton maintenant — il n'est affiché qu'une seule fois.",
+      "empty": "Aucun jeton",
+      "not_configured": "La gestion des jetons n'est pas configurée sur ce déploiement."
+    }
   }
 }

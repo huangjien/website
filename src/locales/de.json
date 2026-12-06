@@ -52,7 +52,8 @@
     "switch_theme": "Design wechseln",
     "switch_design_style": "Designstil wechseln",
     "design_style_menu": "Designstilmenü",
-    "write": "Schreiben"
+    "write": "Schreiben",
+    "admin": "Verwaltung"
   },
   "design_style": {
     "label": "Designstil",
@@ -199,5 +200,58 @@
     "write_another": "Weiter schreiben",
     "open_in_github": "In GitHub öffnen",
     "issue_number": "Issue #"
+  },
+  "admin": {
+    "tabs": {
+      "settings": "Einstellungen",
+      "backlog": "Backlog",
+      "projects": "Projekte",
+      "assets": "Assets",
+      "tokens": "Tokens"
+    },
+    "load_more": "Mehr laden",
+    "error": "Daten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "column": {
+      "id": "ID",
+      "path": "Pfad",
+      "size": "Größe",
+      "media_type": "Typ",
+      "file": "Datei"
+    },
+    "backlog": {
+      "status": "Status",
+      "status_all": "Alle",
+      "empty": "Keine Backlog-Einträge",
+      "parse_error": "Das Backlog-Dokument konnte nicht analysiert werden.",
+      "content": "Inhalt"
+    },
+    "projects": {
+      "files_for": "Dateien in {{id}}",
+      "back": "Zurück zu Projekten",
+      "empty": "Keine Projekte",
+      "empty_files": "Keine Dateien in diesem Projekt"
+    },
+    "assets": {
+      "empty": "Keine Assets"
+    },
+    "tokens": {
+      "name": "Name",
+      "name_placeholder": "Token-Name",
+      "scope": "Bereich",
+      "days": "Gültig für (Tage)",
+      "create": "Token erstellen",
+      "expires": "Läuft ab",
+      "status": "Status",
+      "active": "Aktiv",
+      "revoked": "Widerrufen",
+      "expired": "Abgelaufen",
+      "revoke": "Widerrufen",
+      "revoke_confirm_title": "Token widerrufen",
+      "revoke_confirm": "\"{{name}}\" widerrufen? Clients, die dieses Token verwenden, erhalten sofort 401.",
+      "created_warning": "Kopiere das Token jetzt — es wird nur einmal angezeigt.",
+      "empty": "Keine Tokens",
+      "not_configured": "Die Token-Verwaltung ist auf dieser Bereitstellung nicht konfiguriert."
+    }
   }
 }
