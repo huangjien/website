@@ -48,12 +48,24 @@ describe("BacklogTab", () => {
     fetchAdminResource.mockResolvedValue({});
   });
 
-  it("renders idea cards with topic, status and note", () => {
+  it("defaults to the candidate filter (idea + proposed only)", () => {
     load({ schema: "backlog/1", ideas, parseError: null });
     render(<BacklogTab />);
 
+    // "doing" is filtered out by the candidate default.
     const cards = screen.getAllByTestId("backlog-card");
-    expect(cards).toHaveLength(2);
+    expect(cards).toHaveLength(1);
+    expect(screen.getAllByText("Podcast feed").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Video factory")).not.toBeInTheDocument();
+  });
+
+  it("shows every idea when the All status is chosen", () => {
+    load({ schema: "backlog/1", ideas, parseError: null });
+    render(<BacklogTab />);
+
+    fireEvent.change(screen.getByTestId("select"), { target: { value: "" } });
+
+    expect(screen.getAllByTestId("backlog-card")).toHaveLength(2);
     expect(screen.getAllByText("Video factory").length).toBeGreaterThan(0);
     expect(screen.getAllByText("doing").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Automate rendering").length).toBeGreaterThan(0);
@@ -63,7 +75,7 @@ describe("BacklogTab", () => {
   it("collapses long content behind a details element", () => {
     load({
       schema: "backlog/1",
-      ideas: [{ ...ideas[0], content: "line one\nline two" }],
+      ideas: [{ ...ideas[1], content: "line one\nline two" }],
       parseError: null,
     });
     const { container } = render(<BacklogTab />);
@@ -79,11 +91,11 @@ describe("BacklogTab", () => {
     render(<BacklogTab />);
 
     fireEvent.change(screen.getByTestId("select"), {
-      target: { value: "idea" },
+      target: { value: "doing" },
     });
 
-    expect(screen.getAllByText("Podcast feed").length).toBeGreaterThan(0);
-    expect(screen.queryAllByText("Video factory")).toHaveLength(0);
+    expect(screen.getAllByText("Video factory").length).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Podcast feed")).toHaveLength(0);
   });
 
   it("filters by search text across topic and note", () => {

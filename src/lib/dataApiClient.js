@@ -44,6 +44,7 @@ function buildUrl(pathname, params, admin = false) {
  * Server-only fetch helper for the Cloudflare data-api worker.
  * Never logs token values.
  */
+
 export async function dataApiFetch(
   pathname,
   { method = "GET", params, body, admin = false, parse = "json" } = {},
@@ -66,10 +67,30 @@ export async function dataApiFetch(
   }
 
   let response;
+  let usedBinding = false;
   try {
-    response = await fetchWithTimeout(url, options, 10000);
+    // In the deployed worker prefer the DATA_API service binding:
+    // worker-to-worker on the same account, no public edge (whose WAF can
+    // 403 server-originated fetches). Elsewhere use the public endpoint.
+    const context = globalThis[Symbol.for("__cloudflare-context__")];
+    const binding = context?.env?.DATA_API;
+    if (binding) {
+      usedBinding = true;
+      response = await binding.fetch(url, options);
+    } else {
+      response = await fetchWithTimeout(url, options, 10000);
+    }
   } catch {
-    throw new ApiError("Data API unreachable", 502);
+    if (!usedBinding) {
+      throw new ApiError("Data API unreachable", 502);
+    }
+    // The binding failed (e.g. data-api worker not running in a local
+    // preview) — retry once over the public endpoint.
+    try {
+      response = await fetchWithTimeout(url, options, 10000);
+    } catch {
+      throw new ApiError("Data API unreachable", 502);
+    }
   }
 
   if (!response.ok) {

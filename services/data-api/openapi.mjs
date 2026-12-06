@@ -340,22 +340,30 @@ export default {
       },
       FileEntry: {
         type: "object",
-        required: ["path", "sha256", "size", "media_type"],
+        required: ["path", "sha256", "size", "media_type", "updated_at"],
         properties: {
           path: { type: "string" },
           sha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
           size: { type: "integer", minimum: 0 },
           media_type: { type: "string" },
+          updated_at: {
+            type: "integer",
+            description: "Unix seconds of the last write.",
+          },
         },
       },
       UploadedFile: {
         type: "object",
-        required: ["path", "sha256", "size", "media_type"],
+        required: ["path", "sha256", "size", "media_type", "updated_at"],
         properties: {
           path: { type: "string" },
           sha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
           size: { type: "integer", minimum: 0 },
           media_type: { type: "string" },
+          updated_at: {
+            type: "integer",
+            description: "Unix seconds of the last write.",
+          },
         },
       },
     },

@@ -45,7 +45,7 @@ async function list(db, url, namespace) {
   const query = namespace
     ? db
         .prepare(
-          "SELECT path, sha256, size, media_type FROM files WHERE namespace = ? AND path > ? ORDER BY path LIMIT ?",
+          "SELECT path, sha256, size, media_type, updated_at FROM files WHERE namespace = ? AND path > ? ORDER BY path LIMIT ?",
         )
         .bind(namespace, after, limit + 1)
     : db
@@ -119,14 +119,25 @@ async function file(request, env, namespace, path) {
   const key = `sha256/${checksum}`;
   if (!(await env.FILES.head(key))) await env.FILES.put(key, body);
   await env.DB.prepare(
-    `INSERT INTO files (namespace, path, sha256, size, media_type) VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO files (namespace, path, sha256, size, media_type, updated_at) VALUES (?, ?, ?, ?, ?, unixepoch())
      ON CONFLICT (namespace, path) DO UPDATE SET
-       sha256 = excluded.sha256, size = excluded.size, media_type = excluded.media_type`,
+       sha256 = excluded.sha256, size = excluded.size, media_type = excluded.media_type, updated_at = unixepoch()`,
   )
     .bind(namespace, path, checksum, size, mediaType)
     .run();
+  const updatedAt = await env.DB.prepare(
+    "SELECT updated_at FROM files WHERE namespace = ? AND path = ?",
+  )
+    .bind(namespace, path)
+    .first();
   return json(
-    { path, sha256: checksum, size, media_type: mediaType },
+    {
+      path,
+      sha256: checksum,
+      size,
+      media_type: mediaType,
+      updated_at: updatedAt.updated_at,
+    },
     current ? 200 : 201,
   );
 }

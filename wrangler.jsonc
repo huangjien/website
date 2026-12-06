@@ -13,6 +13,12 @@
       "binding": "WORKER_SELF_REFERENCE",
       "service": "website",
     },
+    {
+      // Worker-to-worker call to the data-api worker: bypasses the public
+      // edge (DNS/WAF/bot checks) that 403s server-originated fetches.
+      "binding": "DATA_API",
+      "service": "data-api",
+    },
   ],
   "observability": {
     "enabled": true,

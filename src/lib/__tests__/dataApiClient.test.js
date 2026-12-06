@@ -18,6 +18,8 @@ const textResponse = (body) =>
     json: () => Promise.resolve({}),
   });
 
+const cloudflareContextSymbol = Symbol.for("__cloudflare-context__");
+
 describe("dataApiClient", () => {
   const originalEnv = process.env;
 
@@ -184,5 +186,69 @@ describe("dataApiClient", () => {
       dataApiFetch("/projects", { params: { after: "a".repeat(2049) } }),
     ).rejects.toMatchObject({ status: 400 });
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("service binding dispatch", () => {
+  const originalEnv = process.env;
+  let originalContext;
+
+  beforeEach(() => {
+    fetch.mockReset();
+    process.env = { ...originalEnv };
+    delete process.env.DATA_API_BASE_URL;
+    process.env.DATA_API_TOKEN = "read-token";
+    originalContext = globalThis[cloudflareContextSymbol];
+  });
+
+  afterEach(() => {
+    if (originalContext === undefined) {
+      delete globalThis[cloudflareContextSymbol];
+    } else {
+      globalThis[cloudflareContextSymbol] = originalContext;
+    }
+  });
+
+  it("prefers the DATA_API service binding over the public endpoint", async () => {
+    const bindingFetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ items: [] }),
+      }),
+    );
+    globalThis[cloudflareContextSymbol] = {
+      env: { DATA_API: { fetch: bindingFetch } },
+    };
+
+    const data = await dataApiFetch("/projects");
+
+    expect(data).toEqual({ items: [] });
+    expect(bindingFetch).toHaveBeenCalledWith(
+      "https://data.huangjien.com/api/v1/projects?limit=100",
+      expect.anything(),
+    );
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the public endpoint when the binding fetch fails", async () => {
+    const bindingFetch = jest.fn(() =>
+      Promise.reject(new Error("binding down")),
+    );
+    globalThis[cloudflareContextSymbol] = {
+      env: { DATA_API: { fetch: bindingFetch } },
+    };
+    fetch.mockResolvedValueOnce(
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ items: [{ id: "x" }], next: null }),
+      }),
+    );
+
+    const data = await dataApiFetch("/projects");
+
+    expect(data).toEqual({ items: [{ id: "x" }], next: null });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

@@ -27,7 +27,7 @@ export default function BacklogTab() {
   const { t } = useTranslation();
   const [filterValue, setFilterValue] = useState("");
   const [debouncedFilter, setDebouncedFilter] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState("candidate");
 
   const { data, loading, error, refresh } = useRequest(
     () => fetchAdminResource("backlog"),
@@ -53,7 +53,12 @@ export default function BacklogTab() {
   const filtered = useMemo(() => {
     const word = debouncedFilter.trim().toLowerCase();
     return ideas.filter((item) => {
-      const matchesStatus = !status || (item.status || "?") === status;
+      const itemStatus = item.status || "?";
+      const matchesStatus =
+        !status ||
+        (status === "candidate"
+          ? ["idea", "proposed"].includes(itemStatus)
+          : itemStatus === status);
       if (!matchesStatus) return false;
       if (!word) return true;
       return [item.id, item.topic, item.note, ...(item.anchors ?? [])]
@@ -96,6 +101,9 @@ export default function BacklogTab() {
               setStatus(next);
             }}
           >
+            <SelectItem value='candidate'>
+              {t("admin.backlog.status_candidate")}
+            </SelectItem>
             <SelectItem value=''>{t("admin.backlog.status_all")}</SelectItem>
             {statuses.map((item) => (
               <SelectItem key={item} value={item}>

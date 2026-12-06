@@ -9,6 +9,14 @@ import { useAdminResource } from "../../lib/useAdminResource";
 import FileBrowser from "./FileBrowser";
 import { TabError, TabLoading } from "./TabStates";
 
+/** Newest first; alphabetical path as a stable tiebreaker. */
+export const byNewest = (items) =>
+  [...items].sort(
+    (a, b) =>
+      (b.updated_at ?? 0) - (a.updated_at ?? 0) ||
+      (a.path || "").localeCompare(b.path || ""),
+  );
+
 /**
  * Keep a path when it matches the filter, plus every ancestor folder
  * leading to it, so the tree stays navigable.

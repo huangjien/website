@@ -17,7 +17,10 @@ describe("filePreviewUrl / previewKind", () => {
     expect(previewKind("image/png")).toBe("image");
     expect(previewKind("audio/mpeg")).toBe("audio");
     expect(previewKind("video/mp4")).toBe("video");
-    expect(previewKind("text/markdown")).toBe("text");
+    expect(previewKind("text/markdown")).toBe("markdown");
+    expect(previewKind("application/octet-stream", "notes/a.md")).toBe(
+      "markdown",
+    );
     expect(previewKind("application/yaml")).toBe("text");
     expect(previewKind("application/octet-stream")).toBe("raw");
     expect(previewKind(undefined)).toBe("raw");
@@ -68,11 +71,32 @@ describe("FilePreview", () => {
     expect(screen.getByTestId("preview-video")).toBeInTheDocument();
   });
 
-  it("loads and shows text content", async () => {
+  it("loads and shows plain text content", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
-      text: () => Promise.resolve("# Title\nbody"),
+      text: () => Promise.resolve("plain body"),
+    });
+
+    render(
+      <FilePreview
+        file={{ path: "a.txt", media_type: "text/plain", size: 12 }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("preview-text")).toHaveTextContent(
+        "plain body",
+      );
+    });
+    expect(screen.getByText("admin.preview.open_raw")).toBeInTheDocument();
+  });
+
+  it("renders markdown files with the markdown renderer", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      text: () => Promise.resolve("# Title\n\n- item"),
     });
 
     render(
@@ -82,9 +106,11 @@ describe("FilePreview", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId("preview-text")).toHaveTextContent("# Title");
+      expect(screen.getByTestId("preview-markdown")).toBeInTheDocument();
     });
-    expect(screen.getByText("admin.preview.open_raw")).toBeInTheDocument();
+    // react-markdown is stubbed in jest, so the rendered body is the stub.
+    expect(screen.getByTestId("markdown")).toHaveTextContent("# Title");
+    expect(screen.queryByTestId("preview-text")).not.toBeInTheDocument();
   });
 
   it("notifies when a text file is truncated at 1 MB", async () => {

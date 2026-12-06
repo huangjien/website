@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useRequest } from "ahooks";
 import { BiDownload } from "react-icons/bi";
 import { formatFileSize } from "../../lib/format";
+import { MarkdownContent } from "../MarkdownContent";
 import { TabError, TabLoading } from "./TabStates";
 
 const TEXT_LIMIT = 1024 * 1024;
@@ -30,7 +31,16 @@ const isTextual = (mediaType) =>
     mediaType === "application/x-subrip" ||
     mediaType === "text/vtt");
 
-export const previewKind = (mediaType) => {
+const MARKDOWN_PATH = /\.(md|markdown)$/i;
+
+const isMarkdown = (mediaType, path) =>
+  mediaType === "text/markdown" ||
+  (typeof path === "string" && MARKDOWN_PATH.test(path));
+
+export const previewKind = (mediaType, path = "") => {
+  if (isMarkdown(mediaType, path)) {
+    return "markdown";
+  }
   if (typeof mediaType !== "string") {
     return "raw";
   }
@@ -69,10 +79,11 @@ export default function FilePreview({ file, project = null }) {
   const { t } = useTranslation();
 
   const url = file ? filePreviewUrl(file.path, project) : null;
-  const kind = file ? previewKind(file.media_type) : "raw";
+  const kind = file ? previewKind(file.media_type, file.path) : "raw";
+  const isTextualKind = kind === "text" || kind === "markdown";
 
   const textRequest = useRequest(
-    async () => (kind === "text" && url ? fetchText(url) : null),
+    async () => (isTextualKind && url ? fetchText(url) : null),
     {
       refreshDeps: [url],
       cacheKey: `admin-preview-${project ?? "assets"}-${file?.path}`,
@@ -91,7 +102,7 @@ export default function FilePreview({ file, project = null }) {
   }
 
   const truncated =
-    kind === "text" && typeof textRequest.data === "string"
+    isTextualKind && typeof textRequest.data === "string"
       ? textRequest.data.length >= TEXT_LIMIT
       : false;
 
@@ -117,7 +128,7 @@ export default function FilePreview({ file, project = null }) {
         </a>
       </div>
 
-      {kind === "text" &&
+      {isTextualKind &&
         (textRequest.loading && !textRequest.data ? (
           <TabLoading rows={3} />
         ) : textRequest.error ? (
@@ -127,14 +138,27 @@ export default function FilePreview({ file, project = null }) {
           />
         ) : (
           <div className='space-y-2'>
-            <pre
-              data-testid='preview-text'
-              className='max-h-[65vh] overflow-auto rounded-md bg-muted/60 p-3 text-xs leading-relaxed whitespace-pre-wrap break-all'
-            >
-              {typeof textRequest.data === "string"
-                ? textRequest.data.slice(0, TEXT_LIMIT)
-                : ""}
-            </pre>
+            {kind === "markdown" ? (
+              <div
+                data-testid='preview-markdown'
+                className='max-h-[65vh] overflow-auto rounded-md bg-muted/40 p-3'
+              >
+                <MarkdownContent className='prose prose-stone dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-muted-foreground prose-a:text-primary'>
+                  {typeof textRequest.data === "string"
+                    ? textRequest.data.slice(0, TEXT_LIMIT)
+                    : ""}
+                </MarkdownContent>
+              </div>
+            ) : (
+              <pre
+                data-testid='preview-text'
+                className='max-h-[65vh] overflow-auto rounded-md bg-muted/60 p-3 text-xs leading-relaxed whitespace-pre-wrap break-all'
+              >
+                {typeof textRequest.data === "string"
+                  ? textRequest.data.slice(0, TEXT_LIMIT)
+                  : ""}
+              </pre>
+            )}
             {truncated && (
               <p className='text-xs text-muted-foreground'>
                 {t("admin.preview.truncated")}
