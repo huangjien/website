@@ -209,7 +209,7 @@ export default {
         "#/components/schemas/ProjectEntry",
         "List projects",
         "listProjects",
-        "Distinct project identifiers, derived from indexed files, ordered by id. Projects with no indexed files do not appear.",
+        "Project identifiers with the time of their most recent file write, derived from indexed files, ordered by id. Projects with no indexed files do not appear.",
       ),
     },
     "/api/v1/projects/{project}/files": {
@@ -335,8 +335,15 @@ export default {
       },
       ProjectEntry: {
         type: "object",
-        required: ["id"],
-        properties: { id: { type: "string" } },
+        required: ["id", "updated_at"],
+        properties: {
+          id: { type: "string" },
+          updated_at: {
+            type: "integer",
+            description:
+              "Unix seconds of the project's most recent file write.",
+          },
+        },
       },
       FileEntry: {
         type: "object",

@@ -6,6 +6,7 @@ import { BiArrowBack, BiSearch } from "react-icons/bi";
 import Button from "../ui/button";
 import Input from "../ui/input";
 import { useAdminResource } from "../../lib/useAdminResource";
+import { formatUnixTime } from "../../lib/format";
 import FileBrowser from "./FileBrowser";
 import { TabError, TabLoading } from "./TabStates";
 
@@ -160,6 +161,9 @@ export default function ProjectsTab() {
                   <th className='p-3 text-lg font-semibold'>
                     {t("admin.column.id")}
                   </th>
+                  <th className='p-3 text-lg font-semibold'>
+                    {t("admin.column.updated")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -179,11 +183,19 @@ export default function ProjectsTab() {
                         {item.id}
                       </button>
                     </td>
+                    <td
+                      className='p-3 whitespace-nowrap text-muted-foreground'
+                      data-testid='project-updated'
+                    >
+                      {formatUnixTime(item.updated_at)}
+                    </td>
                   </tr>
                 ))}
                 {filteredProjects.length === 0 && (
                   <tr>
-                    <td className='p-3'>{t("admin.projects.empty")}</td>
+                    <td className='p-3' colSpan={2}>
+                      {t("admin.projects.empty")}
+                    </td>
                   </tr>
                 )}
               </tbody>
@@ -201,6 +213,12 @@ export default function ProjectsTab() {
                 >
                   {item.id}
                 </button>
+                <div
+                  data-testid='project-updated'
+                  className='text-sm text-muted-foreground mt-1'
+                >
+                  {t("admin.column.updated")} {formatUnixTime(item.updated_at)}
+                </div>
               </div>
             ))}
             {filteredProjects.length === 0 && (

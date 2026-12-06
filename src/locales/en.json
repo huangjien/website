@@ -217,7 +217,8 @@
       "path": "Path",
       "size": "Size",
       "media_type": "Type",
-      "file": "File"
+      "file": "File",
+      "updated": "Updated"
     },
     "backlog": {
       "status": "Status",

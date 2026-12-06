@@ -217,7 +217,8 @@
       "path": "경로",
       "size": "크기",
       "media_type": "유형",
-      "file": "파일"
+      "file": "파일",
+      "updated": "업데이트"
     },
     "backlog": {
       "status": "상태",

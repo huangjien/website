@@ -217,7 +217,8 @@
       "path": "Percorso",
       "size": "Dimensione",
       "media_type": "Tipo",
-      "file": "File"
+      "file": "File",
+      "updated": "Aggiornato"
     },
     "backlog": {
       "status": "Stato",

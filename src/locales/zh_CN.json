@@ -217,7 +217,8 @@
       "path": "路径",
       "size": "大小",
       "media_type": "类型",
-      "file": "文件"
+      "file": "文件",
+      "updated": "更新时间"
     },
     "backlog": {
       "status": "状态",

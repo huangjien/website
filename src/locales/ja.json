@@ -217,7 +217,8 @@
       "path": "パス",
       "size": "サイズ",
       "media_type": "種類",
-      "file": "ファイル"
+      "file": "ファイル",
+      "updated": "更新日時"
     },
     "backlog": {
       "status": "ステータス",

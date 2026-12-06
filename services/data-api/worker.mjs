@@ -50,7 +50,7 @@ async function list(db, url, namespace) {
         .bind(namespace, after, limit + 1)
     : db
         .prepare(
-          "SELECT DISTINCT substr(namespace, 10) AS id FROM files WHERE namespace > ? AND namespace < 'projects0' ORDER BY id LIMIT ?",
+          "SELECT substr(namespace, 10) AS id, MAX(updated_at) AS updated_at FROM files WHERE namespace > ? AND namespace < 'projects0' GROUP BY namespace ORDER BY id LIMIT ?",
         )
         .bind(`projects/${after}`, limit + 1);
   const { results } = await query.all();

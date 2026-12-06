@@ -31,7 +31,11 @@ const emptyList = {
 
 const projectsList = {
   ...emptyList,
-  items: [{ id: "the-last-leaf" }, { id: "brand-kit" }],
+  // Sorted by updated_at descending: brand-kit (newest) first.
+  items: [
+    { id: "the-last-leaf", updated_at: 1700000000 },
+    { id: "brand-kit", updated_at: 1800000000 },
+  ],
 };
 
 const filesList = {
@@ -71,11 +75,18 @@ describe("ProjectsTab", () => {
     expect(screen.getAllByText("the-last-leaf").length).toBeGreaterThan(0);
   });
 
+  function openProject(name) {
+    const link = [...screen.getAllByTestId("project-link")].find(
+      (button) => button.textContent === name,
+    );
+    fireEvent.click(link);
+  }
+
   it("drills into a project and shows tree plus preview panels", () => {
     load(projectsList, filesList);
     render(<ProjectsTab />);
 
-    fireEvent.click(screen.getAllByTestId("project-link")[0]);
+    openProject("the-last-leaf");
 
     expect(screen.getByTestId("file-tree-panel")).toBeInTheDocument();
     expect(screen.getByTestId("file-preview-panel")).toBeInTheDocument();
@@ -92,7 +103,7 @@ describe("ProjectsTab", () => {
     load(projectsList, filesList);
     render(<ProjectsTab />);
 
-    fireEvent.click(screen.getAllByTestId("project-link")[0]);
+    openProject("the-last-leaf");
     fireEvent.click(screen.getByText("article.md").closest("button"));
 
     const preview = screen.getByTestId("file-preview");
@@ -108,7 +119,7 @@ describe("ProjectsTab", () => {
     load(projectsList, filesList);
     render(<ProjectsTab />);
 
-    fireEvent.click(screen.getAllByTestId("project-link")[0]);
+    openProject("the-last-leaf");
     expect(screen.getByText("article.md")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("projects-back"));

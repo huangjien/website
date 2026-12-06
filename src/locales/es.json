@@ -217,7 +217,8 @@
       "path": "Ruta",
       "size": "Tamaño",
       "media_type": "Tipo",
-      "file": "Archivo"
+      "file": "Archivo",
+      "updated": "Actualizado"
     },
     "backlog": {
       "status": "Estado",

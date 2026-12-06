@@ -217,7 +217,8 @@
       "path": "Chemin",
       "size": "Taille",
       "media_type": "Type",
-      "file": "Fichier"
+      "file": "Fichier",
+      "updated": "Mis à jour"
     },
     "backlog": {
       "status": "Statut",

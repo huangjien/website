@@ -217,7 +217,8 @@
       "path": "Путь",
       "size": "Размер",
       "media_type": "Тип",
-      "file": "Файл"
+      "file": "Файл",
+      "updated": "Обновлено"
     },
     "backlog": {
       "status": "Статус",

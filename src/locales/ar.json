@@ -217,7 +217,8 @@
       "path": "المسار",
       "size": "الحجم",
       "media_type": "النوع",
-      "file": "الملف"
+      "file": "الملف",
+      "updated": "محدث"
     },
     "backlog": {
       "status": "الحالة",
