@@ -1,0 +1,68 @@
+import { render, screen } from "@testing-library/react";
+import ModelPrices from "../../pages/model-prices";
+import { useTitle } from "ahooks";
+import { useTranslation } from "react-i18next";
+import {
+  modelPrices,
+  priceStats,
+  sortedPrices,
+} from "../../config/modelPrices";
+
+jest.mock("ahooks", () => ({
+  useTitle: jest.fn(),
+}));
+
+jest.mock("react-i18next", () => ({
+  useTranslation: jest.fn(),
+}));
+
+describe("ModelPrices page", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useTranslation.mockReturnValue({ t: (key) => key });
+  });
+
+  it("sets the page title", () => {
+    render(<ModelPrices />);
+    expect(useTitle).toHaveBeenCalledWith("prices.title");
+  });
+
+  it("renders one row per price entry", () => {
+    const { container } = render(<ModelPrices />);
+    const tables = container.querySelectorAll("table");
+    expect(tables).toHaveLength(3);
+
+    const priceRows = tables[0].querySelectorAll("tbody tr");
+    expect(priceRows).toHaveLength(sortedPrices.length);
+    expect(sortedPrices).toHaveLength(priceStats.total);
+
+    // First row is the image T1 anchor from the source table
+    expect(priceRows[0]).toHaveTextContent("image-01");
+  });
+
+  it("renders plan windows and llm roles", () => {
+    const { container } = render(<ModelPrices />);
+    const tables = container.querySelectorAll("table");
+    expect(tables[1].querySelectorAll("tbody tr")).toHaveLength(
+      modelPrices.plans.length,
+    );
+    expect(tables[2].querySelectorAll("tbody tr")).toHaveLength(
+      Object.keys(modelPrices.llm.roles).length,
+    );
+  });
+
+  it("renders the summary stats", () => {
+    render(<ModelPrices />);
+    expect(screen.getByText(String(priceStats.total))).toBeInTheDocument();
+    expect(
+      screen.getByText(`$${modelPrices.budget.monthlyUsd}`),
+    ).toBeInTheDocument();
+  });
+
+  it("flags pending prices instead of showing a 0 price", () => {
+    const { container } = render(<ModelPrices />);
+    const pending = container.querySelectorAll(".hp-pending");
+    expect(pending.length).toBeGreaterThan(0);
+    expect(container.textContent).toContain("prices.pending");
+  });
+});

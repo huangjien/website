@@ -1,0 +1,277 @@
+/* Hallmark · model-prices.js · Reference Table macro · Coral · v0.2
+ * Source: model-prices reference page (Family: App — dense data tables).
+ * Layout tokens live in tokens.css; badge hues here are alpha tints so
+ * they hold on both light and dark paper.
+ */
+
+.hallmark-prices {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 0 var(--space-md) var(--space-2xl);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.hallmark-prices h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.hallmark-prices .hp-sub {
+  color: var(--color-ink-2);
+  margin: var(--space-3xs) 0 var(--space-md);
+}
+
+.hallmark-prices .hp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.hallmark-prices .hp-stat {
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-3xs) var(--space-xs);
+}
+
+.hallmark-prices .hp-stat b {
+  font-size: var(--text-md);
+}
+
+.hallmark-prices .hp-stat span {
+  color: var(--color-ink-2);
+  margin-inline-start: var(--space-3xs);
+  font-size: var(--text-xs);
+}
+
+.hallmark-prices h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: var(--space-lg) 0 var(--space-xs);
+}
+
+.hallmark-prices table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.hallmark-prices th {
+  text-align: start;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  padding: var(--space-3xs) var(--space-2xs);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.hallmark-prices td {
+  padding: var(--space-3xs) var(--space-2xs);
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--color-rule) 55%, transparent);
+  vertical-align: top;
+}
+
+.hallmark-prices tr:last-child td {
+  border-bottom: none;
+}
+
+/* ── Badges ──────────────────────────────────────────────────── */
+.hallmark-prices .hp-badge {
+  display: inline-block;
+  padding: 1px var(--space-2xs);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hallmark-prices .hp-tier-1 {
+  background: color-mix(in oklab, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+}
+
+.hallmark-prices .hp-tier-2 {
+  background: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  color: var(--color-ink-2);
+}
+
+.hallmark-prices .hp-tier-3 {
+  background: oklch(75% 0.09 85 / 0.22);
+  color: oklch(55% 0.09 75);
+}
+
+.hallmark-prices .hp-pending {
+  display: inline-block;
+  padding: 1px var(--space-2xs);
+  border-radius: var(--radius-input);
+  font-size: var(--text-xs);
+  background: oklch(75% 0.09 85 / 0.28);
+  color: oklch(55% 0.09 75);
+}
+
+.dark .hallmark-prices .hp-tier-3,
+.dark .hallmark-prices .hp-pending {
+  color: oklch(85% 0.09 85);
+}
+
+.hallmark-prices .hp-cap {
+  background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  color: var(--color-ink-2);
+  border-radius: var(--radius-input);
+}
+
+.hallmark-prices .hp-cap-image {
+  background: oklch(62% 0.13 250 / 0.14);
+  color: oklch(45% 0.13 250);
+}
+
+.hallmark-prices .hp-cap-chat {
+  background: oklch(62% 0.13 250 / 0.14);
+  color: oklch(45% 0.13 250);
+}
+
+.hallmark-prices .hp-cap-tts {
+  background: oklch(62% 0.13 300 / 0.14);
+  color: oklch(45% 0.13 300);
+}
+
+.hallmark-prices .hp-cap-video {
+  background: oklch(62% 0.13 45 / 0.16);
+  color: oklch(45% 0.13 45);
+}
+
+.dark .hallmark-prices .hp-cap-image,
+.dark .hallmark-prices .hp-cap-chat,
+.dark .hallmark-prices .hp-cap-tts,
+.dark .hallmark-prices .hp-cap-video {
+  color: oklch(90% 0.05 250);
+}
+
+.dark .hallmark-prices .hp-cap-tts {
+  color: oklch(90% 0.05 300);
+}
+
+.dark .hallmark-prices .hp-cap-video {
+  color: oklch(88% 0.06 45);
+}
+
+.hallmark-prices .hp-chip {
+  display: inline-block;
+  padding: 1px var(--space-2xs);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: oklch(70% 0.13 155 / 0.18);
+  color: oklch(45% 0.11 155);
+}
+
+.dark .hallmark-prices .hp-chip {
+  color: oklch(85% 0.09 155);
+}
+
+.hallmark-prices .hp-src {
+  font-size: var(--text-xs);
+  padding: 1px var(--space-3xs);
+  border-radius: var(--radius-input);
+  background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  color: var(--color-ink-2);
+}
+
+.hallmark-prices .hp-src-measured {
+  background: oklch(62% 0.13 250 / 0.14);
+  color: oklch(45% 0.13 250);
+}
+
+.dark .hallmark-prices .hp-src-measured {
+  color: oklch(90% 0.05 250);
+}
+
+.hallmark-prices .hp-src-official {
+  background: oklch(70% 0.13 155 / 0.18);
+  color: oklch(45% 0.11 155);
+}
+
+.dark .hallmark-prices .hp-src-official {
+  color: oklch(85% 0.09 155);
+}
+
+/* ── Freshness dot ───────────────────────────────────────────── */
+.hallmark-prices .hp-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+
+.hallmark-prices .hp-dot-ok {
+  background: oklch(65% 0.15 155);
+}
+
+.hallmark-prices .hp-dot-warn {
+  background: oklch(75% 0.13 85);
+}
+
+.hallmark-prices .hp-dot-bad {
+  background: oklch(58% 0.19 25);
+}
+
+/* ── Cell helpers ────────────────────────────────────────────── */
+.hallmark-prices .hp-mono {
+  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  font-size: var(--text-xs);
+}
+
+.hallmark-prices .hp-unit {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+}
+
+.hallmark-prices .hp-note {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  max-width: 22rem;
+}
+
+.hallmark-prices .hp-dim {
+  color: var(--color-ink-2);
+}
+
+.hallmark-prices .hp-legend {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  margin-top: var(--space-xs);
+}
+
+.hallmark-prices .hp-cap-badge {
+  display: inline-flex;
+  gap: var(--space-3xs);
+}
+
+/* Table overflow safety on narrow screens */
+.hallmark-prices .hp-table-scroll {
+  overflow-x: auto;
+}
+
+@media (max-width: 48rem) {
+  .hallmark-prices {
+    padding: 0 var(--space-sm) var(--space-xl);
+  }
+}
