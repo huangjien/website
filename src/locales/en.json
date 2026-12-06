@@ -225,7 +225,8 @@
       "status_all": "All",
       "empty": "No backlog items",
       "parse_error": "Could not parse the backlog document.",
-      "content": "Content"
+      "content": "Content",
+      "status_candidate": "Candidate (idea + proposed)"
     },
     "projects": {
       "files_for": "Files in {{id}}",

@@ -41,7 +41,12 @@ function TreeLevel({
   const folders = [...node.folders.entries()].sort((a, b) =>
     a[0].localeCompare(b[0]),
   );
-  const files = [...node.files].sort((a, b) => a.path.localeCompare(b.path));
+  // Newest first within each level; alphabetical path breaks ties
+  // (items without updated_at sort last).
+  const files = [...node.files].sort(
+    (a, b) =>
+      (b.updated_at ?? 0) - (a.updated_at ?? 0) || a.path.localeCompare(b.path),
+  );
 
   return (
     <ul className='space-y-0.5'>
@@ -116,7 +121,7 @@ function TreeLevel({
  * Collapsible folder tree over flat file paths. Root folders start
  * expanded; clicking a file reports its full path.
  * @param {Object} props
- * @param {Array<{path: string}>} props.items - Flat file items.
+ * @param {Array<{path: string, updated_at?: number}>} props.items - Flat file items.
  * @param {string|null} props.selectedPath - Currently selected file path.
  * @param {Function} props.onSelect - Called with the file path on click.
  * @returns {JSX.Element}

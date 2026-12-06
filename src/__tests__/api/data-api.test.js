@@ -1,7 +1,11 @@
+import { TextEncoder } from "node:util";
+import { Writable } from "node:stream";
+import { ReadableStream } from "node:stream/web";
 import backlogHandler from "../../pages/api/data-api/backlog";
 import projectsHandler from "../../pages/api/data-api/projects";
 import filesHandler from "../../pages/api/data-api/projects/[id]/files";
 import assetsHandler from "../../pages/api/data-api/assets";
+import fileHandler from "../../pages/api/data-api/file";
 import tokensHandler from "../../pages/api/data-api/tokens";
 import { createMocks } from "node-mocks-http";
 import { dataApiFetch } from "../../lib/dataApiClient";
@@ -24,6 +28,7 @@ const handlers = {
   projects: projectsHandler,
   files: filesHandler,
   assets: assetsHandler,
+  file: fileHandler,
   tokens: tokensHandler,
 };
 
@@ -303,4 +308,93 @@ describe("/api/data-api/tokens", () => {
       expect(dataApiFetch).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("/api/data-api/file", () => {
+  const upstreamResponse = (text, contentType = "text/plain") => ({
+    headers: {
+      get: (name) =>
+        name.toLowerCase() === "content-type" ? contentType : null,
+    },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(text));
+        controller.close();
+      },
+    }),
+  });
+
+  // The route streams via `pipeline`, which needs a real Writable
+  // destination; node-mocks-http's response is not one.
+  const streamCall = async ({ method = "GET", query = {} } = {}) => {
+    const { req } = createMocks({ method, query });
+    const chunks = [];
+    const res = new Writable({
+      write(chunk, _encoding, callback) {
+        chunks.push(chunk);
+        callback();
+      },
+    });
+    res.setHeader = jest.fn();
+    res.status = (code) => {
+      res.statusCode = code;
+      return res;
+    };
+    await fileHandler(req, res);
+    return { res, body: Buffer.concat(chunks).toString("utf8") };
+  };
+
+  beforeEach(() => {
+    dataApiFetch.mockReset();
+    getServerSession.mockReset();
+    getServerSession.mockResolvedValue({ user: {} });
+  });
+
+  it("rejects invalid file paths with 400", async () => {
+    for (const path of ["", "../secret", undefined]) {
+      const res = await call(fileHandler, { query: { path } });
+      expect(res._getStatusCode()).toBe(400);
+    }
+    expect(dataApiFetch).not.toHaveBeenCalled();
+  });
+
+  it("streams the upstream body and content type", async () => {
+    dataApiFetch.mockResolvedValue(upstreamResponse("file-bytes"));
+
+    const { res, body } = await streamCall({ query: { path: "docs/a.md" } });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.setHeader).toHaveBeenCalledWith("Content-Type", "text/plain");
+    expect(body).toBe("file-bytes");
+    expect(dataApiFetch).toHaveBeenCalledWith("assets/docs/a.md", {
+      method: "GET",
+      parse: "raw",
+    });
+  });
+
+  it("proxies project files by project id", async () => {
+    dataApiFetch.mockResolvedValue(upstreamResponse("# hello"));
+
+    const { body } = await streamCall({
+      query: { path: "a/b.md", project: "my-project" },
+    });
+
+    expect(body).toBe("# hello");
+    expect(dataApiFetch).toHaveBeenCalledWith(
+      "projects/my-project/files/a/b.md",
+      { method: "GET", parse: "raw" },
+    );
+  });
+
+  it("ends HEAD requests without a body", async () => {
+    dataApiFetch.mockResolvedValue(upstreamResponse("ignored"));
+
+    const { res, body } = await streamCall({
+      method: "HEAD",
+      query: { path: "a.png" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(body).toBe("");
+  });
 });

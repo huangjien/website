@@ -1,3 +1,6 @@
+import { Writable } from "node:stream";
+import { ReadableStream } from "node:stream/web";
+import { TextEncoder } from "node:util";
 import fileHandler from "../../pages/api/data-api/file";
 import { createMocks } from "node-mocks-http";
 import { dataApiFetch } from "../../lib/dataApiClient";
@@ -16,9 +19,29 @@ jest.mock("../../lib/dataApiClient", () => ({
 }));
 
 async function call({ method = "GET", query = {} } = {}) {
-  const { req, res } = createMocks({ method, query });
+  const { req, res: mockRes } = createMocks({ method, query });
+  // The route streams via `pipeline`, which needs a real Writable
+  // destination; node-mocks-http's response is not one. Stream into the
+  // mock and return it for assertions.
+  const res = new Writable({
+    write(chunk, _encoding, callback) {
+      mockRes.write(chunk);
+      callback();
+    },
+    final(callback) {
+      mockRes.end();
+      callback();
+    },
+  });
+  res.setHeader = (...args) => mockRes.setHeader(...args);
+  res.getHeader = (...args) => mockRes.getHeader(...args);
+  res.status = (code) => {
+    mockRes.statusCode = code;
+    return res;
+  };
+  res.json = (...args) => mockRes.json(...args);
   await fileHandler(req, res);
-  return res;
+  return mockRes;
 }
 
 const rawResponse = (type) => ({
@@ -28,8 +51,12 @@ const rawResponse = (type) => ({
     ["Content-Type", type],
     ["Content-Length", "11"],
   ]),
-  arrayBuffer: () =>
-    Promise.resolve(Uint8Array.from(Buffer.from("hello file")).buffer),
+  body: new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("hello file"));
+      controller.close();
+    },
+  }),
 });
 
 describe("/api/data-api/file", () => {
@@ -55,11 +82,25 @@ describe("/api/data-api/file", () => {
     expect(res.statusCode).toBe(200);
     expect(res.getHeader("Content-Type")).toBe("image/png");
     expect(res.getHeader("Content-Length")).toBe("11");
-    expect(Buffer.from(res._getData()).toString()).toBe("hello file");
+    expect(Buffer.concat(res._getChunks()).toString()).toBe("hello file");
     expect(dataApiFetch).toHaveBeenCalledWith(
       "assets/brand/icon.png",
       expect.objectContaining({ parse: "raw", method: "GET" }),
     );
+  });
+
+  it("rejects an empty upstream body with 502", async () => {
+    getServerSession.mockResolvedValue({ user: { email: "a@b.c" } });
+    dataApiFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      body: null,
+    });
+
+    const res = await call({ query: { path: "brand/icon.png" } });
+
+    expect(res.statusCode).toBe(502);
   });
 
   it("targets the project namespace with ?project=", async () => {
@@ -109,6 +150,6 @@ describe("/api/data-api/file", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.getHeader("Content-Type")).toBe("image/png");
-    expect(res._getBuffer().length).toBe(0);
+    expect(res._getChunks().length).toBe(0);
   });
 });

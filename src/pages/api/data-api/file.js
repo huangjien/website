@@ -1,3 +1,5 @@
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { ApiError } from "../../../lib/apiClient";
 import { dataApiRoute, validSegment } from "../../../lib/dataApiRoutes";
 import { dataApiFetch } from "../../../lib/dataApiClient";
@@ -49,8 +51,17 @@ const handler = dataApiRoute(["GET", "HEAD"], async (req, res) => {
     return;
   }
 
-  const buffer = Buffer.from(await response.arrayBuffer());
-  res.send(buffer);
+  if (!response.body) {
+    throw new ApiError("Upstream returned an empty body", 502);
+  }
+
+  // Stream instead of buffering: asset size is unbounded and buffering
+  // large media would spike route memory.
+  try {
+    await pipeline(Readable.fromWeb(response.body), res);
+  } catch (err) {
+    res.destroy(err);
+  }
 });
 
 export default handler;

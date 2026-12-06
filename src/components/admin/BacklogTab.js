@@ -20,11 +20,6 @@ const STATUS_VARIANT = {
 };
 
 /**
- * Backlog tab: renders the ideas of the single backlog.yaml document as
- * searchable, status-filterable cards.
- * @returns {JSX.Element} The rendered backlog tab.
- */
-/**
  * Split text into strings and anchor elements for bare http(s) URLs.
  * Trailing CJK/ASCII punctuation stays outside the link.
  * @param {string} text
@@ -62,6 +57,11 @@ function linkifySegments(text) {
   return segments;
 }
 
+/**
+ * Backlog tab: renders the ideas of the single backlog.yaml document as
+ * searchable, status-filterable cards.
+ * @returns {JSX.Element} The rendered backlog tab.
+ */
 export default function BacklogTab() {
   const { t } = useTranslation();
   const [filterValue, setFilterValue] = useState("");
@@ -150,7 +150,9 @@ export default function BacklogTab() {
               setStatus(next);
             }}
           >
-            <SelectItem value='candidate'>candidate</SelectItem>
+            <SelectItem value='candidate'>
+              {t("admin.backlog.status_candidate")}
+            </SelectItem>
             <SelectItem value=''>{t("admin.backlog.status_all")}</SelectItem>
             {statuses.map((item) => (
               <SelectItem key={item} value={item}>

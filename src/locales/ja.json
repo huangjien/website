@@ -225,7 +225,8 @@
       "status_all": "すべて",
       "empty": "バックログ項目はありません",
       "parse_error": "バックログドキュメントを解析できませんでした。",
-      "content": "内容"
+      "content": "内容",
+      "status_candidate": "候補（アイデア + 提案）"
     },
     "projects": {
       "files_for": "{{id}} のファイル",

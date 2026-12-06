@@ -83,4 +83,22 @@ describe("FileTree", () => {
     fireEvent.click(file);
     expect(onSelect).toHaveBeenCalledWith("brand/icon.png");
   });
+
+  it("sorts files newest-first within a level, path as tiebreaker", () => {
+    render(
+      <FileTree
+        items={[
+          { path: "a/old.txt", updated_at: 100 },
+          { path: "a/new.txt", updated_at: 200 },
+          { path: "a/mid.txt", updated_at: 100 },
+        ]}
+        selectedPath={null}
+        onSelect={onSelect}
+      />,
+    );
+
+    expect(
+      screen.getAllByTestId("tree-file").map((file) => file.dataset.path),
+    ).toEqual(["a/new.txt", "a/mid.txt", "a/old.txt"]);
+  });
 });

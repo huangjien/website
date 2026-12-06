@@ -10,14 +10,6 @@ import { formatUnixTime } from "../../lib/format";
 import FileBrowser from "./FileBrowser";
 import { TabError, TabLoading } from "./TabStates";
 
-/** Newest first; alphabetical path as a stable tiebreaker. */
-export const byNewest = (items) =>
-  [...items].sort(
-    (a, b) =>
-      (b.updated_at ?? 0) - (a.updated_at ?? 0) ||
-      (a.path || "").localeCompare(b.path || ""),
-  );
-
 /**
  * File browser for one project. Remounted (keyed) per project so the
  * resource hook's mount-time fetch fires on every drill-in.
@@ -32,12 +24,11 @@ function ProjectFiles({ projectId, word }) {
     `projects/${encodeURIComponent(projectId)}/files`,
   );
 
+  // FileTree sorts displayed files newest-first (path tiebreak).
   const filteredFiles = useMemo(
     () =>
-      byNewest(
-        files.items.filter((item) =>
-          word ? (item.path || "").toLowerCase().includes(word) : true,
-        ),
+      files.items.filter((item) =>
+        word ? (item.path || "").toLowerCase().includes(word) : true,
       ),
     [files.items, word],
   );
