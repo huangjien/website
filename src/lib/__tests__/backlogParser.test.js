@@ -18,8 +18,8 @@ ideas:
       - "issue-1"
       - issue-2
     links:
-      - https://example.com/spec
-      - https://example.com/notes
+      yt-en: https://youtu.be/spec
+      bili-zh: https://bilibili.com/notes
     content: |
       First line of content.
 
@@ -33,6 +33,8 @@ ideas:
     note: plain note
     anchors:
       - anchor-x
+    links:
+      - https://example.com/dash
   - id: doing-3
     status: doing
     topic: Multi-line topic
@@ -67,8 +69,11 @@ describe("parseBacklog", () => {
 
     expect(ideas[0].anchors).toEqual(["issue-1", "issue-2"]);
     expect(ideas[0].links).toEqual([
-      "https://example.com/spec",
-      "https://example.com/notes",
+      { label: "yt-en", url: "https://youtu.be/spec" },
+      { label: "bili-zh", url: "https://bilibili.com/notes" },
+    ]);
+    expect(ideas[1].links).toEqual([
+      { label: "", url: "https://example.com/dash" },
     ]);
     expect(ideas[0].source).toBe("harvest:docs/plans/revamp.md");
     expect(ideas[0].judge).toEqual({

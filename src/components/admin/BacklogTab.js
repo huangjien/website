@@ -194,17 +194,21 @@ export default function BacklogTab() {
               )}
             {Array.isArray(idea.links) && idea.links.length > 0 && (
               <div className='flex flex-wrap gap-1 mt-2'>
-                {idea.links.map((link) => (
-                  <a
-                    key={link}
-                    href={link}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='text-xs rounded-full bg-muted px-2 py-0.5 text-primary hover:underline break-all'
-                  >
-                    {link}
-                  </a>
-                ))}
+                {idea.links.map((link) => {
+                  const label = typeof link === "string" ? link : link.label;
+                  const url = typeof link === "string" ? link : link.url;
+                  return (
+                    <a
+                      key={url + label}
+                      href={url}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='text-xs rounded-full bg-muted px-2 py-0.5 text-primary hover:underline break-all'
+                    >
+                      {label || url}
+                    </a>
+                  );
+                })}
               </div>
             )}
             {idea.content && (

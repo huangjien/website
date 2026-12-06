@@ -107,7 +107,7 @@ describe("/api/data-api/backlog", () => {
 
   it("returns parsed ideas with null parseError", async () => {
     dataApiFetch.mockResolvedValueOnce(
-      "schema: backlog/1\nideas:\n  - id: a\n    status: idea\n    source: manual\n    links:\n      - https://example.com/a\n",
+      "schema: backlog/1\nideas:\n  - id: a\n    status: idea\n    source: manual\n    links:\n      yt-en: https://example.com/a\n",
     );
 
     const res = await call(handlers.backlog);
@@ -122,7 +122,7 @@ describe("/api/data-api/backlog", () => {
         id: "a",
         status: "idea",
         anchors: [],
-        links: ["https://example.com/a"],
+        links: [{ label: "yt-en", url: "https://example.com/a" }],
         source: "manual",
       },
     ]);

@@ -31,7 +31,7 @@ const ideas = [
     status: "idea",
     note: "Weekly episodes",
     source: "manual",
-    links: ["https://example.com/feed"],
+    links: [{ label: "yt-en", url: "https://example.com/feed" }],
     judge: {
       score: "47",
       rank: "47",
