@@ -252,6 +252,12 @@
       "created_warning": "Copy the token now — it is shown only once.",
       "empty": "No tokens",
       "not_configured": "Token management is not configured on this deployment."
+    },
+    "preview": {
+      "empty": "Select a file to preview",
+      "truncated": "Showing the first 1 MB of a larger file.",
+      "unsupported": "This file type has no inline preview.",
+      "open_raw": "Open raw file"
     }
   }
 }

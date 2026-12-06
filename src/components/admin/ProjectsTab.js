@@ -5,12 +5,12 @@ import { useDebounceEffect } from "ahooks";
 import { BiArrowBack, BiSearch } from "react-icons/bi";
 import Button from "../ui/button";
 import Input from "../ui/input";
-import { formatFileSize } from "../../lib/format";
 import { useAdminResource } from "../../lib/useAdminResource";
+import FileBrowser from "./FileBrowser";
 import { TabError, TabLoading } from "./TabStates";
 
 /**
- * File table for one project. Remounted (keyed) per project so the
+ * File browser for one project. Remounted (keyed) per project so the
  * resource hook's mount-time fetch fires on every drill-in.
  * @param {Object} props
  * @param {string} props.projectId - Project id segment.
@@ -40,67 +40,15 @@ function ProjectFiles({ projectId, word }) {
 
   return (
     <>
-      <div className='hidden lg:block overflow-x-auto rounded-md border m-2'>
-        <table
-          data-testid='table'
-          className='w-full text-left min-h-max text-lg'
-        >
-          <thead className='bg-muted'>
-            <tr>
-              <th className='p-3 text-lg font-semibold'>
-                {t("admin.column.path")}
-              </th>
-              <th className='p-3 text-lg font-semibold'>
-                {t("admin.column.size")}
-              </th>
-              <th className='p-3 text-lg font-semibold'>
-                {t("admin.column.media_type")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredFiles.map((item) => (
-              <tr
-                key={item.path}
-                data-testid='projects-row'
-                className='odd:bg-muted/40 hover:bg-accent/20 transition-all duration-fast ease-out'
-              >
-                <td className='p-3 break-all'>{item.path}</td>
-                <td className='p-3 whitespace-nowrap'>
-                  {formatFileSize(item.size)}
-                </td>
-                <td className='p-3 text-sm font-mono'>{item.media_type}</td>
-              </tr>
-            ))}
-            {filteredFiles.length === 0 && (
-              <tr>
-                <td className='p-3' colSpan={3}>
-                  {t("admin.projects.empty_files")}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className='lg:hidden space-y-4 m-2'>
-        {filteredFiles.map((item) => (
-          <div key={item.path} className='rounded-xl glass p-4 shadow-sm'>
-            <div className='text-lg break-all'>{item.path}</div>
-            <div className='text-sm text-muted-foreground mt-1'>
-              {formatFileSize(item.size)} · {item.media_type}
-            </div>
-          </div>
-        ))}
-        {filteredFiles.length === 0 && (
-          <div className='rounded-xl glass p-8 text-center'>
-            <p className='text-muted-foreground'>
-              {t("admin.projects.empty_files")}
-            </p>
-          </div>
-        )}
-      </div>
-
+      {filteredFiles.length > 0 ? (
+        <FileBrowser items={filteredFiles} project={projectId} />
+      ) : (
+        <div className='rounded-xl glass p-8 text-center m-2'>
+          <p className='text-muted-foreground'>
+            {t("admin.projects.empty_files")}
+          </p>
+        </div>
+      )}
       <div className='mt-4 flex flex-wrap items-center gap-2 justify-center'>
         {files.loading && files.items.length > 0 && (
           <span className='text-sm text-muted-foreground'>
@@ -123,7 +71,8 @@ function ProjectFiles({ projectId, word }) {
 }
 
 /**
- * Projects tab: master list of project ids with a drill-in file table.
+ * Projects tab: master list of project ids; drilling in shows the
+ * project's file tree with an inline preview of the selected file.
  * @returns {JSX.Element} The rendered projects tab.
  */
 export default function ProjectsTab() {
@@ -146,9 +95,9 @@ export default function ProjectsTab() {
   const filteredProjects = useMemo(
     () =>
       projects.items.filter((item) =>
-        word ? (item.id || "").toLowerCase().includes(word) : true,
+        word && !selected ? (item.id || "").toLowerCase().includes(word) : true,
       ),
-    [projects.items, word],
+    [projects.items, word, selected],
   );
 
   return (

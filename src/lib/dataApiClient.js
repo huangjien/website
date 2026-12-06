@@ -78,5 +78,8 @@ export async function dataApiFetch(
     throw new ApiError(`Data API error: ${code}`, response.status);
   }
 
+  if (parse === "raw") {
+    return response;
+  }
   return parse === "text" ? response.text() : response.json();
 }

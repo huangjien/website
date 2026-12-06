@@ -252,6 +252,12 @@
       "created_warning": "Copiez le jeton maintenant — il n'est affiché qu'une seule fois.",
       "empty": "Aucun jeton",
       "not_configured": "La gestion des jetons n'est pas configurée sur ce déploiement."
+    },
+    "preview": {
+      "empty": "Sélectionnez un fichier à prévisualiser",
+      "truncated": "Affiche le premier 1 Mo d'un fichier plus volumineux.",
+      "unsupported": "Ce type de fichier n'a pas d'aperçu intégré.",
+      "open_raw": "Ouvrir le fichier brut"
     }
   }
 }

@@ -252,6 +252,12 @@
       "created_warning": "Copia il token ora — viene mostrato una sola volta.",
       "empty": "Nessun token",
       "not_configured": "La gestione dei token non è configurata su questa distribuzione."
+    },
+    "preview": {
+      "empty": "Seleziona un file da visualizzare",
+      "truncated": "Mostra il primo 1 MB di un file più grande.",
+      "unsupported": "Questo tipo di file non ha anteprima integrata.",
+      "open_raw": "Apri file originale"
     }
   }
 }

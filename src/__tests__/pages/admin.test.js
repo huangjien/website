@@ -88,6 +88,14 @@ describe("Admin Page Component (shadcn/ui)", () => {
     expect(screen.getByTestId("pagination")).toBeInTheDocument();
   });
 
+  it("renders no app header above the tab bar", () => {
+    render(<AdminPage />);
+
+    expect(
+      document.querySelector(".hallmark-app-header"),
+    ).not.toBeInTheDocument();
+  });
+
   it("sets page title using useTitle hook", () => {
     render(<AdminPage />);
     expect(useTitle).toHaveBeenCalledWith("header.admin");

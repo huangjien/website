@@ -252,6 +252,12 @@
       "created_warning": "Cóipeáil an tocan anois — ní thaispeántar é ach uair amháin.",
       "empty": "Níl aon tocan ann",
       "not_configured": "Níl bainistíocht tocanna cumraithe ar this deployment."
+    },
+    "preview": {
+      "empty": "Roghnaigh comhad le réamhamharc",
+      "truncated": "An chéad 1 MB de chomhad níos mó á thaispeáint.",
+      "unsupported": "Níl réamhamharc inlíne ag an gcineál comhaid seo.",
+      "open_raw": "Oscail an bunchomhad"
     }
   }
 }

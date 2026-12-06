@@ -252,6 +252,12 @@
       "created_warning": "請立即複製權杖——它僅顯示一次。",
       "empty": "沒有權杖",
       "not_configured": "此部署未設定權杖管理。"
+    },
+    "preview": {
+      "empty": "選擇一個檔案以預覽",
+      "truncated": "檔案過大，僅顯示前 1 MB。",
+      "unsupported": "此檔案類型不支援內嵌預覽。",
+      "open_raw": "開啟原始檔案"
     }
   }
 }

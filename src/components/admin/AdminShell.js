@@ -52,16 +52,13 @@ export const AdminShell = ({ tab, children }) => {
   }
 
   return (
-    <div className='hallmark-page hallmark-workbench'>
-      <div className='hallmark-app-header-wrap'>
-        <p className='hallmark-app-header'>{t("header.admin")} ·</p>
-      </div>
+    <div className='hallmark-page hallmark-workbench hallmark-admin-workbench'>
       <nav
         data-testid='admin-tabs'
         aria-label={t("header.admin")}
-        className='flex justify-center m-2'
+        className='flex justify-center mt-1 mb-3'
       >
-        <div className='inline-flex max-w-full overflow-x-auto items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground shadow-xs'>
+        <div className='inline-flex max-w-full overflow-x-auto items-center gap-1.5 rounded-lg bg-muted p-1.5 text-muted-foreground shadow-xs'>
           {ADMIN_TABS.map(({ id, icon: Icon, labelKey }) => {
             const active = id === tab;
             return (
@@ -72,13 +69,13 @@ export const AdminShell = ({ tab, children }) => {
                 aria-current={active ? "page" : undefined}
                 data-state={active ? "active" : "inactive"}
                 className={cn(
-                  "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-background",
+                  "inline-flex items-center justify-center whitespace-nowrap rounded-md px-4 py-2.5 text-base font-medium ring-offset-background",
                   "transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                   "hover:bg-accent/40 hover:text-accent-foreground",
                   "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
                 )}
               >
-                <Icon size='1.1em' className='mr-1' aria-hidden='true' />
+                <Icon size='1.25em' className='mr-1.5' aria-hidden='true' />
                 {t(labelKey)}
               </Link>
             );

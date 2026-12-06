@@ -252,6 +252,12 @@
       "created_warning": "Kopiere das Token jetzt — es wird nur einmal angezeigt.",
       "empty": "Keine Tokens",
       "not_configured": "Die Token-Verwaltung ist auf dieser Bereitstellung nicht konfiguriert."
+    },
+    "preview": {
+      "empty": "Datei zum Vorschauen auswählen",
+      "truncated": "Zeigt die ersten 1 MB einer größeren Datei.",
+      "unsupported": "Für diesen Dateityp gibt es keine Inline-Vorschau.",
+      "open_raw": "Originaldatei öffnen"
     }
   }
 }

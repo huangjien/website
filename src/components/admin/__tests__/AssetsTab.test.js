@@ -7,6 +7,12 @@ jest.mock("../../../lib/useAdminResource", () => ({
 }));
 
 jest.mock("ahooks", () => ({
+  useRequest: jest.fn(() => ({
+    loading: false,
+    data: null,
+    error: null,
+    refresh: jest.fn(),
+  })),
   useDebounceEffect: jest.fn((effect, deps) => {
     const React = require("react");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -23,10 +29,16 @@ const list = {
       media_type: "image/png",
     },
     {
-      path: "sfx/wave.mp3",
+      path: "brand/logo.svg",
+      sha256: "c",
+      size: 2048,
+      media_type: "image/svg+xml",
+    },
+    {
+      path: "notes/todo.txt",
       sha256: "b",
       size: 5242880,
-      media_type: "audio/mpeg",
+      media_type: "text/plain",
     },
   ],
   loading: false,
@@ -42,25 +54,39 @@ describe("AssetsTab", () => {
     useAdminResource.mockReturnValue(list);
   });
 
-  it("renders asset rows with path, size and media type", () => {
+  it("renders the folder tree with root folders expanded", () => {
     render(<AssetsTab />);
 
-    expect(screen.getAllByTestId("assets-row")).toHaveLength(2);
-    expect(screen.getAllByText("brand/icon.png").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("1.0 MB").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("5.0 MB").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("image/png").length).toBeGreaterThan(0);
+    const folders = screen.getAllByTestId("tree-folder");
+    expect(folders.map((folder) => folder.dataset.path)).toEqual([
+      "brand/",
+      "notes/",
+    ]);
+    expect(screen.getByText("todo.txt")).toBeInTheDocument();
   });
 
-  it("filters rows by path search", () => {
+  it("previews a selected file on the right with the proxy url", () => {
+    render(<AssetsTab />);
+
+    fireEvent.click(screen.getByText("icon.png").closest("button"));
+
+    const img = screen.getByTestId("preview-image");
+    expect(img).toHaveAttribute(
+      "src",
+      "/api/data-api/file?path=brand%2Ficon.png",
+    );
+    expect(screen.getByText("1.0 MB · image/png")).toBeInTheDocument();
+  });
+
+  it("filters the tree by path search", () => {
     render(<AssetsTab />);
 
     fireEvent.change(screen.getByTestId("input"), {
-      target: { value: "sfx" },
+      target: { value: "todo" },
     });
 
-    expect(screen.getAllByText("sfx/wave.mp3").length).toBeGreaterThan(0);
-    expect(screen.queryAllByText("brand/icon.png")).toHaveLength(0);
+    expect(screen.getByText("todo.txt")).toBeInTheDocument();
+    expect(screen.queryByText("icon.png")).not.toBeInTheDocument();
   });
 
   it("loads the next page through the cursor", () => {

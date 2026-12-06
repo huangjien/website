@@ -252,6 +252,12 @@
       "created_warning": "请立即复制令牌——它仅显示一次。",
       "empty": "没有令牌",
       "not_configured": "此部署未配置令牌管理。"
+    },
+    "preview": {
+      "empty": "选择一个文件以预览",
+      "truncated": "文件过大，仅显示前 1 MB。",
+      "unsupported": "此文件类型不支持内联预览。",
+      "open_raw": "打开原文件"
     }
   }
 }

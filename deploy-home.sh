@@ -24,6 +24,12 @@ set -a
 source "${ENV_FILE}"
 set +a
 
+# The /admin data-api tabs throw "Data API is not configured" without these.
+# Soft warning only: the site runs, the admin tabs degrade to an error card.
+if [ -z "${DATA_API_TOKEN:-}" ] || [ -z "${DATA_API_ADMIN_KEY:-}" ]; then
+  echo -e "${YELLOW}Warning: DATA_API_TOKEN / DATA_API_ADMIN_KEY missing in ${ENV_FILE} — /admin data-api tabs will show 'not configured'.${NC}"
+fi
+
 HOME_PORT="${HOME_PORT:-8080}"
 CONTAINER_NAME="${CONTAINER_NAME:-website-home}"
 IMAGE_NAME="${IMAGE_NAME:-website-home:latest}"

@@ -7,6 +7,12 @@ jest.mock("../../../lib/useAdminResource", () => ({
 }));
 
 jest.mock("ahooks", () => ({
+  useRequest: jest.fn(() => ({
+    loading: false,
+    data: null,
+    error: null,
+    refresh: jest.fn(),
+  })),
   useDebounceEffect: jest.fn((effect, deps) => {
     const React = require("react");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -32,16 +38,16 @@ const filesList = {
   ...emptyList,
   items: [
     {
-      path: "storyboard.md",
+      path: "article.md",
       sha256: "a",
-      size: 2048,
+      size: 12259,
       media_type: "text/markdown",
     },
     {
-      path: "voice/wave.json",
+      path: "assets/audio/scene.wav",
       sha256: "b",
-      size: 1536,
-      media_type: "application/json",
+      size: 2048,
+      media_type: "audio/wav",
     },
   ],
 };
@@ -63,20 +69,39 @@ describe("ProjectsTab", () => {
 
     expect(screen.getAllByTestId("projects-row")).toHaveLength(2);
     expect(screen.getAllByText("the-last-leaf").length).toBeGreaterThan(0);
-    expect(screen.getByText("global.total")).toBeInTheDocument();
   });
 
-  it("drills into a project and lists its files with sizes", () => {
+  it("drills into a project and shows tree plus preview panels", () => {
     load(projectsList, filesList);
     render(<ProjectsTab />);
 
     fireEvent.click(screen.getAllByTestId("project-link")[0]);
 
+    expect(screen.getByTestId("file-tree-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("file-preview-panel")).toBeInTheDocument();
     expect(screen.getByText("admin.projects.files_for")).toBeInTheDocument();
-    expect(screen.getAllByText("storyboard.md").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("2.0 KB").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("1.5 KB").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("text/markdown").length).toBeGreaterThan(0);
+    // Root folder expanded, deeper one collapsed until opened.
+    expect(screen.getByText("article.md")).toBeInTheDocument();
+    expect(screen.getByText("audio")).toBeInTheDocument();
+    expect(screen.queryByText("scene.wav")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("audio"));
+    expect(screen.getByText("scene.wav")).toBeInTheDocument();
+  });
+
+  it("previews a project file with the project parameter", () => {
+    load(projectsList, filesList);
+    render(<ProjectsTab />);
+
+    fireEvent.click(screen.getAllByTestId("project-link")[0]);
+    fireEvent.click(screen.getByText("article.md").closest("button"));
+
+    const preview = screen.getByTestId("file-preview");
+    expect(preview).toHaveTextContent("article.md");
+    expect(
+      screen
+        .getByTestId("file-preview")
+        .querySelector("a[href*='project=the-last-leaf']"),
+    ).not.toBeNull();
   });
 
   it("returns to the master list via the back button", () => {
@@ -84,10 +109,10 @@ describe("ProjectsTab", () => {
     render(<ProjectsTab />);
 
     fireEvent.click(screen.getAllByTestId("project-link")[0]);
-    expect(screen.getAllByText("storyboard.md").length).toBeGreaterThan(0);
+    expect(screen.getByText("article.md")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("projects-back"));
-    expect(screen.queryAllByText("storyboard.md")).toHaveLength(0);
+    expect(screen.queryByText("article.md")).not.toBeInTheDocument();
     expect(screen.getAllByText("the-last-leaf").length).toBeGreaterThan(0);
   });
 
@@ -104,11 +129,7 @@ describe("ProjectsTab", () => {
   });
 
   it("shows load more when the API returns a cursor", () => {
-    const list = {
-      ...projectsList,
-      hasMore: true,
-      loadMore: jest.fn(),
-    };
+    const list = { ...projectsList, hasMore: true, loadMore: jest.fn() };
     load(list, emptyList);
     render(<ProjectsTab />);
 

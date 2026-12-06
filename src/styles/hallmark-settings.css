@@ -19,3 +19,14 @@
     padding: var(--space-lg) var(--space-sm) var(--space-xl);
   }
 }
+
+/* Admin hub: no app-header above the tab bar, so tighten the top gap. */
+.hallmark-admin-workbench {
+  padding-top: var(--space-md);
+}
+
+@media (max-width: 48rem) {
+  .hallmark-admin-workbench {
+    padding-top: var(--space-sm);
+  }
+}
