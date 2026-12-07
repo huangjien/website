@@ -268,18 +268,15 @@ export const modelPrices = {
       pending: true,
     },
     {
-      provider: "edge",
-      model: "zh-CN-YunjianNeural",
+      provider: "cloudflare-minimax",
+      model: "minimax/speech-2.8-hd",
       capability: "tts",
       unit: "per-minute",
-      price: 0,
-      currency: "usd",
       tier: 2,
       source: "official",
-      sourceUrl:
-        "https://learn.microsoft.com/azure/ai-services/speech-service/",
       verified: "2026-12-06",
-      note: "免费；英文版全程在用；quality 不分档",
+      note: "经 Cloudflare AI Gateway 的 MiniMax TTS；单价待人工核实",
+      pending: true,
     },
     {
       provider: "cloudflare-workers-ai",
@@ -310,6 +307,20 @@ export const modelPrices = {
       verified: "2026-12-06",
       plan: "cloudflare-workers-ai",
       note: "$0.015/1k 字符输入；英文 TTS",
+    },
+    {
+      provider: "edge",
+      model: "zh-CN-YunjianNeural",
+      capability: "tts",
+      unit: "per-minute",
+      price: 0,
+      currency: "usd",
+      tier: 2,
+      source: "official",
+      sourceUrl:
+        "https://learn.microsoft.com/azure/ai-services/speech-service/",
+      verified: "2026-12-06",
+      note: "免费；英文版全程在用；quality 不分档",
     },
     {
       provider: "openai",
@@ -397,17 +408,6 @@ export const modelPrices = {
       source: "official",
       verified: "2026-12-06",
       note: "llm.yaml 的 video.cloudflare-h3-lite；单价待人工核实",
-      pending: true,
-    },
-    {
-      provider: "cloudflare-minimax",
-      model: "minimax/speech-2.8-hd",
-      capability: "tts",
-      unit: "per-minute",
-      tier: 2,
-      source: "official",
-      verified: "2026-12-06",
-      note: "经 Cloudflare AI Gateway 的 MiniMax TTS；单价待人工核实",
       pending: true,
     },
   ],
@@ -513,10 +513,12 @@ export const roleRoutes = (() => {
   }));
 })();
 
-/** Fallback chain per capability, in the same order as `sortedPrices`. */
+/** TTS follows the configured sequence; other chains follow the price-table order. */
 export const capabilityChains = CAPABILITY_ORDER.map((capability) => ({
   capability,
-  steps: sortedPrices.filter((p) => p.capability === capability),
+  steps: (capability === "tts" ? modelPrices.prices : sortedPrices).filter(
+    (p) => p.capability === capability,
+  ),
 }));
 
 /** Draft generator pool with each provider's chat model. */

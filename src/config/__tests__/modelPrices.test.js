@@ -90,12 +90,27 @@ describe("modelPrices snapshot", () => {
     ]);
     const total = capabilityChains.reduce((sum, c) => sum + c.steps.length, 0);
     expect(total).toBe(sortedPrices.length);
-    // each chain keeps the sorted order and is capability-pure
+    // Each chain contains exactly the entries for that capability.
     for (const { capability, steps } of capabilityChains) {
       expect(steps).toEqual(
-        sortedPrices.filter((p) => p.capability === capability),
+        (capability === "tts" ? modelPrices.prices : sortedPrices).filter(
+          (p) => p.capability === capability,
+        ),
       );
     }
+  });
+
+  it("puts Edge last in the displayed TTS fallback sequence", () => {
+    const { steps } = capabilityChains.find(
+      ({ capability }) => capability === "tts",
+    );
+    expect(steps.map(({ model }) => model)).toEqual([
+      "speech-2.8-hd",
+      "minimax/speech-2.8-hd",
+      "@cf/myshell-ai/melotts",
+      "@cf/deepgram/aura-1",
+      "zh-CN-YunjianNeural",
+    ]);
   });
 
   it("resolves draft pool and decision models to chat ids", () => {

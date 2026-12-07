@@ -8,7 +8,7 @@
   margin-inline: auto;
   padding: var(--space-2xl) var(--space-md);
   font-family: var(--font-body);
-  font-size: var(--text-md);
+  /* Content size follows the site body font (1rem) — same as other pages. */
   line-height: 1.65;
   color: var(--color-ink);
   /* Long-word safety (gate 51) */

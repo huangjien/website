@@ -173,10 +173,30 @@ describe("MobileMenu Component", () => {
     await user.click(menuButton);
 
     await waitFor(() => {
-      const menu = screen.getByRole("menu", {
-        name: /mobile navigation menu/i,
-      });
+      // With a wired Radix Trigger, the menu is labelled by the trigger
+      // (aria-labelledby) — its accessible name is the trigger's name.
+      const menu = screen.getByRole("menu", { name: /toggle menu/i });
       expect(menu).toBeInTheDocument();
+    });
+  });
+
+  it("wires the button as the dropdown trigger so the menu anchors to it", async () => {
+    const user = userEvent.setup();
+    render(
+      <div style={{ width: "300px" }}>
+        <MobileMenu />
+      </div>,
+    );
+
+    const menuButton = screen.getByRole("button", { name: /toggle menu/i });
+    // Radix Trigger attributes — without them the popper has no anchor and
+    // renders the menu offscreen.
+    expect(menuButton).toHaveAttribute("aria-haspopup", "menu");
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(menuButton);
+    await waitFor(() => {
+      expect(menuButton).toHaveAttribute("aria-expanded", "true");
     });
   });
 });
