@@ -293,6 +293,7 @@
     "freshnessOk": "innerhalb von 30 Tagen geprüft",
     "freshnessWarn": "31–90 Tage",
     "freshnessBad": "über 90 Tage",
+    "entriesTitle": "Preiseinträge der Modelle",
     "plansTitle": "Tariffenster und Kontingente (erste Entscheidungseingabe)",
     "colPlan": "Tarif",
     "colWindow": "Fenster",

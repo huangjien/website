@@ -293,6 +293,7 @@
     "freshnessOk": "verified within 30 days",
     "freshnessWarn": "31–90 days",
     "freshnessBad": "over 90 days",
+    "entriesTitle": "Model price entries",
     "plansTitle": "Plan windows and quotas (first decision input)",
     "colPlan": "Plan",
     "colWindow": "Window",

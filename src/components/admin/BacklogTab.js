@@ -124,7 +124,10 @@ export default function BacklogTab() {
   }
   if (data?.parseError) {
     return (
-      <TabError message={t("admin.backlog.parse_error")} onRetry={refresh} />
+      <TabError
+        message={`${t("admin.backlog.parse_error")} (${data.parseError})`}
+        onRetry={refresh}
+      />
     );
   }
 

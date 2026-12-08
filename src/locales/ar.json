@@ -293,6 +293,7 @@
     "freshnessOk": "تم التحقق خلال 30 يومًا",
     "freshnessWarn": "31–90 يومًا",
     "freshnessBad": "أكثر من 90 يومًا",
+    "entriesTitle": "إدخالات أسعار النماذج",
     "plansTitle": "نوافذ وحصص الخطط (أول مدخل للقرار)",
     "colPlan": "الخطة",
     "colWindow": "النافذة",

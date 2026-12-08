@@ -293,6 +293,7 @@
     "freshnessOk": "30 天内核实",
     "freshnessWarn": "31–90 天",
     "freshnessBad": "超 90 天",
+    "entriesTitle": "模型价格条目",
     "plansTitle": "套餐窗口与限额（决策第一输入）",
     "colPlan": "套餐",
     "colWindow": "窗口",

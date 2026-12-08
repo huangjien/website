@@ -313,6 +313,7 @@ export default function ModelPrices() {
           </span>
         </div>
 
+        <h2>{t("prices.entriesTitle")}</h2>
         <div className='hp-table-scroll'>
           <table>
             <thead>

@@ -141,7 +141,7 @@ describe("/api/data-api/backlog", () => {
 
     expect(res._getStatusCode()).toBe(200);
     const data = JSON.parse(res._getData());
-    expect(data.parseError).toBe("parse_failed");
+    expect(data.parseError).toContain("no ideas list");
     expect(data.ideas).toEqual([]);
   });
 });

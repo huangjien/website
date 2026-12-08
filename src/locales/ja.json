@@ -293,6 +293,7 @@
     "freshnessOk": "30日以内に検証",
     "freshnessWarn": "31–90日",
     "freshnessBad": "90日超",
+    "entriesTitle": "モデル価格明細",
     "plansTitle": "プランのウィンドウと上限（意思決定の第一入力）",
     "colPlan": "プラン",
     "colWindow": "ウィンドウ",

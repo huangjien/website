@@ -293,6 +293,7 @@
     "freshnessOk": "verificado en 30 días",
     "freshnessWarn": "31–90 días",
     "freshnessBad": "más de 90 días",
+    "entriesTitle": "Entradas de precios de modelos",
     "plansTitle": "Ventanas y cuotas de los planes (primera entrada de decisión)",
     "colPlan": "Plan",
     "colWindow": "Ventana",

@@ -145,12 +145,13 @@ describe("BacklogTab", () => {
     expect(screen.getByText("admin.backlog.empty")).toBeInTheDocument();
   });
 
-  it("shows a parse error card when the document cannot be parsed", () => {
-    load({ schema: "", ideas: [], parseError: "parse_failed" });
+  it("shows a parse error card with the parser detail", () => {
+    load({ schema: "", ideas: [], parseError: "unexpected line 12: foo" });
     render(<BacklogTab />);
 
-    expect(screen.getByTestId("tab-error")).toBeInTheDocument();
-    expect(screen.getByText("admin.backlog.parse_error")).toBeInTheDocument();
+    const card = screen.getByTestId("tab-error");
+    expect(card.textContent).toContain("admin.backlog.parse_error");
+    expect(card.textContent).toContain("unexpected line 12");
   });
 
   it("shows an error card with retry on request failure", () => {

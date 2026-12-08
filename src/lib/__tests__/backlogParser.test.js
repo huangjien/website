@@ -124,9 +124,11 @@ describe("parseBacklogSafe", () => {
     expect(result.error).toBeNull();
   });
 
-  it("returns error envelope on malformed input", () => {
+  it("returns error envelope with the parser's message on malformed input", () => {
     const result = parseBacklogSafe("::: not yaml [[[");
-
-    expect(result).toEqual({ schema: "", ideas: [], error: "parse_failed" });
+    // The message carries the failing line number so the admin UI can
+    // point at the broken document instead of a generic failure.
+    expect(result.error).toContain("no ideas list");
+    expect(result).toMatchObject({ schema: "", ideas: [] });
   });
 });

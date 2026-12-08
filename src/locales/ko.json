@@ -293,6 +293,7 @@
     "freshnessOk": "30일 이내 검증",
     "freshnessWarn": "31–90일",
     "freshnessBad": "90일 초과",
+    "entriesTitle": "모델 가격 항목",
     "plansTitle": "플랜 윈도우와 한도(의사결정 첫 입력)",
     "colPlan": "플랜",
     "colWindow": "윈도우",

@@ -293,6 +293,7 @@
     "freshnessOk": "vérifié depuis moins de 30 jours",
     "freshnessWarn": "31–90 jours",
     "freshnessBad": "plus de 90 jours",
+    "entriesTitle": "Entrées de prix des modèles",
     "plansTitle": "Fenêtres et quotas des forfaits (première entrée de décision)",
     "colPlan": "Forfait",
     "colWindow": "Fenêtre",

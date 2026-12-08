@@ -97,7 +97,9 @@ export function parseBacklog(text) {
 export function parseBacklogSafe(text) {
   try {
     return { ...parseBacklog(text), error: null };
-  } catch {
-    return { schema: "", ideas: [], error: "parse_failed" };
+  } catch (e) {
+    // Keep the parser's line-numbered message — the admin UI surfaces it so
+    // a broken document is debuggable instead of a bare "parse failed".
+    return { schema: "", ideas: [], error: e?.message || "parse_failed" };
   }
 }

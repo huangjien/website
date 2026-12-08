@@ -293,6 +293,7 @@
     "freshnessOk": "проверено в течение 30 дней",
     "freshnessWarn": "31–90 дней",
     "freshnessBad": "более 90 дней",
+    "entriesTitle": "Записи цен моделей",
     "plansTitle": "Окна и квоты тарифов (первый вход решения)",
     "colPlan": "Тариф",
     "colWindow": "Окно",
