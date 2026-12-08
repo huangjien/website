@@ -54,9 +54,9 @@ export default function RootLayout({ children }) {
       </div>
       {showScrollButton && (
         <Button
-          variant='default'
+          variant='outline'
           size='icon'
-          className='fixed bottom-8 right-8 z-50 shadow-[0_8px_24px_-8px_hsl(var(--primary)/0.5)] rounded-full animate-slide-up hover:-translate-y-1 hover:brightness-110 transition-all duration-normal ease-out'
+          className='fixed bottom-8 right-8 z-50 text-foreground rounded-full animate-slide-up transition-all duration-normal ease-out'
           onClick={scrollToTop}
           aria-label={t("layout.scroll_to_top", {
             defaultValue: "Scroll to top",

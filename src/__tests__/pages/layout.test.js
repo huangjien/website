@@ -257,9 +257,8 @@ describe("Layout Component", () => {
       "right-8",
       "z-50",
       "rounded-full",
-    );
-    expect(button.className).toContain(
-      "shadow-[0_8px_24px_-8px_hsl(var(--primary)/0.5)]",
+      // Follows the global design-style system via the shared .glass surface.
+      "glass",
     );
   });
 
