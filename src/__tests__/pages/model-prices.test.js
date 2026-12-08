@@ -23,6 +23,14 @@ describe("ModelPrices page", () => {
     useTranslation.mockReturnValue({ t: (key) => key });
   });
 
+  // Identify tables by their column headers — DOM order is a layout choice.
+  const tableWithColumn = (container, column) =>
+    Array.from(container.querySelectorAll("table")).find((table) =>
+      Array.from(table.querySelectorAll("th")).some(
+        (th) => th.textContent === `prices.${column}`,
+      ),
+    );
+
   it("sets the page title", () => {
     render(<ModelPrices />);
     expect(useTitle).toHaveBeenCalledWith("prices.title");
@@ -30,10 +38,9 @@ describe("ModelPrices page", () => {
 
   it("renders one row per price entry", () => {
     const { container } = render(<ModelPrices />);
-    const tables = container.querySelectorAll("table");
-    expect(tables).toHaveLength(2);
+    const priceTable = tableWithColumn(container, "colCapability");
 
-    const priceRows = tables[0].querySelectorAll("tbody tr");
+    const priceRows = priceTable.querySelectorAll("tbody tr");
     expect(priceRows).toHaveLength(sortedPrices.length);
     expect(sortedPrices).toHaveLength(priceStats.total);
 
@@ -41,10 +48,18 @@ describe("ModelPrices page", () => {
     expect(priceRows[0]).toHaveTextContent("image-01");
   });
 
-  it("renders plan windows with a route step per price entry", () => {
+  it("keeps the price table at the bottom of the page", () => {
     const { container } = render(<ModelPrices />);
     const tables = container.querySelectorAll("table");
-    expect(tables[1].querySelectorAll("tbody tr")).toHaveLength(
+    expect(tables[tables.length - 1]).toBe(
+      tableWithColumn(container, "colCapability"),
+    );
+  });
+
+  it("renders plan windows with a route step per price entry", () => {
+    const { container } = render(<ModelPrices />);
+    const plansTable = tableWithColumn(container, "colPlan");
+    expect(plansTable.querySelectorAll("tbody tr")).toHaveLength(
       modelPrices.plans.length,
     );
 

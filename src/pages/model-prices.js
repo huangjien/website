@@ -170,53 +170,6 @@ export default function ModelPrices() {
           </li>
         </ul>
 
-        <div className='hp-table-scroll'>
-          <table>
-            <thead>
-              <tr>
-                <th scope='col'>{t("prices.colCapability")}</th>
-                <th scope='col'>{t("prices.colTier")}</th>
-                <th scope='col'>{t("prices.colProvider")}</th>
-                <th scope='col'>{t("prices.colModel")}</th>
-                <th scope='col'>{t("prices.colPrice")}</th>
-                <th scope='col'>{t("prices.colSource")}</th>
-                <th scope='col'>{t("prices.colVerified")}</th>
-                <th scope='col'>{t("prices.colNote")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sortedPrices.map((entry) => (
-                <tr key={`${entry.provider}/${entry.model}`}>
-                  <td>
-                    <Capability t={t} value={entry.capability} />
-                  </td>
-                  <td>
-                    <Tier tier={entry.tier} />
-                  </td>
-                  <td>
-                    <Provider t={t} entry={entry} />
-                  </td>
-                  <td className='hp-mono'>{entry.model}</td>
-                  <td>
-                    <Price t={t} entry={entry} />
-                  </td>
-                  <td>
-                    <span className={`hp-src hp-src-${entry.source}`}>
-                      {entry.source}
-                    </span>
-                  </td>
-                  <td>
-                    <Verified t={t} entry={entry} />
-                  </td>
-                  <td className='hp-note'>{entry.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <p className='hp-legend'>{t("prices.legend")}</p>
-
         <h2>{t("prices.plansTitle")}</h2>
         <div className='hp-table-scroll'>
           <table>
@@ -293,7 +246,7 @@ export default function ModelPrices() {
           </div>
         ))}
 
-        <p className='hp-routes-label'>{t("prices.routesChains")}</p>
+        <h2>{t("prices.routesChains")}</h2>
         <p className='hp-sub'>{t("prices.routesChainHint")}</p>
         {capabilityChains.map(({ capability, steps }) => (
           <div className='hp-cap-chain' key={capability}>
@@ -326,7 +279,7 @@ export default function ModelPrices() {
           </div>
         ))}
 
-        <p className='hp-routes-label'>{t("prices.routesSpecial")}</p>
+        <h2>{t("prices.routesSpecial")}</h2>
         <div className='hp-route-row'>
           <span className='hp-route-name'>{t("prices.draftPool")}</span>
           <span className='hp-route-chain'>
@@ -359,6 +312,53 @@ export default function ModelPrices() {
             </span>
           </span>
         </div>
+
+        <div className='hp-table-scroll'>
+          <table>
+            <thead>
+              <tr>
+                <th scope='col'>{t("prices.colCapability")}</th>
+                <th scope='col'>{t("prices.colTier")}</th>
+                <th scope='col'>{t("prices.colProvider")}</th>
+                <th scope='col'>{t("prices.colModel")}</th>
+                <th scope='col'>{t("prices.colPrice")}</th>
+                <th scope='col'>{t("prices.colSource")}</th>
+                <th scope='col'>{t("prices.colVerified")}</th>
+                <th scope='col'>{t("prices.colNote")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedPrices.map((entry) => (
+                <tr key={`${entry.provider}/${entry.model}`}>
+                  <td>
+                    <Capability t={t} value={entry.capability} />
+                  </td>
+                  <td>
+                    <Tier tier={entry.tier} />
+                  </td>
+                  <td>
+                    <Provider t={t} entry={entry} />
+                  </td>
+                  <td className='hp-mono'>{entry.model}</td>
+                  <td>
+                    <Price t={t} entry={entry} />
+                  </td>
+                  <td>
+                    <span className={`hp-src hp-src-${entry.source}`}>
+                      {entry.source}
+                    </span>
+                  </td>
+                  <td>
+                    <Verified t={t} entry={entry} />
+                  </td>
+                  <td className='hp-note'>{entry.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className='hp-legend'>{t("prices.legend")}</p>
       </div>
     </div>
   );
