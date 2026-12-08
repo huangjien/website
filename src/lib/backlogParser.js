@@ -45,7 +45,11 @@ export function parseBacklog(text) {
       const line = lines[i];
       const kv = keyLine.exec(line);
       const anchor = anchorLine.exec(line);
-      const sub = nested ? /^ {6}([\w-]+): ?(.*)$/.exec(line) : null;
+      // Nested subkeys carry dotted stage receipts the video factory
+      // stamps into `progress` (e.g. `make-zh.partial: '{…}'`).
+      const sub = nested
+        ? /^ {6}([\w-]+(?:\.[\w-]+)*): ?(.*)$/.exec(line)
+        : null;
       const indent = line.match(/^ */)[0].length;
       if (kv) {
         key = kv[1];

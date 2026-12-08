@@ -110,6 +110,28 @@ describe("parseBacklog", () => {
     expect(schema).toBe("");
   });
 
+  it("parses dotted progress subkeys the video factory stamps", () => {
+    // Regression: the factory records mid-run state as `make-<lane>.partial`
+    // inside the `progress` block — a dotted key the parser used to reject.
+    const doc = `schema: backlog/1
+ideas:
+  - id: mid-run
+    status: doing
+    topic: Render in flight
+    progress:
+      make-zh: "2026-12-08T18:00:00.000Z"
+      make-zh.partial: '{"done":["sync-storyboard","generate-visuals"],"stopped":"render-preview","at":"2026-12-08T18:20:36.266Z"}'
+`;
+    const result = parseBacklog(doc);
+
+    expect(result.ideas).toHaveLength(1);
+    // Nested values are stored verbatim (quotes included) — same as every
+    // other nested subkey.
+    expect(result.ideas[0].progress["make-zh.partial"]).toBe(
+      ` '{"done":["sync-storyboard","generate-visuals"],"stopped":"render-preview","at":"2026-12-08T18:20:36.266Z"}'`.trim(),
+    );
+  });
+
   it("throws on unexpected structure", () => {
     expect(() => parseBacklog("no ideas here")).toThrow();
   });
