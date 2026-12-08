@@ -227,7 +227,21 @@
       "empty": "Aucun élément de backlog",
       "parse_error": "Impossible d'analyser le document de backlog.",
       "content": "Contenu",
-      "status_candidate": "Candidat (idée + proposé)"
+      "status_candidate": "Candidat (idée + proposé)",
+      "status_proposed": "Proposée",
+      "status_idea": "Idée",
+      "status_drafting": "En rédaction",
+      "status_drafted": "Rédigée",
+      "status_dropped": "Abandonnée",
+      "runs": "Exécutions",
+      "run_all": "Toutes",
+      "run_receipts": "Avec reçus",
+      "run_in_progress": "En cours",
+      "project": "Projet",
+      "project_all": "Toutes",
+      "project_linked": "Avec projet",
+      "project_none": "Sans projet",
+      "stopped_at": "arrêté à"
     },
     "projects": {
       "files_for": "Fichiers dans {{id}}",

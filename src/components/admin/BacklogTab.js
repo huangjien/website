@@ -12,11 +12,51 @@ import { MarkdownContent } from "../MarkdownContent";
 import { TabError, TabLoading } from "./TabStates";
 
 const STATUS_VARIANT = {
-  idea: "outline",
-  proposed: "default",
+  proposed: "outline",
+  idea: "default",
+  drafting: "default",
+  drafted: "success",
+  dropped: "warning",
   doing: "success",
   done: "success",
-  dropped: "warning",
+};
+
+// Full backlog status vocabulary, in pipeline order. Statuses found in the
+// data but missing here are still listed (discovered at render time).
+const STATUS_ORDER = ["proposed", "idea", "drafting", "drafted", "dropped"];
+
+const statusKey = (idea) => idea?.status || "?";
+
+const statusLabel = (status, t) =>
+  status === "?"
+    ? status
+    : t(`admin.backlog.status_${status}`, { defaultValue: status });
+
+/**
+ * Split `progress` receipts into finished stage receipts and the dotted
+ * `<lane>.partial` markers the video factory stamps mid-run (each carries
+ * a JSON body with a `stopped` step). Mirrors the run-record vocabulary:
+ * receipts ≈ succeeded, partial ≈ in progress.
+ * @param {Object} progress
+ * @returns {{receipts: string[], partials: Array<{lane: string, stopped: string}>}}
+ */
+const runInfo = (progress) => {
+  const entries = Object.entries(progress ?? {});
+  const receipts = entries
+    .filter(([key]) => !key.endsWith(".partial"))
+    .map(([key]) => key);
+  const partials = entries
+    .filter(([key]) => key.endsWith(".partial"))
+    .map(([key, value]) => {
+      let stopped = "";
+      try {
+        stopped = JSON.parse(value)?.stopped || "";
+      } catch {
+        // unparseable receipt — the lane name still identifies the run
+      }
+      return { lane: key.replace(/\.partial$/, ""), stopped };
+    });
+  return { receipts, partials };
 };
 
 /**
@@ -67,6 +107,8 @@ export default function BacklogTab() {
   const [filterValue, setFilterValue] = useState("");
   const [debouncedFilter, setDebouncedFilter] = useState("");
   const [status, setStatus] = useState("candidate");
+  const [runs, setRuns] = useState("");
+  const [project, setProject] = useState("");
 
   const { data, loading, error, refresh } = useRequest(
     () => fetchAdminResource("backlog"),
@@ -95,26 +137,45 @@ export default function BacklogTab() {
     return [...list].sort((a, b) => timeOf(b) - timeOf(a));
   }, [data]);
   const statuses = useMemo(
-    () => [...new Set(ideas.map((item) => item.status || "?"))],
+    () => [...new Set(ideas.map((item) => statusKey(item)))],
     [ideas],
   );
+  const statusCounts = useMemo(() => {
+    const counts = {};
+    for (const item of ideas) {
+      const s = statusKey(item);
+      counts[s] = (counts[s] || 0) + 1;
+    }
+    return counts;
+  }, [ideas]);
 
   const filtered = useMemo(() => {
     const word = debouncedFilter.trim().toLowerCase();
     return ideas.filter((item) => {
-      const itemStatus = item.status || "?";
+      const itemStatus = statusKey(item);
       const matchesStatus =
         !status ||
         (status === "candidate"
           ? ["idea", "proposed"].includes(itemStatus)
           : itemStatus === status);
       if (!matchesStatus) return false;
+      const info = runInfo(item.progress);
+      const matchesRuns =
+        !runs ||
+        (runs === "receipts"
+          ? info.receipts.length > 0
+          : info.partials.length > 0);
+      if (!matchesRuns) return false;
+      const matchesProject =
+        !project ||
+        (project === "linked" ? Boolean(item.project) : !item.project);
+      if (!matchesProject) return false;
       if (!word) return true;
       return [item.id, item.topic, item.note, ...(item.anchors ?? [])]
         .filter(Boolean)
         .some((field) => String(field).toLowerCase().includes(word));
     });
-  }, [ideas, debouncedFilter, status]);
+  }, [ideas, debouncedFilter, status, runs, project]);
 
   if (loading && !data) {
     return <TabLoading rows={4} />;
@@ -157,11 +218,51 @@ export default function BacklogTab() {
               {t("admin.backlog.status_candidate")}
             </SelectItem>
             <SelectItem value=''>{t("admin.backlog.status_all")}</SelectItem>
-            {statuses.map((item) => (
+            {[...new Set([...STATUS_ORDER, ...statuses])].map((item) => (
               <SelectItem key={item} value={item}>
-                {item}
+                {statusLabel(item, t)} ({statusCounts[item] || 0})
               </SelectItem>
             ))}
+          </Select>
+        </label>
+        <label className='flex items-center text-muted-foreground text-sm'>
+          {t("admin.backlog.runs")}:
+          <Select
+            className='ml-2 w-40'
+            testId='select-runs'
+            selectedKeys={runs ? [runs] : []}
+            onSelectionChange={(selection) => {
+              const next = [...selection][0] ?? "";
+              setRuns(next);
+            }}
+          >
+            <SelectItem value=''>{t("admin.backlog.run_all")}</SelectItem>
+            <SelectItem value='receipts'>
+              {t("admin.backlog.run_receipts")}
+            </SelectItem>
+            <SelectItem value='in_progress'>
+              {t("admin.backlog.run_in_progress")}
+            </SelectItem>
+          </Select>
+        </label>
+        <label className='flex items-center text-muted-foreground text-sm'>
+          {t("admin.backlog.project")}:
+          <Select
+            className='ml-2 w-40'
+            testId='select-project'
+            selectedKeys={project ? [project] : []}
+            onSelectionChange={(selection) => {
+              const next = [...selection][0] ?? "";
+              setProject(next);
+            }}
+          >
+            <SelectItem value=''>{t("admin.backlog.project_all")}</SelectItem>
+            <SelectItem value='linked'>
+              {t("admin.backlog.project_linked")}
+            </SelectItem>
+            <SelectItem value='none'>
+              {t("admin.backlog.project_none")}
+            </SelectItem>
           </Select>
         </label>
         <span className='text-muted-foreground text-sm'>
@@ -181,7 +282,7 @@ export default function BacklogTab() {
                 {idea.topic || idea.id}
               </h3>
               <Badge variant={STATUS_VARIANT[idea.status] || "outline"}>
-                {idea.status || "?"}
+                {statusLabel(statusKey(idea), t)}
               </Badge>
             </div>
             {(idea.created || idea.updated) && (
@@ -216,6 +317,41 @@ export default function BacklogTab() {
                 source: {idea.source}
               </p>
             )}
+            {idea.project && (
+              <p className='text-xs text-muted-foreground mt-2 break-all'>
+                project: {idea.project}
+              </p>
+            )}
+            {(() => {
+              const info = runInfo(idea.progress);
+              if (info.receipts.length === 0 && info.partials.length === 0)
+                return null;
+              return (
+                <div className='flex flex-wrap gap-1 mt-2'>
+                  {info.receipts.map((receipt) => (
+                    <span
+                      key={receipt}
+                      className='text-xs rounded-full bg-muted px-2 py-0.5 text-muted-foreground'
+                    >
+                      ✓ {receipt}
+                    </span>
+                  ))}
+                  {info.partials.map(({ lane, stopped }) => (
+                    <span
+                      key={lane}
+                      className='text-xs rounded-full bg-primary/10 px-2 py-0.5 text-primary'
+                    >
+                      ⟳ {lane}
+                      {stopped
+                        ? ` · ${t("admin.backlog.stopped_at", {
+                            defaultValue: "stopped at",
+                          })} ${stopped}`
+                        : ""}
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
             {idea.judge &&
               typeof idea.judge === "object" &&
               (idea.judge.score || idea.judge.rank || idea.judge.judged_at) && (

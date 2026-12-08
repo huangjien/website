@@ -227,7 +227,21 @@
       "empty": "Нет элементов бэклога",
       "parse_error": "Не удалось разобрать документ бэклога.",
       "content": "Содержание",
-      "status_candidate": "Кандидат (идея + предложено)"
+      "status_candidate": "Кандидат (идея + предложено)",
+      "status_proposed": "Предложено",
+      "status_idea": "Идея",
+      "status_drafting": "В черновике",
+      "status_drafted": "Черновик готов",
+      "status_dropped": "Отклонено",
+      "runs": "Запуски",
+      "run_all": "Все",
+      "run_receipts": "С записями запусков",
+      "run_in_progress": "Выполняется",
+      "project": "Проект",
+      "project_all": "Все",
+      "project_linked": "С проектом",
+      "project_none": "Без проекта",
+      "stopped_at": "остановлено на"
     },
     "projects": {
       "files_for": "Файлы в {{id}}",

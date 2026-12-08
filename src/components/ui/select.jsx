@@ -7,6 +7,7 @@ export function Select({
   onSelectionChange,
   className,
   children,
+  testId = "select",
 }) {
   const value = selectedKeys?.[0] ?? "";
   const handleChange = (e) => {
@@ -25,7 +26,7 @@ export function Select({
         </label>
       )}
       <select
-        data-testid='select'
+        data-testid={testId}
         value={value}
         onChange={handleChange}
         className={cn(

@@ -227,7 +227,21 @@
       "empty": "バックログ項目はありません",
       "parse_error": "バックログドキュメントを解析できませんでした。",
       "content": "内容",
-      "status_candidate": "候補（アイデア + 提案）"
+      "status_candidate": "候補（アイデア + 提案）",
+      "status_proposed": "提案",
+      "status_idea": "アイデア",
+      "status_drafting": "起草中",
+      "status_drafted": "起草済み",
+      "status_dropped": "中止",
+      "runs": "実行記録",
+      "run_all": "すべて",
+      "run_receipts": "実行記録あり",
+      "run_in_progress": "進行中",
+      "project": "プロジェクト",
+      "project_all": "すべて",
+      "project_linked": "プロジェクト紐付き",
+      "project_none": "紐付きなし",
+      "stopped_at": "停止:"
     },
     "projects": {
       "files_for": "{{id}} のファイル",

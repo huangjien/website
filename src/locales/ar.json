@@ -227,7 +227,21 @@
       "empty": "لا توجد مهام معلقة",
       "parse_error": "تعذّر تحليل مستند المهام المعلقة.",
       "content": "المحتوى",
-      "status_candidate": "مرشح (فكرة + مقترح)"
+      "status_candidate": "مرشح (فكرة + مقترح)",
+      "status_proposed": "مقترح",
+      "status_idea": "فكرة",
+      "status_drafting": "قيد الصياغة",
+      "status_drafted": "تمت الصياغة",
+      "status_dropped": "ملغى",
+      "runs": "التشغيلات",
+      "run_all": "الكل",
+      "run_receipts": "بتشغيلات مسجلة",
+      "run_in_progress": "قيد التشغيل",
+      "project": "المشروع",
+      "project_all": "الكل",
+      "project_linked": "مرتبط بمشروع",
+      "project_none": "غير مرتبط",
+      "stopped_at": "توقف عند"
     },
     "projects": {
       "files_for": "ملفات {{id}}",

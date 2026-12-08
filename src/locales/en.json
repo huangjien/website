@@ -227,7 +227,21 @@
       "empty": "No backlog items",
       "parse_error": "Could not parse the backlog document.",
       "content": "Content",
-      "status_candidate": "Candidate (idea + proposed)"
+      "status_candidate": "Candidate (idea + proposed)",
+      "status_proposed": "Proposed",
+      "status_idea": "Idea",
+      "status_drafting": "Drafting",
+      "status_drafted": "Drafted",
+      "status_dropped": "Dropped",
+      "runs": "Runs",
+      "run_all": "All",
+      "run_receipts": "With run receipts",
+      "run_in_progress": "In progress",
+      "project": "Project",
+      "project_all": "All",
+      "project_linked": "Linked to project",
+      "project_none": "No project",
+      "stopped_at": "stopped at"
     },
     "projects": {
       "files_for": "Files in {{id}}",

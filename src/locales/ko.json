@@ -227,7 +227,21 @@
       "empty": "백로그 항목이 없습니다",
       "parse_error": "백로그 문서를 구문 분석할 수 없습니다.",
       "content": "내용",
-      "status_candidate": "후보(아이디어 + 제안)"
+      "status_candidate": "후보(아이디어 + 제안)",
+      "status_proposed": "제안",
+      "status_idea": "아이디어",
+      "status_drafting": "작성 중",
+      "status_drafted": "작성 완료",
+      "status_dropped": "폐기",
+      "runs": "실행 기록",
+      "run_all": "전체",
+      "run_receipts": "실행 기록 있음",
+      "run_in_progress": "진행 중",
+      "project": "프로젝트",
+      "project_all": "전체",
+      "project_linked": "프로젝트 연결됨",
+      "project_none": "연결 없음",
+      "stopped_at": "중단:"
     },
     "projects": {
       "files_for": "{{id}}의 파일",

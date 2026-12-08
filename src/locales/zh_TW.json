@@ -227,7 +227,21 @@
       "empty": "沒有待辦事項",
       "parse_error": "無法解析待辦文件。",
       "content": "內容",
-      "status_candidate": "候選（想法 + 已提議）"
+      "status_candidate": "候選（想法 + 已提議）",
+      "status_proposed": "提案",
+      "status_idea": "點子",
+      "status_drafting": "起草中",
+      "status_drafted": "已成稿",
+      "status_dropped": "已放棄",
+      "runs": "執行回執",
+      "run_all": "全部",
+      "run_receipts": "有執行回執",
+      "run_in_progress": "進行中",
+      "project": "專案",
+      "project_all": "全部",
+      "project_linked": "已連結專案",
+      "project_none": "未連結專案",
+      "stopped_at": "停在"
     },
     "projects": {
       "files_for": "{{id}} 的檔案",

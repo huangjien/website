@@ -227,7 +227,21 @@
       "empty": "Níl aon mhíreanna backlog ann",
       "parse_error": "Ní fhéadfaí an doiciméad backlog a pharsáil.",
       "content": "Inneachar",
-      "status_candidate": "Iarrthóir (smaoineamh + beartaithe)"
+      "status_candidate": "Iarrthóir (smaoineamh + beartaithe)",
+      "status_proposed": "Molta",
+      "status_idea": "Smaoineamh",
+      "status_drafting": "Dréachtú",
+      "status_drafted": "Dréachta",
+      "status_dropped": "Treigthe",
+      "runs": "Rith",
+      "run_all": "Gach uile",
+      "run_receipts": "Le teachtairí",
+      "run_in_progress": "Ar siúl",
+      "project": "Tionscadal",
+      "project_all": "Gach uile",
+      "project_linked": "Le tionscadal",
+      "project_none": "Gan tionscadal",
+      "stopped_at": "stad ag"
     },
     "projects": {
       "files_for": "Comhaid in {{id}}",

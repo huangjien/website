@@ -227,7 +227,21 @@
       "empty": "Nessun elemento in backlog",
       "parse_error": "Impossibile analizzare il documento del backlog.",
       "content": "Contenuto",
-      "status_candidate": "Candidato (idea + proposto)"
+      "status_candidate": "Candidato (idea + proposto)",
+      "status_proposed": "Proposta",
+      "status_idea": "Idea",
+      "status_drafting": "In stesura",
+      "status_drafted": "Stesa",
+      "status_dropped": "Scartata",
+      "runs": "Esecuzioni",
+      "run_all": "Tutte",
+      "run_receipts": "Con ricevute",
+      "run_in_progress": "In corso",
+      "project": "Progetto",
+      "project_all": "Tutte",
+      "project_linked": "Con progetto",
+      "project_none": "Senza progetto",
+      "stopped_at": "fermato a"
     },
     "projects": {
       "files_for": "File in {{id}}",

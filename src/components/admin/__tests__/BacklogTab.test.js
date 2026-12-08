@@ -98,6 +98,95 @@ describe("BacklogTab", () => {
     ).toEqual(["New idea", "Mid idea", "Old idea"]);
   });
 
+  it("renders run receipts and in-progress markers from progress", () => {
+    load({
+      schema: "backlog/1",
+      parseError: null,
+      ideas: [
+        {
+          id: "mid-run",
+          topic: "Render in flight",
+          status: "idea",
+          project: "demo",
+          progress: {
+            "make-zh": "2026-12-08T18:00:00.000Z",
+            "make-zh.partial":
+              '{"done":["sync-storyboard"],"stopped":"render-preview","at":"2026-12-08T18:20:36.266Z"}',
+          },
+        },
+      ],
+    });
+    render(<BacklogTab />);
+
+    expect(screen.getByText("project: demo")).toBeInTheDocument();
+    expect(screen.getByText("✓ make-zh")).toBeInTheDocument();
+    expect(
+      screen.getByText("⟳ make-zh · stopped at render-preview"),
+    ).toBeInTheDocument();
+  });
+
+  it("filters by run receipts and in-progress state", () => {
+    load({
+      schema: "backlog/1",
+      parseError: null,
+      ideas: [
+        {
+          id: "done-run",
+          topic: "Finished run",
+          status: "idea",
+          progress: { "make-zh": "2026-12-08T18:00:00.000Z" },
+        },
+        {
+          id: "partial-run",
+          topic: "Stopped run",
+          status: "idea",
+          progress: {
+            "make-en.partial": '{"stopped":"render-preview"}',
+          },
+        },
+      ],
+    });
+    render(<BacklogTab />);
+
+    fireEvent.change(screen.getByTestId("select-runs"), {
+      target: { value: "in_progress" },
+    });
+    expect(screen.getAllByTestId("backlog-card")).toHaveLength(1);
+    expect(screen.getByText("Stopped run")).toBeInTheDocument();
+    expect(screen.queryByText("Finished run")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId("select-runs"), {
+      target: { value: "receipts" },
+    });
+    expect(screen.getAllByTestId("backlog-card")).toHaveLength(1);
+    expect(screen.getByText("Finished run")).toBeInTheDocument();
+    expect(screen.queryByText("Stopped run")).not.toBeInTheDocument();
+  });
+
+  it("filters by linked project", () => {
+    load({
+      schema: "backlog/1",
+      parseError: null,
+      ideas: [
+        {
+          id: "linked",
+          topic: "Has a project",
+          status: "idea",
+          project: "the-memento",
+        },
+        { id: "bare", topic: "No project", status: "idea" },
+      ],
+    });
+    render(<BacklogTab />);
+
+    fireEvent.change(screen.getByTestId("select-project"), {
+      target: { value: "linked" },
+    });
+    expect(screen.getAllByTestId("backlog-card")).toHaveLength(1);
+    expect(screen.getByText("Has a project")).toBeInTheDocument();
+    expect(screen.queryByText("No project")).not.toBeInTheDocument();
+  });
+
   it("renders idea content as markdown behind a details element", () => {
     load({
       schema: "backlog/1",
