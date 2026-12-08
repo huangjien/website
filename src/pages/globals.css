@@ -336,10 +336,11 @@ body {
   letter-spacing: -0.011em;
 }
 
-/* Content container — tight 1200px max, generous gutters. */
+/* Content container — wide 1440px max, generous gutters. Long-form prose
+   keeps its own reading measure (.hallmark-prose 68ch). */
 .container-prose {
   width: 100%;
-  max-width: 72rem; /* 1152px */
+  max-width: 90rem; /* 1440px */
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
@@ -800,7 +801,7 @@ html[data-design-style="responsive"] body {
 
 html[data-design-style="responsive"] main {
   width: 100%;
-  max-width: 72rem;
+  max-width: 90rem;
   margin-left: auto;
   margin-right: auto;
 }

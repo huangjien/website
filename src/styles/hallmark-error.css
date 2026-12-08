@@ -11,7 +11,7 @@
   justify-content: center;
   min-height: calc(100vh - 12rem);
   padding: var(--space-2xl) var(--space-md);
-  max-width: 80rem;
+  max-width: 90rem;
   margin-inline: auto;
 }
 
