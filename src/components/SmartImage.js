@@ -1,5 +1,4 @@
-import { memo, useState, useEffect, useMemo } from "react";
-import Image from "next/image";
+import { memo, useState, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import Skeleton from "./ui/skeleton";
 
@@ -19,25 +18,21 @@ const isPrivateAttachment = (value) =>
 /**
  * Build the attempt list for an image source.
  *
- * 1. A private attachment: the proxy only. The Next.js image optimizer sends
- *    no GitHub token, so it cannot read a private attachment.
+ * 1. A private attachment: the proxy only. The proxy is the only way to
+ *    read a private attachment.
  * 2. Every other source: the image itself, then the proxy, then the image
- *    again as a plain element that skips the image optimizer.
+ *    again.
  *
  * @param {string} src - The image source
- * @returns {Array} - The attempts, each with a url and a plain flag
+ * @returns {Array} - The attempts, each with a url
  */
 const buildAttempts = (src) => {
   if (!src) return [];
   const proxyUrl = toProxyUrl(src);
   if (isPrivateAttachment(src)) {
-    return [{ url: proxyUrl, plain: false }];
+    return [{ url: proxyUrl }];
   }
-  return [
-    { url: src, plain: false },
-    { url: proxyUrl, plain: false },
-    { url: src, plain: true },
-  ];
+  return [{ url: src }, { url: proxyUrl }, { url: src }];
 };
 
 const SmartImageComponent = ({
@@ -50,8 +45,7 @@ const SmartImageComponent = ({
   const { t } = useTranslation();
   const [status, setStatus] = useState("loading"); // loading, success, failed
   const [attempt, setAttempt] = useState(0);
-  const width = Number(props.width) || 800;
-  const height = Number(props.height) || 600;
+  const imageRef = useRef(null);
 
   const attempts = useMemo(() => buildAttempts(src), [src]);
   const current = attempts[attempt];
@@ -60,6 +54,16 @@ const SmartImageComponent = ({
     setStatus("loading");
     setAttempt(0);
   }, [src]);
+
+  useEffect(() => {
+    // An image that is already in the document (a prerendered page) or in the
+    // browser cache can finish loading before React attaches the load
+    // handler, so the event is never delivered. The element itself knows.
+    const image = imageRef.current;
+    if (image && image.complete) {
+      setStatus("success");
+    }
+  }, [src, attempt]);
 
   const handleError = () => {
     if (attempt + 1 < attempts.length) {
@@ -74,57 +78,60 @@ const SmartImageComponent = ({
     setStatus("success");
   };
 
-  const imageClass = `rounded-lg shadow-md my-4 max-w-full h-auto transition-opacity duration-300 ${
-    status === "success" ? "opacity-100" : "opacity-0 absolute top-0 left-0"
-  }`;
+  // The image is painted as soon as it loads: it is never hidden behind an
+  // opacity or a transform, so the browser can register it as the largest
+  // contentful paint without waiting for a React state update. It is
+  // positioned so it sits above the placeholder.
+  const imageClass = "relative rounded-lg shadow-md my-4 max-w-full h-auto";
+
+  // Markdown renders an image inside a paragraph, where the HTML parser only
+  // allows phrasing content: a block element here would be moved out of the
+  // paragraph while the server HTML is parsed, and the client tree would no
+  // longer match it. Every element below is therefore a "span" laid out as a
+  // block.
+  const isPending = status === "loading" || status === "retrying";
 
   return (
-    <div className={`relative ${className || ""}`}>
-      {status === "loading" || status === "retrying" ? (
-        <Skeleton
-          variant='rectangle'
-          height='h-64'
-          className='w-full rounded-lg'
-        />
+    <span
+      className={`relative block ${isPending ? "min-h-8" : ""} ${className || ""}`}
+    >
+      {isPending ? (
+        // The placeholder is wrapped: the skeleton carries its own
+        // `relative` positioning for the shimmer, which would win over the
+        // `absolute` of the same element.
+        <span className='absolute inset-0'>
+          <Skeleton
+            as='span'
+            variant='rectangle'
+            height='h-full'
+            className='w-full h-full rounded-lg'
+          />
+        </span>
       ) : null}
 
-      {status !== "failed" &&
-        (current?.plain ? (
-          // The Next.js image component rejects hosts outside remotePatterns.
-          // A plain element loads the image without the optimizer.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            {...props}
-            data-testid='smart-image-direct'
-            src={current.url}
-            alt={alt || ""}
-            width={width}
-            height={height}
-            loading='lazy'
-            decoding='async'
-            referrerPolicy='no-referrer'
-            onError={handleError}
-            onLoad={handleLoad}
-            className={imageClass}
-          />
-        ) : (
-          <Image
-            src={current?.url || ""}
-            alt={alt || ""}
-            width={width}
-            height={height}
-            unoptimized={current?.url?.startsWith("/api/image-proxy")}
-            className={imageClass}
-            loading='lazy'
-            onError={handleError}
-            onLoad={handleLoad}
-            style={{ height: "auto" }}
-            {...props}
-          />
-        ))}
+      {status !== "failed" && (
+        // The deployment runs without the Next.js image optimizer
+        // (next.config.js sets `images.unoptimized`), so next/image adds
+        // nothing but a fixed aspect-ratio box and a duplicated srcset. The
+        // plain element paints as soon as the bytes arrive.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          {...props}
+          ref={imageRef}
+          data-testid='smart-image'
+          src={current?.url || ""}
+          alt={alt || ""}
+          loading='lazy'
+          decoding='async'
+          referrerPolicy='no-referrer'
+          onError={handleError}
+          onLoad={handleLoad}
+          className={imageClass}
+        />
+      )}
 
       {status === "failed" && (
-        <div className='flex flex-col items-center justify-center w-full h-64 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4'>
+        <span className='flex flex-col items-center justify-center w-full h-64 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4'>
           <svg
             className='w-12 h-12 text-gray-400 mb-2'
             fill='none'
@@ -139,7 +146,7 @@ const SmartImageComponent = ({
               d='M16 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
             ></path>
           </svg>
-          <p className='text-sm text-gray-500 text-center'>
+          <span className='text-sm text-gray-500 text-center'>
             {t("smart_image.load_failed", {
               defaultValue: "Image failed to load",
             })}
@@ -154,10 +161,10 @@ const SmartImageComponent = ({
                 defaultValue: "Try direct link",
               })}
             </a>
-          </p>
-        </div>
+          </span>
+        </span>
       )}
-    </div>
+    </span>
   );
 };
 

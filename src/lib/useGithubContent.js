@@ -3,7 +3,24 @@ import { useEffect, useState } from "react";
 import { getIssues, getReadme, getValueByPath } from "./Requests";
 import { useSettings } from "./useSettings";
 
-export const useGithubContent = () => {
+/**
+ * Load the GitHub-backed content of the site.
+ *
+ * The README and the issue list live in two different upstreams, so each
+ * page asks for the one it needs: the home page only renders issues, the
+ * about page only renders the README. Fetching both on every page put a
+ * GitHub round trip (and, for issues, the per-issue comment fan-out) in
+ * front of the content each page actually shows.
+ *
+ * @param {Object} [options] - Which upstreams to load.
+ * @param {boolean} [options.withReadme] - Fetch the README. Default true.
+ * @param {boolean} [options.withIssues] - Fetch the issue list. Default true.
+ * @returns {{tags: string[]|undefined, issues: Array|undefined, about: string|undefined}} The loaded content.
+ */
+export const useGithubContent = ({
+  withReadme = true,
+  withIssues = true,
+} = {}) => {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -18,15 +35,19 @@ export const useGithubContent = () => {
   useRequest(
     async () => {
       const [readme, issues] = await Promise.all([
-        getReadme(),
-        getIssues(true),
+        withReadme ? getReadme() : Promise.resolve(undefined),
+        withIssues ? getIssues(true) : Promise.resolve(undefined),
       ]);
       return { readme, issues };
     },
     {
       onSuccess: (result) => {
-        setAbout(result.readme);
-        setRawData(JSON.parse(result.issues));
+        if (result.readme !== undefined) {
+          setAbout(result.readme);
+        }
+        if (result.issues !== undefined) {
+          setRawData(JSON.parse(result.issues));
+        }
       },
       staleTime: 1000 * 60 * 60,
     },

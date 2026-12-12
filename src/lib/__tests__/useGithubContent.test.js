@@ -4,7 +4,7 @@ import {
   extractContentAccordingContentList,
 } from "../useGithubContent";
 import { useRequest, useLocalStorageState } from "ahooks";
-import { getValueByPath } from "../Requests";
+import { getIssues, getReadme, getValueByPath } from "../Requests";
 import { useSettings } from "../useSettings";
 
 // Mock dependencies
@@ -72,6 +72,9 @@ describe("useGithubContent", () => {
     useRequest.mockImplementation((fn, options) => {
       // Check if this is the parallel request (async function)
       if (typeof fn === "function") {
+        // The service function performs the upstream calls; running it here
+        // keeps the "which upstream was asked for" assertions honest.
+        fn();
         // Simulate successful parallel fetch
         setTimeout(() => {
           if (options?.onSuccess) {
@@ -127,6 +130,27 @@ describe("useGithubContent", () => {
 
     // Should only be called once (parallel implementation)
     expect(useRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for both upstreams by default", () => {
+    renderHook(() => useGithubContent());
+
+    expect(getReadme).toHaveBeenCalled();
+    expect(getIssues).toHaveBeenCalled();
+  });
+
+  it("skips the README when the page does not render it", () => {
+    renderHook(() => useGithubContent({ withReadme: false }));
+
+    expect(getReadme).not.toHaveBeenCalled();
+    expect(getIssues).toHaveBeenCalled();
+  });
+
+  it("skips the issue list when the page does not render it", () => {
+    renderHook(() => useGithubContent({ withIssues: false }));
+
+    expect(getIssues).not.toHaveBeenCalled();
+    expect(getReadme).toHaveBeenCalled();
   });
 
   it("should process raw data when settings are available", async () => {

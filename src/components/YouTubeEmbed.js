@@ -5,11 +5,14 @@
  * 16:9 wrapper so the iframe scales with the article column. Loads lazily
  * so a page with several videos does not fetch them all at once.
  *
+ * The wrapper is a "span" laid out as a block: markdown renders a link
+ * inside a paragraph, where the HTML parser only allows phrasing content.
+ *
  * @param {{ id: string, title?: string }} props
  * @returns {JSX.Element}
  */
 export const YouTubeEmbed = ({ id, title }) => (
-  <div className='my-4 aspect-video w-full overflow-hidden rounded-lg'>
+  <span className='my-4 block aspect-video w-full overflow-hidden rounded-lg'>
     <iframe
       src={`https://www.youtube-nocookie.com/embed/${id}`}
       title={title || `YouTube video ${id}`}
@@ -18,7 +21,7 @@ export const YouTubeEmbed = ({ id, title }) => (
       allowFullScreen
       className='h-full w-full'
     />
-  </div>
+  </span>
 );
 
 export default YouTubeEmbed;

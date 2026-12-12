@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import About from "../../pages/about";
+import About, { getStaticProps } from "../../pages/about";
 import { useTitle } from "ahooks";
 import { useTranslation } from "react-i18next";
 import { useGithubContent } from "../../lib/useGithubContent";
+import { fetchReadme } from "../../lib/readme";
 
 // Mock dependencies
 jest.mock("ahooks", () => ({
@@ -15,6 +16,10 @@ jest.mock("react-i18next", () => ({
 
 jest.mock("../../lib/useGithubContent", () => ({
   useGithubContent: jest.fn(),
+}));
+
+jest.mock("../../lib/readme", () => ({
+  fetchReadme: jest.fn(),
 }));
 
 // Mock react-markdown and its plugins
@@ -196,5 +201,70 @@ console.log('code block');
     render(<About />);
 
     expect(useTranslation).toHaveBeenCalled();
+  });
+
+  it("renders the prerendered README and skips the client fetch", () => {
+    useGithubContent.mockReturnValue({
+      about: "client copy",
+    });
+
+    render(<About about='# Prerendered' />);
+
+    const markdownElement = screen.getByTestId("markdown-content");
+    expect(markdownElement).toHaveTextContent("# Prerendered");
+    expect(markdownElement).not.toHaveTextContent("client copy");
+    expect(useGithubContent).toHaveBeenCalledWith({
+      withIssues: false,
+      withReadme: false,
+    });
+  });
+
+  it("falls back to the client copy when nothing was prerendered", () => {
+    useGithubContent.mockReturnValue({
+      about: "client copy",
+    });
+
+    render(<About />);
+
+    expect(screen.getByTestId("markdown-content")).toHaveTextContent(
+      "client copy",
+    );
+    expect(useGithubContent).toHaveBeenCalledWith({
+      withIssues: false,
+      withReadme: true,
+    });
+  });
+});
+
+describe("About page getStaticProps", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("prerenders the README into the page props", async () => {
+    fetchReadme.mockResolvedValueOnce({
+      ok: true,
+      text: async () => "# Prerendered README",
+    });
+
+    const result = await getStaticProps();
+
+    expect(result).toEqual({ props: { about: "# Prerendered README" } });
+  });
+
+  it("falls back to a null prop when the upstream is not ok", async () => {
+    fetchReadme.mockResolvedValueOnce({ ok: false, status: 500 });
+
+    const result = await getStaticProps();
+
+    expect(result).toEqual({ props: { about: null } });
+  });
+
+  it("falls back to a null prop when the upstream request fails", async () => {
+    fetchReadme.mockRejectedValueOnce(new Error("network down"));
+
+    const result = await getStaticProps();
+
+    expect(result).toEqual({ props: { about: null } });
   });
 });

@@ -1,7 +1,6 @@
 // local test url: http://localhost:3000/api/about
 
-import { aboutUrl } from "../../lib/global";
-import { fetchWithTimeout } from "../../lib/fetchWithTimeout";
+import { fetchReadme } from "../../lib/readme";
 import { withErrorHandling, ApiError } from "../../lib/apiClient";
 
 export const config = {
@@ -13,13 +12,7 @@ export const config = {
 export default withErrorHandling(async function handler(req, res) {
   let response;
   try {
-    response = await fetchWithTimeout(
-      aboutUrl,
-      {
-        method: "GET",
-      },
-      10000,
-    );
+    response = await fetchReadme(10000);
   } catch (error) {
     if (error?.name === "AbortError") {
       throw new ApiError("Upstream request timed out", 504);

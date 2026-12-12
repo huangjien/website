@@ -143,6 +143,17 @@ describe("Home page", () => {
     expect(useGithubContent).toHaveBeenCalled();
   });
 
+  it("should not ask for the README the home page does not render", () => {
+    useGithubContent.mockReturnValue({
+      tags: ["test"],
+      issues: [{ id: 1 }],
+    });
+
+    render(<Home />);
+
+    expect(useGithubContent).toHaveBeenCalledWith({ withReadme: false });
+  });
+
   it("should call useTranslation hook", () => {
     useGithubContent.mockReturnValue({
       tags: [],

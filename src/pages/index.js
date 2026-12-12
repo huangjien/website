@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { IssueList } from "../components/IssueList";
 
 export default function Home() {
-  const { tags, issues } = useGithubContent();
+  // The home page renders issues only: the README is fetched by /about.
+  const { tags, issues } = useGithubContent({ withReadme: false });
   const { t } = useTranslation();
   useTitle(t("header.home"));
   return (

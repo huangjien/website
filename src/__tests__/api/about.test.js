@@ -1,8 +1,8 @@
 import { createMocks } from "node-mocks-http";
-import { fetchWithTimeout } from "../../lib/fetchWithTimeout";
+import { fetchReadme } from "../../lib/readme";
 
-jest.mock("../../lib/fetchWithTimeout", () => ({
-  fetchWithTimeout: jest.fn(),
+jest.mock("../../lib/readme", () => ({
+  fetchReadme: jest.fn(),
 }));
 
 describe("/api/about", () => {
@@ -11,7 +11,7 @@ describe("/api/about", () => {
   });
 
   it("returns 200 and content on success", async () => {
-    fetchWithTimeout.mockResolvedValueOnce({
+    fetchReadme.mockResolvedValueOnce({
       ok: true,
       text: async () => "# About",
     });
@@ -26,7 +26,7 @@ describe("/api/about", () => {
   });
 
   it("returns upstream status when response is not ok", async () => {
-    fetchWithTimeout.mockResolvedValueOnce({
+    fetchReadme.mockResolvedValueOnce({
       ok: false,
       status: 502,
     });
@@ -45,7 +45,7 @@ describe("/api/about", () => {
   it("returns 504 on timeout errors", async () => {
     const timeoutError = new Error("timeout");
     timeoutError.name = "AbortError";
-    fetchWithTimeout.mockRejectedValueOnce(timeoutError);
+    fetchReadme.mockRejectedValueOnce(timeoutError);
 
     const handler = require("../../pages/api/about").default;
     const { req, res } = createMocks({ method: "GET" });

@@ -3,15 +3,14 @@ import { SmartImage } from "../SmartImage";
 
 // Mock Skeleton
 jest.mock("../ui/skeleton", () => {
-  return function MockSkeleton(props) {
-    return <div data-testid='skeleton' {...props} />;
-  };
-});
-
-jest.mock("next/image", () => {
-  return function MockNextImage(props) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img {...props} />;
+  return function MockSkeleton({
+    as: Tag = "div",
+    variant: _variant,
+    height: _height,
+    lines: _lines,
+    ...props
+  }) {
+    return <Tag data-testid='skeleton' {...props} />;
   };
 });
 
@@ -31,6 +30,14 @@ describe("SmartImage Component", () => {
     expect(img).toHaveAttribute("alt", mockAlt);
   });
 
+  it("should keep the image visible so the browser can paint it", () => {
+    render(<SmartImage src={mockSrc} alt={mockAlt} />);
+    const img = screen.getByRole("img");
+
+    expect(img.className).not.toMatch(/opacity-0/);
+    expect(img.className).not.toMatch(/hidden/);
+  });
+
   it("should show image and hide skeleton on load", () => {
     render(<SmartImage src={mockSrc} alt={mockAlt} />);
     const img = screen.getByRole("img");
@@ -38,7 +45,7 @@ describe("SmartImage Component", () => {
     fireEvent.load(img);
 
     expect(screen.queryByTestId("skeleton")).not.toBeInTheDocument();
-    expect(img).toHaveClass("opacity-100");
+    expect(screen.getByTestId("smart-image")).toBeInTheDocument();
   });
 
   it("should retry with proxy URL on first error", () => {
@@ -66,14 +73,14 @@ describe("SmartImage Component", () => {
     );
   });
 
-  it("should fall back to a plain image after the proxy fails", () => {
+  it("should fall back to the direct URL after the proxy fails", () => {
     render(<SmartImage src={mockSrc} alt={mockAlt} />);
     const img = screen.getByRole("img");
 
     fireEvent.error(img); // the image itself failed
     fireEvent.error(img); // the proxy failed
 
-    const direct = screen.getByTestId("smart-image-direct");
+    const direct = screen.getByTestId("smart-image");
     expect(direct).toHaveAttribute("src", mockSrc);
     expect(direct).toHaveAttribute("referrerpolicy", "no-referrer");
   });
@@ -86,13 +93,34 @@ describe("SmartImage Component", () => {
     fireEvent.error(img);
     // Second error (the proxy)
     fireEvent.error(img);
-    // Third error (the plain element)
-    fireEvent.error(screen.getByTestId("smart-image-direct"));
+    // Third error (the direct URL again)
+    fireEvent.error(screen.getByTestId("smart-image"));
 
     // Should show failure state
     expect(screen.getByText("Image failed to load")).toBeInTheDocument();
     expect(screen.getByText("Try direct link")).toBeInTheDocument();
-    expect(screen.queryByTestId("smart-image-direct")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("smart-image")).not.toBeInTheDocument();
     expect(screen.queryByTestId("skeleton")).not.toBeInTheDocument();
+  });
+
+  it("should render phrasing content so markdown paragraphs stay valid", () => {
+    const { container } = render(<SmartImage src={mockSrc} alt={mockAlt} />);
+
+    expect(container.querySelector("div")).toBeNull();
+    expect(container.firstChild.tagName).toBe("SPAN");
+  });
+
+  it("should clear the placeholder for an image that is already loaded", () => {
+    // A prerendered or cached image finishes loading before React attaches
+    // the load handler, so the event never arrives.
+    const complete = jest
+      .spyOn(HTMLImageElement.prototype, "complete", "get")
+      .mockReturnValue(true);
+
+    render(<SmartImage src={mockSrc} alt={mockAlt} />);
+
+    expect(screen.queryByTestId("skeleton")).not.toBeInTheDocument();
+
+    complete.mockRestore();
   });
 });
