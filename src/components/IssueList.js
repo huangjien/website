@@ -25,6 +25,8 @@ export const IssueList = ({
   tags: _tags,
   ComponentName,
   data,
+  loadingBodies = false,
+  bodyError,
   inTab: _inTab = "issue",
 }) => {
   const { t } = useTranslation();
@@ -63,6 +65,8 @@ export const IssueList = ({
           return (
             <MemoizedIssue
               issue={itemData}
+              loadingBody={loadingBodies}
+              onRetryBody={bodyError}
               open={openId !== null && openId === getArticleKey(itemData)}
               onOpenChange={handleIssueOpenChange}
             />
@@ -71,7 +75,7 @@ export const IssueList = ({
           return <pre>{JSON.stringify(itemData)}</pre>;
       }
     },
-    [handleIssueOpenChange, openId],
+    [handleIssueOpenChange, openId, loadingBodies, bodyError],
   );
 
   const onRowsPerPageChange = useCallback((e) => {

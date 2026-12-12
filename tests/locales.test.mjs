@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import i18n, { languages, ensureLocaleLoaded } from "@/locales/i18n";
 import { resources } from "@/locales/resources";
 
-test("5f79b9b literal translation calls and the dynamic Write label resolve in every locale", () => {
+test("5f79b9b literal translation calls and the dynamic Write label resolve in every locale", async () => {
   const keys = new Set(["header.write"]);
   for (const file of readdirSync("src", { recursive: true }).filter((file) =>
     /\.jsx?$/.test(file),
@@ -14,8 +14,9 @@ test("5f79b9b literal translation calls and the dynamic Write label resolve in e
       keys.add(key);
   }
   for (const { key: lng } of languages) {
+    await ensureLocaleLoaded(lng);
     for (const key of keys) {
-      const value = i18n.getResource(lng, "translation", key);
+      const value = i18n.t(key, { lng });
       expect(value, lng + " " + key).toMatch(/\S/);
       expect(value).not.toBe(key);
     }

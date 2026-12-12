@@ -104,6 +104,12 @@ Production runs on Cloudflare Workers:
 - The Cloudflare data-api worker is bound as a service (`DATA_API`) so server-side calls skip the public edge
 - `.github/workflows/CID.yaml` runs the quality gates, the OpenNext build and a `wrangler deploy --dry-run`
 
+Set `GITHUB_REPO` and `GITHUB_TOKEN` in the build environment to include
+the public article index in the homepage HTML. The index contains metadata
+for open issues with the `blog` label. The browser refreshes the article list
+on each visit and fetches comment previews when a reader opens an article.
+Builds without GitHub access render the index after the browser fetch.
+
 Local preview of the same artifact:
 
 ```bash

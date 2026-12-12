@@ -4,12 +4,23 @@ import * as Accordion from "./ui/accordion";
 import Badge from "./ui/badge";
 import Button from "./ui/button";
 import { useTranslation } from "react-i18next";
-import { Comment } from "./Comment";
+import dynamic from "next/dynamic";
 import { sanitizeMarkdown } from "../lib/markdown-utils";
 import { getArticleKey } from "../lib/articleKey";
-import { MarkdownContent } from "./MarkdownContent";
+const MarkdownContent = dynamic(() =>
+  import("./MarkdownContent").then((module) => module.MarkdownContent),
+);
+const ArticleComments = dynamic(() =>
+  import("./ArticleComments").then((module) => module.ArticleComments),
+);
 
-export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
+export const Issue = React.memo(function Issue({
+  issue,
+  open,
+  onOpenChange,
+  loadingBody,
+  onRetryBody,
+}) {
   const { t } = useTranslation();
   const [copied, setCopied] = React.useState(false);
   const copyTimer = React.useRef(null);
@@ -30,7 +41,6 @@ export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
     }
   };
 
-  const sanitizedBody = sanitizeMarkdown(issue.body);
   const commentsData = Array.isArray(issue.commentsData)
     ? issue.commentsData
     : [];
@@ -92,6 +102,7 @@ export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
           <div className='flex justify-end'>
             <Button
               type='button'
+              disabled={loadingBody}
               variant='ghost'
               size='icon'
               data-testid='issue-copy'
@@ -113,10 +124,23 @@ export const Issue = React.memo(function Issue({ issue, open, onOpenChange }) {
             </Button>
           </div>
           <div className='prose prose-stone dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-muted-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline'>
-            <MarkdownContent>{sanitizedBody}</MarkdownContent>
+            {loadingBody ? (
+              onRetryBody ? (
+                <Button type='button' onClick={() => onRetryBody()}>
+                  {t("admin.retry", { defaultValue: "Retry" })}
+                </Button>
+              ) : (
+                <p>{t("global.loading")}</p>
+              )
+            ) : (
+              <MarkdownContent>{sanitizeMarkdown(issue.body)}</MarkdownContent>
+            )}
           </div>
-          {commentsData.length > 0 && (
-            <Comment className='mt-6' list={commentsData} />
+          {(commentsData.length > 0 || issue.comments > 0) && (
+            <ArticleComments
+              number={issue.number}
+              inlineComments={commentsData}
+            />
           )}
         </Accordion.Content>
       </Accordion.Item>

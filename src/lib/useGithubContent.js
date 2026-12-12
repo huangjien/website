@@ -1,6 +1,7 @@
 import { useRequest, useLocalStorageState } from "ahooks";
 import { useEffect, useState } from "react";
 import { getIssues, getReadme, getValueByPath } from "./Requests";
+import { DEFAULT_ARTICLE_FIELDS, PUBLIC_BLOG_LABEL } from "./articleDefaults";
 import { useSettings } from "./useSettings";
 
 /**
@@ -20,6 +21,8 @@ import { useSettings } from "./useSettings";
 export const useGithubContent = ({
   withReadme = true,
   withIssues = true,
+  articleIndex = null,
+  deferComments = false,
 } = {}) => {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -27,27 +30,35 @@ export const useGithubContent = ({
   }, []);
 
   const { getSetting } = useSettings();
+  const blogLabels =
+    getSetting("blog.labels") ??
+    (deferComments ? PUBLIC_BLOG_LABEL : undefined);
+  const issueContent =
+    getSetting("blog.content") ??
+    (deferComments ? DEFAULT_ARTICLE_FIELDS : undefined);
   const [about, setAbout] = useLocalStorageState("about");
   const [rawData, setRawData] = useState();
   const [issues, setIssues] = useLocalStorageState("issues");
   const [tags, setTags] = useState();
 
-  useRequest(
+  const { error, refresh } = useRequest(
     async () => {
       const [readme, issues] = await Promise.all([
         withReadme ? getReadme() : Promise.resolve(undefined),
-        withIssues ? getIssues(true) : Promise.resolve(undefined),
+        withIssues ? getIssues(!deferComments) : Promise.resolve(undefined),
       ]);
-      return { readme, issues };
+      const articles = issues === undefined ? undefined : JSON.parse(issues);
+      if (articles !== undefined && !Array.isArray(articles)) {
+        throw new Error("Article list unavailable");
+      }
+      return { readme, articles };
     },
     {
       onSuccess: (result) => {
         if (result.readme !== undefined) {
           setAbout(result.readme);
         }
-        if (result.issues !== undefined) {
-          setRawData(JSON.parse(result.issues));
-        }
+        if (result.articles !== undefined) setRawData(result.articles);
       },
       staleTime: 1000 * 60 * 60,
     },
@@ -55,19 +66,18 @@ export const useGithubContent = ({
 
   useEffect(() => {
     if (rawData) {
-      const blog_labels = getSetting("blog.labels");
-      const issueContent = getSetting("blog.content");
       const issueContentList = issueContent?.split(",");
 
-      if (blog_labels && issueContent) {
-        const list = blog_labels?.split(",");
+      if (blogLabels && issueContent) {
+        const list = blogLabels?.split(",");
         setTags(list);
 
         const labelSet = new Set(list);
         let finalResult = [];
 
         for (const issue of rawData) {
-          const labels = issue["labels"];
+          if (deferComments && issue.pull_request) continue;
+          const labels = issue.labels ?? [];
           let labelArray = [];
           let allLabelNames = [];
 
@@ -75,7 +85,7 @@ export const useGithubContent = ({
             if (label?.name) {
               allLabelNames.push(label.name);
             }
-            if (labelSet.has(label["name"])) {
+            if (labelSet.has(label?.name)) {
               labelArray.push(label.name);
             }
           }
@@ -88,6 +98,10 @@ export const useGithubContent = ({
             // Show every label the issue carries, not only the ones that
             // matched the blog.labels setting.
             content["labels.name"] = allLabelNames;
+            if (deferComments) {
+              content.number = issue.number;
+              content.comments = issue.comments ?? 0;
+            }
             if (
               Array.isArray(issue.__comments) &&
               issue.__comments.length > 0
@@ -100,11 +114,15 @@ export const useGithubContent = ({
         setIssues(finalResult);
       }
     }
-  }, [rawData, getSetting, setIssues]);
+  }, [rawData, blogLabels, issueContent, deferComments, setIssues]);
 
   return {
     tags,
-    issues: mounted ? issues : undefined,
+    error,
+    refresh,
+    issues: mounted
+      ? (issues ?? articleIndex ?? undefined)
+      : (articleIndex ?? undefined),
     about: mounted ? about : undefined,
   };
 };

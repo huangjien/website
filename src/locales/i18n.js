@@ -1,25 +1,7 @@
 import i18n, { use } from "i18next";
 import { initReactI18next } from "react-i18next";
-import { resources, localeLoaders } from "./resources";
-
-const isPlainObject = (value) =>
-  value != null && typeof value === "object" && !Array.isArray(value);
-
-const deepMerge = (base, override) => {
-  if (!isPlainObject(base)) return override;
-  const result = { ...base };
-  if (!isPlainObject(override)) return result;
-
-  Object.entries(override).forEach(([key, value]) => {
-    if (isPlainObject(value) && isPlainObject(base[key])) {
-      result[key] = deepMerge(base[key], value);
-      return;
-    }
-    result[key] = value;
-  });
-
-  return result;
-};
+import en from "./en.json";
+import { localeLoaders } from "./localeLoaders";
 
 export const languages = [
   {
@@ -66,36 +48,31 @@ export const languages = [
   }, //西班牙语				    Español
 ];
 
-use(initReactI18next).init({
-  resources: resources,
-  fallbackLng: "en",
-  lng: "en",
-  debug: false,
-  interpolation: {
-    escapeValue: false, // not needed for react as it escapes by default
+const localeBackend = {
+  type: "backend",
+  read(language, _namespace, callback) {
+    const load = localeLoaders[language];
+    if (typeof load !== "function" || !Object.hasOwn(localeLoaders, language)) {
+      callback(null, {});
+      return;
+    }
+    load().then((module) => callback(null, module.default), callback);
   },
-});
-
-const loadedLocales = new Set(["en"]);
-
-export const ensureLocaleLoaded = async (lng) => {
-  if (!lng || loadedLocales.has(lng)) {
-    return;
-  }
-  const loadLocale = localeLoaders[lng];
-  if (!loadLocale) {
-    return;
-  }
-  const mod = await loadLocale();
-  const translation = mod?.default || mod;
-  const fallbackTranslation = resources.en.translation;
-  const mergedTranslation = deepMerge(fallbackTranslation, translation);
-  i18n.addResourceBundle(lng, "translation", mergedTranslation, true, true);
-  loadedLocales.add(lng);
 };
 
-i18n.on("languageChanged", (lng) => {
-  ensureLocaleLoaded(lng);
-});
+use(localeBackend)
+  .use(initReactI18next)
+  .init({
+    resources: { en: { translation: en } },
+    partialBundledLanguages: true,
+    fallbackLng: "en",
+    lng: "en",
+    debug: false,
+    interpolation: {
+      escapeValue: false, // React escapes text.
+    },
+  });
+
+export const ensureLocaleLoaded = (language) => i18n.loadLanguages(language);
 
 export default i18n;

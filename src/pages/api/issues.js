@@ -1,3 +1,4 @@
+import { PUBLIC_BLOG_LABEL } from "../../lib/articleDefaults";
 import {
   fetchWithTimeout,
   parseErrorResponse,
@@ -143,7 +144,7 @@ const handler = withErrorHandling(async (req, res) => {
         "validation",
       );
     }
-    const uniqueLabels = new Map([["blog", "blog"]]);
+    const uniqueLabels = new Map([[PUBLIC_BLOG_LABEL, PUBLIC_BLOG_LABEL]]);
     for (const raw of labels) {
       const label = typeof raw === "string" ? raw.trim() : "";
       if (!label || label.length > MAX_LABEL_LENGTH) {

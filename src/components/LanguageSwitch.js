@@ -25,18 +25,20 @@ export const LanguageSwitch = () => {
   };
 
   useEffect(() => {
-    if (i18n && currentLanguage) {
-      Promise.resolve(
-        typeof ensureLocaleLoaded === "function"
-          ? ensureLocaleLoaded(currentLanguage)
-          : undefined,
-      ).finally(() => {
+    if (!i18n || !currentLanguage) return;
+    let active = true;
+    Promise.resolve(ensureLocaleLoaded(currentLanguage))
+      .catch(() => {})
+      .then(() => {
+        if (!active) return;
         i18n.changeLanguage(currentLanguage);
         if (typeof document !== "undefined") {
           document.documentElement.lang = currentLanguage;
         }
       });
-    }
+    return () => {
+      active = false;
+    };
   }, [currentLanguage, i18n]);
 
   return (
