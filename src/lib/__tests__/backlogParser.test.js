@@ -125,11 +125,51 @@ ideas:
     const result = parseBacklog(doc);
 
     expect(result.ideas).toHaveLength(1);
-    // Nested values are stored verbatim (quotes included) — same as every
-    // other nested subkey.
+    // Nested scalars lose their surrounding quotes, so the receipt body is
+    // valid JSON for the admin UI to read (`stopped`, `done`, `at`).
     expect(result.ideas[0].progress["make-zh.partial"]).toBe(
-      ` '{"done":["sync-storyboard","generate-visuals"],"stopped":"render-preview","at":"2026-12-08T18:20:36.266Z"}'`.trim(),
+      '{"done":["sync-storyboard","generate-visuals"],"stopped":"render-preview","at":"2026-12-08T18:20:36.266Z"}',
     );
+    expect(
+      JSON.parse(result.ideas[0].progress["make-zh.partial"]).stopped,
+    ).toBe("render-preview");
+    expect(result.ideas[0].progress["make-zh"]).toBe(
+      "2026-12-08T18:00:00.000Z",
+    );
+  });
+
+  it("parses nested publish blocks and their topic lists", () => {
+    // The video factory records a publish map per platform lane; each lane
+    // holds its own fields and a dash list of topics — three levels deep.
+    const doc = `schema: backlog/1
+ideas:
+  - id: published
+    status: drafted
+    topic: 《纪念品》竖屏版
+    publish:
+      wechat-zh:
+        title: 欧亨利短篇纪念品
+        description: 一位离开舞台的女演员回到百老汇。
+        topics:
+          - 欧亨利
+          - 经典短篇
+        width: 640
+        visible: 1
+    defects:
+      - scene_60 帧内残留模型自绘纹理
+    links:
+      wechat-zh: https://weixin.qq.com/sph/AkUR2GAl
+`;
+    const result = parseBacklog(doc);
+    const idea = result.ideas[0];
+
+    expect(idea.publish["wechat-zh"].title).toBe("欧亨利短篇纪念品");
+    expect(idea.publish["wechat-zh"].topics).toEqual(["欧亨利", "经典短篇"]);
+    expect(idea.publish["wechat-zh"].width).toBe("640");
+    expect(idea.defects).toEqual(["scene_60 帧内残留模型自绘纹理"]);
+    expect(idea.links).toEqual([
+      { label: "wechat-zh", url: "https://weixin.qq.com/sph/AkUR2GAl" },
+    ]);
   });
 
   it("throws on unexpected structure", () => {
