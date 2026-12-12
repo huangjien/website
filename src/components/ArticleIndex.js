@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -50,6 +49,3 @@ export const ArticleIndex = ({ items = [], openId = null, onSelect }) => {
     </nav>
   );
 };
-
-export const MemoizedArticleIndex = memo(ArticleIndex);
-MemoizedArticleIndex.displayName = "ArticleIndex";

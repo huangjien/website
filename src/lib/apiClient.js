@@ -1,4 +1,3 @@
-import { checkRateLimit } from "./rateLimit";
 import { randomUUID } from "node:crypto";
 
 class ApiError extends Error {
@@ -139,40 +138,6 @@ export const withErrorHandling = (handler) => {
         error: errorMessage,
       });
     }
-  };
-};
-
-export const withRateLimit = (requests, windowMs) => {
-  return (req, res, next) => {
-    const ip =
-      req.headers["x-forwarded-for"]?.split(",")[0] ||
-      req.headers["x-real-ip"] ||
-      "unknown";
-
-    const result = checkRateLimit(ip, requests, windowMs);
-
-    res.setHeader("X-RateLimit-Limit", requests.toString());
-    res.setHeader("X-RateLimit-Remaining", result.remaining.toString());
-    res.setHeader("X-RateLimit-Reset", result.resetAt.toString());
-
-    if (!result.allowed) {
-      throw new RateLimitError(
-        Math.ceil((result.resetAt - Date.now()) / 1000),
-        result.resetAt,
-      );
-    }
-
-    next();
-  };
-};
-
-export const withMethod = (allowedMethods) => {
-  return (req, res, next) => {
-    if (!allowedMethods.includes(req.method)) {
-      res.setHeader("Allow", allowedMethods.join(", "));
-      return res.status(405).json({ error: "Method Not Allowed" });
-    }
-    next();
   };
 };
 

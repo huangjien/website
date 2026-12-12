@@ -21,7 +21,6 @@ A production-ready personal website featuring multilingual support, authenticati
 | **Auth**    | GitHub & Google OAuth authentication via NextAuth.js              |
 | **Content** | Blog posts, Comments system, Issue tracking, YouTube video embeds |
 | **PWA**     | Progressive Web App with service worker                           |
-| **Testing** | 900+ unit tests with Jest                                         |
 
 ## 🛠 Tech Stack
 
@@ -29,10 +28,10 @@ A production-ready personal website featuring multilingual support, authenticati
 ┌─────────────────────────────────────────────────────────────┐
 │  Frontend          │  Backend           │  Infrastructure  │
 ├────────────────────┼────────────────────┼──────────────────┤
-│  Next.js 16        │  Next.js API       │  Google Cloud    │
-│  React 19          │  Node.js           │  Cloud Run       │
-│  TypeScript        │  NextAuth.js       │  Docker          │
-│  Tailwind CSS      │  Jest              │  GitHub Actions  │
+│  Next.js 16        │  Next.js API       │  Cloudflare      │
+│  React 19          │  Node.js           │  Workers         │
+│  TypeScript        │  NextAuth.js       │  GitHub Actions  │
+│  Tailwind CSS      │  i18n              │  Serwist PWA     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -72,7 +71,7 @@ BLOG_AUTHOR_EMAILS=your-email@example.com
 
 ## 🗂 Admin tabs
 
-`/admin` hosts the tabbed admin hub (Settings, Backlog, Projects, Assets, Tokens). The Backlog/Projects/Assets/Tokens tabs are fed by the Cloudflare data-api worker through session-guarded server proxy routes (`/api/data-api/*`), so worker tokens never reach the browser. See [the implementation plan](docs/plans/2026-12-06-admin-tabs-implementation-plan.md) for details.
+`/admin` hosts the tabbed admin hub (Settings, Backlog, Projects, Assets, Tokens). The Backlog/Projects/Assets/Tokens tabs are fed by the Cloudflare data-api worker through session-guarded server proxy routes (`/api/data-api/*`), so worker tokens never reach the browser.
 
 Required environment variables (see `.env.local.example`):
 
@@ -97,65 +96,18 @@ For a thumbnail instead of a player:
 
 ## 🚢 Deployment Topology
 
-Production uses a Cloud Run edge topology:
+Production runs on Cloudflare Workers:
 
-- Cloud Run custom domain and HTTPS termination
-- Nginx edge runtime container
-- Tailscale sidecar container
-- Home-hosted Next.js container as upstream over tailnet route
-- Static maintenance fallback page (`503`) if home upstream is unavailable
+- `opennextjs-cloudflare build` bundles the Next.js app into a Worker
+- `wrangler deploy` ships the Worker and its static assets
+- `wrangler.jsonc` holds the Worker config; `open-next.config.ts` holds the OpenNext adapter config
+- The Cloudflare data-api worker is bound as a service (`DATA_API`) so server-side calls skip the public edge
+- `.github/workflows/CID.yaml` runs the quality gates, the OpenNext build and a `wrangler deploy --dry-run`
 
-Required deployment secrets for CI/CD:
-
-- `GCP_PROJECT_ID`
-- `GCP_SA_KEY`
-- `DOCKER_PASSWORD`
-- `HOME_UPSTREAM_HOST`
-- `HOME_UPSTREAM_PORT`
-- Secret Manager secret named `TS_AUTHKEY`
-
-Least-privilege IAM baseline:
-
-- Deploy service account:
-  - `roles/run.admin`
-  - `roles/iam.serviceAccountUser` (runtime service account only)
-  - `roles/secretmanager.secretAccessor` (only for `TS_AUTHKEY`)
-- Runtime service account:
-  - `roles/secretmanager.secretAccessor` (only for `TS_AUTHKEY`)
-
-Deployment guardrails in CI:
-
-- Required secret/value assertions before deploy
-- Numeric validation for `HOME_UPSTREAM_PORT`
-- Rendered manifest placeholder resolution check
-
-Tailscale setup checklist:
-
-1. Create tag `tag:cloud-run-edge` in Tailscale ACL policy.
-2. Allow `tag:cloud-run-edge` to reach home app node on fixed app port.
-3. Create ephemeral auth key scoped to the tag.
-4. Store key in GCP Secret Manager as `TS_AUTHKEY`.
-5. Grant Cloud Run service account Secret Manager access.
-6. Set `HOME_UPSTREAM_HOST` and `HOME_UPSTREAM_PORT` in GitHub secrets.
-
-Rollback command sequence:
+Local preview of the same artifact:
 
 ```bash
-gcloud run revisions list --service=blog --region=europe-west1
-gcloud run services update-traffic blog --region=europe-west1 --to-revisions <previous-revision>=100
-```
-
-Proxy reliability baseline:
-
-- Retries: 2 (3 total attempts)
-- Retry statuses: 502/503/504
-- Connect timeout: 3s
-- Send/read timeout: 30s
-
-Reliability simulation check:
-
-```bash
-./scripts/phase32-verify.sh
+pnpm preview
 ```
 
 ## 🤖 Dependency Automation

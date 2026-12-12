@@ -51,33 +51,30 @@ Primary API endpoints in `src/pages/api/`:
 2. About route renders markdown content from API-backed repository content.
 3. Settings route uses session-gated API for user settings persistence.
 
-## Build, Quality, and Test
+## Build and Quality
 
-- Package manager: pnpm (`packageManager: pnpm@10.32.1`)
+- Package manager: pnpm (`packageManager: pnpm@12.26.0`)
 - Dev server: `pnpm dev` (port 8080)
 - Lint/type checks: `pnpm lint`, `pnpm type-check`
-- Unit tests: Jest + Testing Library (`pnpm test`)
+- Production build: `pnpm build` (Next.js Pages Router, webpack)
 
 ## Important Config
 
 - `next.config.js`: PWA integration, cache headers, rewrites
-- `jest.config.js`: test environment, transforms, coverage thresholds
 - `tailwind.config.js` + `postcss.config.mjs`: styling pipeline
+- `wrangler.jsonc` + `open-next.config.ts`: Cloudflare Workers deployment
 
 ## Operating Baseline
 
 - Existing project guidance remains in `AGENTS.md` and is the primary implementation convention source.
 - GSD operational files are maintained at repository root: `PROJECT.md`, `ROADMAP.md`, `STATE.md`.
 - New implementation work should extend existing modules and patterns instead of introducing parallel structures.
-- Milestone 1 closure evidence is captured in `docs/plans/2026-03-18-milestone-1-completion-report.md`.
-- Milestone 2 scope and priorities are defined in `docs/plans/2026-03-18-milestone-2-charter.md`.
-- Milestone 2 closure evidence is captured in `docs/plans/2026-03-19-milestone-2-completion-report.md`.
-- Milestone 3 scope and priorities are defined in `docs/plans/2026-03-19-milestone-3-charter.md`.
+- Milestone 2 scope and priorities are defined in the milestone plan.
+- Milestone 3 scope and priorities are defined in the milestone plan.
 
 ## Current Hotspots
 
 - API route hardening is now standardized with shared method-guard and error envelope utilities.
-- Phase 2 baseline metrics are captured in `docs/plans/2026-03-18-phase-2-baseline-metrics.json`.
 - Home/AI/settings routes now include targeted performance and UX optimizations from Phase 2 execution.
 - NextAuth error page routing is aligned to the UI error page at `/auth/error`.
 - `/robots.txt` rewrite now has a matching `/api/robots` route.
@@ -113,10 +110,6 @@ Testing infrastructure, linting, type checking, and CI/CD pipeline setup.
 
 API hardening, observability expansion, API contract coverage completion, performance verification, auth normalization, tooling unification.
 
-- Completion report: `docs/plans/2026-03-29-milestone-3-completion-report.md`
-
 ### Milestone 4: Performance & Core Web Vitals ✅
 
 Lighthouse CI integration, Core Web Vitals measurement, LCP render delay analysis, FID/CLS optimization (skipped - already excellent), bundle analysis.
-
-- Completion report: `docs/plans/2026-03-29-milestone-4-completion-report.md`

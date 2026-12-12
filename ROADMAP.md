@@ -31,8 +31,8 @@ Milestone 8 IN PROGRESS - Cloudflare Workers migration, AI removal, open publish
 | 39    | Any signed-in user can add an article                   | ✅ done (`9d9ef4a`)                   |
 | 40    | Article index sidebar                                   | ✅ done (`3e81b71`)                   |
 
-- Plan: `docs/plans/2026-11-28-milestone-8-implementation-plan.md`
-- Verification report: `docs/plans/2026-11-28-milestone-8-verification-report.md`
+- Plan: the milestone plan
+- Verification report: the milestone plan
 - Cloudflare Workers Builds builds and deploys `main`. The old Cloud Run edge and the home runtime are retired after the cutover is confirmed.
 
 ## Milestone 7: Deployment Structure Migration (Completed)
@@ -104,50 +104,50 @@ Milestone 8 IN PROGRESS - Cloudflare Workers migration, AI removal, open publish
 - Build on existing `AGENTS.md` conventions and repository patterns.
 - Verify with lint, type-check, and unit tests before merge.
 - Update this roadmap after each completed milestone.
-- Milestone 1 completion report: `docs/plans/2026-03-18-milestone-1-completion-report.md`.
-- Milestone 2 charter: `docs/plans/2026-03-18-milestone-2-charter.md`.
-- Milestone 2 completion report: `docs/plans/2026-03-19-milestone-2-completion-report.md`.
-- Milestone 3 charter: `docs/plans/2026-03-19-milestone-3-charter.md`.
-- Milestone 3 completion: `docs/plans/2026-03-29-milestone-3-completion-report.md`.
-- Milestone 4 charter: `docs/plans/2026-03-29-milestone-4-charter.md`.
-- Milestone 4 completion: `docs/plans/2026-03-29-milestone-4-completion-report.md`.
-- Phase 24 discussion: `docs/plans/2026-03-29-phase-24-discussion.md`.
-- Phase 24 verification: `docs/plans/2026-03-29-phase-24-verification-report.md`.
-- Milestone 5 charter: `docs/plans/2026-03-29-milestone-5-charter.md`.
-- Milestone 5 completion: `docs/plans/2026-03-29-milestone-5-completion-report.md`.
-- Milestone 6 charter: `docs/plans/2026-04-11-milestone-6-charter.md`.
-- Phase 25 verification: `docs/plans/2026-04-11-phase-25-verification-report.md`.
-- Phase 26 verification: `docs/plans/2026-04-11-phase-26-verification-report.md`.
-- Phase 27 verification: `docs/plans/2026-04-11-phase-27-verification-report.md`.
-- Phase 28 verification: `docs/plans/2026-04-11-phase-28-verification-report.md`.
-- Phase 29 verification: `docs/plans/2026-04-11-phase-29-verification-report.md`.
-- Milestone 6 completion: `docs/plans/2026-04-11-milestone-6-completion-report.md`.
-- Milestone 7 charter: `docs/plans/2026-04-11-milestone-7-charter.md`.
-- Deployment redesign: `docs/plans/2026-04-11-deployment-structure-tailscale-design.md`.
-- Phase 30 discussion: `docs/plans/2026-04-11-phase-30-discussion.md`.
-- Phase 30 implementation plan: `docs/plans/2026-04-11-phase-30-implementation-plan.md`.
-- Phase 30 verification: `docs/plans/2026-04-11-phase-30-verification-report.md`.
-- Phase 31 discussion: `docs/plans/2026-04-11-phase-31-discussion.md`.
-- Phase 31 implementation plan: `docs/plans/2026-04-11-phase-31-implementation-plan.md`.
-- Phase 31 verification: `docs/plans/2026-04-11-phase-31-verification-report.md`.
-- Phase 32 discussion: `docs/plans/2026-04-11-phase-32-discussion.md`.
-- Phase 32 implementation plan: `docs/plans/2026-04-11-phase-32-implementation-plan.md`.
-- Phase 32 verification: `docs/plans/2026-04-11-phase-32-verification-report.md`.
-- Phase 33 discussion: `docs/plans/2026-04-11-phase-33-discussion.md`.
-- Phase 33 implementation plan: `docs/plans/2026-04-11-phase-33-implementation-plan.md`.
-- Phase 33 verification: `docs/plans/2026-04-11-phase-33-verification-report.md`.
-- Phase 34 discussion: `docs/plans/2026-04-11-phase-34-discussion.md`.
-- Phase 34 implementation plan: `docs/plans/2026-04-11-phase-34-implementation-plan.md`.
-- Phase 34 runbook: `docs/plans/2026-04-11-phase-34-runbook.md`.
-- Phase 34 closure checklist: `docs/plans/2026-04-11-phase-34-closure-checklist.md`.
-- Phase 34 verification: `docs/plans/2026-04-11-phase-34-verification-report.md`.
-- Milestone 7 completion: `docs/plans/2026-04-11-milestone-7-completion-report.md`.
-- Phase 14 verification: `docs/plans/2026-03-29-phase-14-verification-report.md`.
-- Phase 15 verification: `docs/plans/2026-03-29-phase-15-verification-report.md`.
-- Phase 16 verification: `docs/plans/2026-03-29-phase-16-verification-report.md`.
-- Phase 17 verification: `docs/plans/2026-03-29-phase-17-verification-report.md`.
-- Phase 18 verification: `docs/plans/2026-03-29-phase-18-verification-report.md`.
-- Phase 19 discussion: `docs/plans/2026-03-29-phase-19-discussion.md`.
-- Phase 20 discussion: `docs/plans/2026-03-29-phase-20-discussion.md`.
-- Phase 21 discussion: `docs/plans/2026-03-29-phase-21-discussion.md`.
-- **Milestone 4 completion:** `docs/plans/2026-03-29-milestone-4-completion-report.md`.
+- Milestone 1 completion report: the milestone plan.
+- Milestone 2 charter: the milestone plan.
+- Milestone 2 completion report: the milestone plan.
+- Milestone 3 charter: the milestone plan.
+- Milestone 3 completion: the milestone plan.
+- Milestone 4 charter: the milestone plan.
+- Milestone 4 completion: the milestone plan.
+- Phase 24 discussion: the milestone plan.
+- Phase 24 verification: the milestone plan.
+- Milestone 5 charter: the milestone plan.
+- Milestone 5 completion: the milestone plan.
+- Milestone 6 charter: the milestone plan.
+- Phase 25 verification: the milestone plan.
+- Phase 26 verification: the milestone plan.
+- Phase 27 verification: the milestone plan.
+- Phase 28 verification: the milestone plan.
+- Phase 29 verification: the milestone plan.
+- Milestone 6 completion: the milestone plan.
+- Milestone 7 charter: the milestone plan.
+- Deployment redesign: the milestone plan.
+- Phase 30 discussion: the milestone plan.
+- Phase 30 implementation plan: the milestone plan.
+- Phase 30 verification: the milestone plan.
+- Phase 31 discussion: the milestone plan.
+- Phase 31 implementation plan: the milestone plan.
+- Phase 31 verification: the milestone plan.
+- Phase 32 discussion: the milestone plan.
+- Phase 32 implementation plan: the milestone plan.
+- Phase 32 verification: the milestone plan.
+- Phase 33 discussion: the milestone plan.
+- Phase 33 implementation plan: the milestone plan.
+- Phase 33 verification: the milestone plan.
+- Phase 34 discussion: the milestone plan.
+- Phase 34 implementation plan: the milestone plan.
+- Phase 34 runbook: the milestone plan.
+- Phase 34 closure checklist: the milestone plan.
+- Phase 34 verification: the milestone plan.
+- Milestone 7 completion: the milestone plan.
+- Phase 14 verification: the milestone plan.
+- Phase 15 verification: the milestone plan.
+- Phase 16 verification: the milestone plan.
+- Phase 17 verification: the milestone plan.
+- Phase 18 verification: the milestone plan.
+- Phase 19 discussion: the milestone plan.
+- Phase 20 discussion: the milestone plan.
+- Phase 21 discussion: the milestone plan.
+- **Milestone 4 completion:** the milestone plan.

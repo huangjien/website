@@ -108,7 +108,7 @@ Improve Core Web Vitals, reduce client-side JavaScript, eliminate data waterfall
 ### Quality
 
 - `pnpm lint`
-- `pnpm test`
+- `pnpm type-check`
 
 ### Performance
 

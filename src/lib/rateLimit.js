@@ -5,11 +5,9 @@
 
 const rateLimitMap = new Map();
 
-export const DEFAULT_RATE_LIMIT = 60;
-export const DEFAULT_WINDOW_MS = 60000; // 1 minute
-export const CLEANUP_INTERVAL_MS = 3600000; // 1 hour
-export const CHAT_RATE_LIMIT = 30;
-export const CHAT_WINDOW_MS = 60000; // 1 minute
+const DEFAULT_RATE_LIMIT = 60;
+const DEFAULT_WINDOW_MS = 60000; // 1 minute
+const CLEANUP_INTERVAL_MS = 3600000; // 1 hour
 
 /**
  * Check if a request should be rate limited

@@ -385,6 +385,6 @@ on subsequent runs.
 - **Framework:** Next.js Pages Router, React 19, Tailwind v3 (JIT), `next-themes` (default `dark`), `next-auth`, `react-i18next` (14 locales), Serwist PWA.
 - **Theming:** `next-themes` toggles `.dark` class on `<html>`. Hallmark `.dark { ... }` block in `tokens.css` works with the existing switch.
 
-**Hallmark will preserve:** the HSL shadcn variables, the existing 4-pt spacing tokens, all three next/font faces, the `next-themes` integration, all 14 locales, every existing route, every existing component, the existing Jest / Lighthouse / i18n-parity / perf-budgets CI.
+**Hallmark will preserve:** the HSL shadcn variables, the existing 4-pt spacing tokens, all three next/font faces, the `next-themes` integration, all 14 locales, every existing route, every existing component, the existing Lighthouse / i18n-parity / perf-budgets CI.
 
 **Hallmark will introduce:** the `design.md` system, `tokens.css` (OKLCH parallel layer), `.hallmark/log.json` (diversification memory), Hallmark stamps on emitted CSS, 58-gate slop test on every emit.

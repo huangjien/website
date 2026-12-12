@@ -50,18 +50,16 @@ Please be respectful and constructive in all interactions. We aim to maintain a 
 ### Making Changes
 
 1. Write code following the project's conventions
-2. Add tests for new functionality
-3. Ensure all tests pass:
+2. Run the type check:
    ```bash
-   pnpm test
-   pnpm test:ci
+   pnpm type-check
    ```
-4. Run linter and fix any issues:
+3. Run linter and fix any issues:
    ```bash
    pnpm lint
    pnpm lint:fix
    ```
-5. Format code:
+4. Format code:
    ```bash
    pnpm format
    ```
@@ -74,9 +72,8 @@ The repository runs a Husky hook (`.husky/pre-commit`) before every commit. It a
 | ---- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Node version  | The Node major version must match `.nvmrc` (24). The production build fails on a newer Node, so the hook reports the mismatch first. Use `fnm use` in the repository to switch. |
 | 1    | `lint-staged` | ESLint and Prettier run on the staged files only.                                                                                                                               |
-| 2    | `pnpm test`   | The full Jest suite.                                                                                                                                                            |
-| 3    | `pnpm build`  | The production build. About 25 seconds once warm.                                                                                                                               |
-| 4    | version bump  | `pnpm version patch` bumps the patch version and stages `package.json` and `pnpm-lock.yaml`.                                                                                    |
+| 2    | `pnpm build`  | The production build. About 25 seconds once warm.                                                                                                                               |
+| 3    | version bump  | `pnpm version patch` bumps the patch version and stages `package.json` and `pnpm-lock.yaml`.                                                                                    |
 
 ### Commit Messages
 
@@ -87,7 +84,6 @@ Follow the [Conventional Commits](https://www.conventionalcommits.org/) specific
 - `docs:` Documentation changes
 - `style:` Code style changes (formatting, etc.)
 - `refactor:` Code refactoring
-- `test:` Adding or updating tests
 - `chore:` Maintenance tasks
 
 Example:
@@ -131,13 +127,6 @@ docs: update API endpoint documentation
 - Check keyboard navigation, visible focus, and focus restoration when dialogs close.
 - Check color contrast and provide meaningful alt text for informative images.
 
-### Testing
-
-- Write unit tests for all new components and utilities
-- Use Testing Library for component tests
-- Colocate tests with the code they test (e.g., `src/components/__tests__/`)
-- Aim for high test coverage
-
 ## Project Structure
 
 ```
@@ -158,7 +147,6 @@ src/
 1. Create the page file in `src/pages/`
 2. Add navigation link to `NavigationBar.js`
 3. Add translations to all locale files in `src/locales/`
-4. Write tests for the new page
 
 ### New API Routes
 
@@ -166,7 +154,6 @@ src/
 2. Add proper error handling
 3. Add rate limiting for public endpoints
 4. Validate request inputs using Zod
-5. Write tests for the new route
 
 ### New Translations
 
@@ -174,14 +161,6 @@ src/
 2. Add translations to all other locale files
 3. Update `src/locales/resources.js` if needed
 4. Test the translations in the UI
-
-## Historical Plans
-
-- [Codebase improvement plan](docs/plans/archive/2026-02-13-codebase-improvement-plan.md)
-- [UI/UX optimization plan](docs/plans/archive/2026-01-24-ui-ux-optimization-plan.md)
-- [Resilient image delivery design](docs/plans/archive/2026-01-30-resilient-image-delivery-design.md)
-- [GitHub Issue blog publishing plan](docs/plans/archive/2026-08-01-github-issue-blog-publishing.md)
-- [Admin hub tabs plan](docs/plans/archive/2026-12-06-admin-tabs-implementation-plan.md)
 
 ## Reporting Issues
 

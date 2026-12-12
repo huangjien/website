@@ -50,28 +50,6 @@ pnpm format:check # Check formatting without modifying files
 pnpm type-check   # Run TypeScript type checking (uses jsconfig.json)
 ```
 
-### Testing
-
-```bash
-pnpm test                # Run all Jest unit tests
-pnpm test:watch          # Run Jest in watch mode
-pnpm test:coverage       # Run Jest with coverage report
-pnpm test:ci             # Run Jest in CI mode
-```
-
-### Running a Single Test
-
-```bash
-# Run a specific test file
-pnpm test path/to/test-file.test.js
-
-# Run tests matching a pattern
-pnpm test --testNamePattern="test name"
-
-# Run tests in a specific directory
-pnpm test src/lib/__tests__/
-```
-
 ## Code Style Guidelines
 
 ### File Structure
@@ -79,7 +57,6 @@ pnpm test src/lib/__tests__/
 - **Pages:** `src/pages/` - Next.js pages and API routes
 - **Components:** `src/components/` - React components
 - **Lib:** `src/lib/` - Utilities, hooks, services
-- **Tests:** `src/__tests__/`, `src/**/__tests__/` - Test files
 
 ### Import Order
 
@@ -101,7 +78,6 @@ import { IssueList } from "../components/IssueList";
 
 - **Components:** PascalCase (`NavigationBar.js`, `IssueModal.js`)
 - **Utilities/Hooks:** camelCase (`useGithubContent.js`, `cn.js`)
-- **Test files:** `<Name>.test.js` or `<Name>.<category>.test.js`
 - **API routes:** `api/<resource>.js` or `api/<resource>/[param].js`
 
 ### Components
@@ -145,25 +121,6 @@ export default async function handler(req, res) {
 
 - Always validate request body in API routes
 - Use proper HTTP status codes (404, 405, 500, etc.)
-
-### Testing Patterns
-
-- Use `@testing-library/react` for component testing
-- Mock all external dependencies (next-auth, next-themes, etc.)
-- Test files should be co-located with source files in `__tests__/` directories
-- Test file naming: `ComponentName.test.js`, or `ComponentName.category.test.js`
-- Use descriptive test names that describe the behavior
-
-```javascript
-describe("NavigationBar Component", () => {
-  it("renders navigation bar with brand logo", () => {
-    // Arrange & Act
-    render(<NavigationBar />);
-    // Assert
-    expect(screen.getByRole("navigation")).toBeInTheDocument();
-  });
-});
-```
 
 ### Styling
 
@@ -217,8 +174,7 @@ describe("NavigationBar Component", () => {
 1. Run `pnpm lint:fix` to fix linting issues
 2. Run `pnpm format` to format code
 3. Run `pnpm type-check` to verify types
-4. Run `pnpm test` to ensure all tests pass
-5. Run `pnpm test:coverage` to check coverage thresholds (70%)
+4. Run `pnpm build` to confirm the production build succeeds
 
 ## Common Patterns
 

@@ -147,9 +147,6 @@ export const IssueList = ({
       {!filterValue ? <Joke /> : null}
       <div className={" min-h-max w-auto text-large lg:m-4 "}>
         <div className='lg:inline-flex flex-wrap  text-lg justify-center lg:gap-8 items-center m-4 glass-card rounded-2xl p-4'>
-          {/* {session && (inTab === 'issue' || inTab === 'settings') && (
-            <IssueModal action={'new'} />
-          )} */}
           <Input
             isClearable
             className='w-auto sm:max-w-[33%] m-4'

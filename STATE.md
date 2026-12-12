@@ -98,11 +98,11 @@
 - Runtime: Next.js Pages Router with React 19 and Tailwind CSS.
 - Global composition in `_app.js` includes auth, theme, settings, and layout providers.
 - Major feature areas: content pages, AI chat/voice, settings, and API proxy/service routes.
-- Testing stack includes Jest (unit/integration).
+- The Jest unit-test suite was removed in the 2026-12-12 codebase cleanup; quality gates are now lint, type-check, format, i18n parity and the production build.
 - Performance verification covers 7 routes with p95 latency budgets.
-- GitHub token-backed routes (member, labels, comments, markdown) require session auth.
-- Protected routes: settings, issues, ai, member, labels, comments, markdown (require session).
-- Docker configuration uses pnpm consistently.
+- GitHub token-backed routes (comments, issues) require session auth.
+- Protected routes: settings, issues, comments (require session).
+- The Docker/Jenkins deployment path was removed in the 2026-12-12 cleanup; production runs on Cloudflare Workers.
 - All 19 API routes have deterministic contract tests.
 
 ## Milestone 4
@@ -110,8 +110,8 @@
 - **Focus:** Performance & Core Web Vitals
 - **Goal:** Achieve excellent Core Web Vitals scores (LCP < 2.5s, FID < 100ms, CLS < 0.1)
 - **Workstreams:** Lighthouse CI, LCP optimization, FID/INP, CLS reduction, Bundle analysis
-- **Charter:** `docs/plans/2026-03-29-milestone-4-charter.md`
-- **COMPLETED:** `docs/plans/2026-03-29-milestone-4-completion-report.md`
+- **Charter:** the milestone plan
+- **COMPLETED:** the milestone plan
 - All phases completed: 17 (Lighthouse CI), 18 (LCP), 19 (FID - skipped), 20 (CLS - skipped), 21 (Bundle - documented)
 
 ## Milestone 5
@@ -124,8 +124,8 @@
   - Frontend UI (create issue/comment forms) - ✅ complete
   - Validation (title 1-200, body 0-65536) - ✅ implemented
   - Rate limiting (30 comments/hr) - ✅ implemented
-- **Charter:** `docs/plans/2026-03-29-milestone-5-charter.md`
-- **COMPLETED:** `docs/plans/2026-03-29-milestone-5-completion-report.md`
+- **Charter:** the milestone plan
+- **COMPLETED:** the milestone plan
 - **Phases:** 22 (✅), 23 (✅), 24 (✅)
 
 ## Milestone 6
@@ -138,15 +138,15 @@
   - API mutation hardening for validation and abuse boundaries
   - Mutation route observability for issue/comment POST flows
   - Regression and contract safety expansion
-- **Charter:** `docs/plans/2026-04-11-milestone-6-charter.md`
+- **Charter:** the milestone plan
 - **Status:** COMPLETED
-- **COMPLETED:** `docs/plans/2026-04-11-milestone-6-completion-report.md`
+- **COMPLETED:** the milestone plan
 - **Verification:**
-  - `docs/plans/2026-04-11-phase-25-verification-report.md`
-  - `docs/plans/2026-04-11-phase-26-verification-report.md`
-  - `docs/plans/2026-04-11-phase-27-verification-report.md`
-  - `docs/plans/2026-04-11-phase-28-verification-report.md`
-  - `docs/plans/2026-04-11-phase-29-verification-report.md`
+  - the milestone plan
+  - the milestone plan
+  - the milestone plan
+  - the milestone plan
+  - the milestone plan
 - **Phases:** 25 (✅), 26 (✅), 27 (✅), 28 (✅), 29 (✅)
 
 ## Milestone 7
@@ -159,27 +159,27 @@
   - Proxy reliability policy with static maintenance fallback for upstream outages
   - Security and CI/CD migration for sidecar and Secret Manager auth flow
   - Verification and rollback runbook expansion for operational confidence
-- **Charter:** `docs/plans/2026-04-11-milestone-7-charter.md`
-- **Design:** `docs/plans/2026-04-11-deployment-structure-tailscale-design.md`
-- **Discussion:** `docs/plans/2026-04-11-phase-30-discussion.md`
-- **Plan:** `docs/plans/2026-04-11-phase-30-implementation-plan.md`
-- **Verification:** `docs/plans/2026-04-11-phase-30-verification-report.md`
-- **Discussion (Phase 31):** `docs/plans/2026-04-11-phase-31-discussion.md`
-- **Plan (Phase 31):** `docs/plans/2026-04-11-phase-31-implementation-plan.md`
-- **Verification (Phase 31):** `docs/plans/2026-04-11-phase-31-verification-report.md`
-- **Discussion (Phase 32):** `docs/plans/2026-04-11-phase-32-discussion.md`
-- **Plan (Phase 32):** `docs/plans/2026-04-11-phase-32-implementation-plan.md`
-- **Verification (Phase 32):** `docs/plans/2026-04-11-phase-32-verification-report.md`
-- **Discussion (Phase 33):** `docs/plans/2026-04-11-phase-33-discussion.md`
-- **Plan (Phase 33):** `docs/plans/2026-04-11-phase-33-implementation-plan.md`
-- **Verification (Phase 33):** `docs/plans/2026-04-11-phase-33-verification-report.md`
-- **Discussion (Phase 34):** `docs/plans/2026-04-11-phase-34-discussion.md`
-- **Plan (Phase 34):** `docs/plans/2026-04-11-phase-34-implementation-plan.md`
-- **Runbook (Phase 34):** `docs/plans/2026-04-11-phase-34-runbook.md`
-- **Checklist (Phase 34):** `docs/plans/2026-04-11-phase-34-closure-checklist.md`
-- **Verification (Phase 34):** `docs/plans/2026-04-11-phase-34-verification-report.md`
+- **Charter:** the milestone plan
+- **Design:** the milestone plan
+- **Discussion:** the milestone plan
+- **Plan:** the milestone plan
+- **Verification:** the milestone plan
+- **Discussion (Phase 31):** the milestone plan
+- **Plan (Phase 31):** the milestone plan
+- **Verification (Phase 31):** the milestone plan
+- **Discussion (Phase 32):** the milestone plan
+- **Plan (Phase 32):** the milestone plan
+- **Verification (Phase 32):** the milestone plan
+- **Discussion (Phase 33):** the milestone plan
+- **Plan (Phase 33):** the milestone plan
+- **Verification (Phase 33):** the milestone plan
+- **Discussion (Phase 34):** the milestone plan
+- **Plan (Phase 34):** the milestone plan
+- **Runbook (Phase 34):** the milestone plan
+- **Checklist (Phase 34):** the milestone plan
+- **Verification (Phase 34):** the milestone plan
 - **Status:** COMPLETED
-- **COMPLETED:** `docs/plans/2026-04-11-milestone-7-completion-report.md`
+- **COMPLETED:** the milestone plan
 - **Phases:** 30 (✅), 31 (✅), 32 (✅), 33 (✅), 34 (✅)
 
 ## Next Action

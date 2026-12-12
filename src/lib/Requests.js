@@ -55,26 +55,6 @@ export const getIssues = (includeComments = false) => {
   });
 };
 
-export const getLabels = async () => {
-  return await fetch("/api/labels", {
-    method: "GET",
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      return data;
-    });
-};
-
-export const isMember = async () => {
-  return await fetch("/api/member", {
-    method: "GET",
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      return data;
-    });
-};
-
 export const getJoke = async () => {
   return await fetch(
     "https://v2.jokeapi.dev/joke/Programming?blacklistFlags=religious,racist,sexist&type=twopart",

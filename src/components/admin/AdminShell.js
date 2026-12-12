@@ -7,7 +7,7 @@ import { BiCog, BiListUl, BiFolder, BiImage, BiKey } from "react-icons/bi";
 import Button from "../ui/button";
 import { cn } from "../../lib/cn";
 
-export const ADMIN_TABS = [
+const ADMIN_TABS = [
   { id: "settings", icon: BiCog, labelKey: "admin.tabs.settings" },
   { id: "backlog", icon: BiListUl, labelKey: "admin.tabs.backlog" },
   { id: "projects", icon: BiFolder, labelKey: "admin.tabs.projects" },

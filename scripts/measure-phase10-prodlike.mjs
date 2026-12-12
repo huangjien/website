@@ -4,8 +4,7 @@ import path from "node:path";
 
 const BUDGET_PATH = process.env.PERF_BUDGET_PATH || "scripts/perf-budgets.json";
 const OUTPUT_PATH =
-  process.env.PERF_OUTPUT_PATH ||
-  "docs/plans/2026-03-19-phase-10-benchmark-report.json";
+  process.env.PERF_OUTPUT_PATH || "test-results/benchmark-report.json";
 
 const summarize = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
