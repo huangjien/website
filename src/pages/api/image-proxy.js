@@ -231,13 +231,11 @@ export default withErrorHandling(async function handler(req, res) {
 
   const { url } = req.query;
 
-  if (!url) {
+  if (typeof url !== "string" || !url.trim()) {
     return res.status(400).json({ error: "Missing URL parameter" });
   }
 
-  const decodedUrl = decodeURIComponent(url);
-
-  const cacheKey = getCacheKey(decodedUrl);
+  const cacheKey = getCacheKey(url);
 
   const cached = await getCachedImage(cacheKey);
   if (cached) {
@@ -247,13 +245,9 @@ export default withErrorHandling(async function handler(req, res) {
     return res.status(200).send(cached.data);
   }
 
-  if (!decodedUrl || decodedUrl.trim() === "") {
-    return res.status(400).json({ error: "Invalid URL" });
-  }
-
   let parsedUrl;
   try {
-    parsedUrl = new URL(decodedUrl);
+    parsedUrl = new URL(url);
   } catch {
     return res.status(400).json({ error: "Invalid URL format" });
   }
@@ -271,7 +265,7 @@ export default withErrorHandling(async function handler(req, res) {
     return res.status(400).json({ error: "Blocked target host" });
   }
 
-  let currentUrl = decodedUrl;
+  let currentUrl = url;
   let currentHost = parsedUrl.hostname;
   let response;
 

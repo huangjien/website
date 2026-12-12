@@ -458,9 +458,8 @@ const CAPABILITY_ORDER = ["image", "chat", "tts", "video"];
 
 /** Freshness bucket of a price entry's `verified` date vs the snapshot date. */
 export const freshness = (entry) => {
-  const days = Math.round(
-    (Date.parse(modelPrices.updated) - Date.parse(entry.verified)) / DAY_MS,
-  );
+  const days =
+    (Date.parse(modelPrices.updated) - Date.parse(entry.verified)) / DAY_MS;
   if (days <= 30) return "ok";
   if (days <= 90) return "warn";
   return "bad";
@@ -476,16 +475,14 @@ export const sortedPrices = [...modelPrices.prices].sort(
     (a.price ?? 0) - (b.price ?? 0),
 );
 
-const updatedMs = Date.parse(modelPrices.updated);
 const pendingCount = modelPrices.prices.filter((p) => p.pending).length;
 
 export const priceStats = {
   total: modelPrices.prices.length,
   verified: modelPrices.prices.length - pendingCount,
   pending: pendingCount,
-  stale: modelPrices.prices.filter(
-    (p) => !p.pending && (updatedMs - Date.parse(p.verified)) / DAY_MS > 30,
-  ).length,
+  stale: modelPrices.prices.filter((p) => !p.pending && freshness(p) !== "ok")
+    .length,
 };
 
 /**

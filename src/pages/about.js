@@ -20,7 +20,7 @@ export const getStaticProps = async () => {
     if (!response.ok) {
       return { props: { about: null } };
     }
-    return { props: { about: await response.text() } };
+    return { props: { about: response.body } };
   } catch {
     return { props: { about: null } };
   }

@@ -91,8 +91,9 @@ const handler = withErrorHandling(async (req, res) => {
     if (!rateLimitResult.allowed) {
       handleMutationFailure(
         new RateLimitError(
-          Math.ceil((rateLimitResult.resetAt - Date.now()) / 1000),
+          Math.max(1, Math.ceil((rateLimitResult.resetAt - Date.now()) / 1000)),
           rateLimitResult.resetAt,
+          MAX_ISSUES_PER_HOUR,
         ),
         "rate_limit",
       );
@@ -135,44 +136,36 @@ const handler = withErrorHandling(async (req, res) => {
         "validation",
       );
     }
-    let normalizedLabels;
-    if (body.labels !== undefined) {
-      if (!Array.isArray(body.labels)) {
-        handleMutationFailure(
-          new ValidationError("Labels must be an array"),
-          "validation",
-        );
-      }
-      normalizedLabels = [
-        ...new Set(body.labels.map((label) => label?.trim?.())),
-      ];
-      if (normalizedLabels.length > MAX_LABELS) {
-        handleMutationFailure(
-          new ValidationError(`Maximum ${MAX_LABELS} labels allowed`),
-          "validation",
-        );
-      }
-      for (const label of normalizedLabels) {
-        if (
-          typeof label !== "string" ||
-          label.length === 0 ||
-          label.length > MAX_LABEL_LENGTH
-        ) {
-          handleMutationFailure(
-            new ValidationError(
-              `Each label must be a non-empty string of ${MAX_LABEL_LENGTH} characters or less`,
-            ),
-            "validation",
-          );
-        }
-      }
+    const labels = body.labels === undefined ? [] : body.labels;
+    if (!Array.isArray(labels)) {
+      handleMutationFailure(
+        new ValidationError("Labels must be an array"),
+        "validation",
+      );
     }
-
-    const requestedLabels = normalizedLabels || [];
-    const publishLabels = [
-      "blog",
-      ...requestedLabels.filter((label) => label.toLowerCase() !== "blog"),
-    ];
+    const uniqueLabels = new Map([["blog", "blog"]]);
+    for (const raw of labels) {
+      const label = typeof raw === "string" ? raw.trim() : "";
+      if (!label || label.length > MAX_LABEL_LENGTH) {
+        handleMutationFailure(
+          new ValidationError(
+            `Each label must be a non-empty string of ${MAX_LABEL_LENGTH} characters or less`,
+          ),
+          "validation",
+        );
+      }
+      const key = label.toLowerCase();
+      if (!uniqueLabels.has(key)) uniqueLabels.set(key, label);
+    }
+    if (uniqueLabels.size > MAX_LABELS) {
+      handleMutationFailure(
+        new ValidationError(
+          `Maximum ${MAX_LABELS} labels allowed, including blog`,
+        ),
+        "validation",
+      );
+    }
+    const publishLabels = [...uniqueLabels.values()];
 
     req.mutationPayload = {
       title: normalizedTitle,
@@ -236,8 +229,8 @@ const handler = withErrorHandling(async (req, res) => {
     // returned as-is, without a `__comments` field. Clients needing comments for
     // later issues should request them per-issue via a separate call.
     const issuesToEnrich = data
-      .slice(0, MAX_ISSUES_WITH_COMMENTS)
-      .filter((issue) => issue?.number && Number(issue?.comments || 0) > 0);
+      .filter((issue) => issue?.number && Number(issue?.comments || 0) > 0)
+      .slice(0, MAX_ISSUES_WITH_COMMENTS);
 
     const enrichedByNumber = new Map();
     await Promise.all(

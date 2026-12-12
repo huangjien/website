@@ -31,8 +31,8 @@ class AuthenticationError extends ApiError {
 }
 
 class RateLimitError extends ApiError {
-  constructor(retryAfter, resetAt) {
-    super("Rate limit exceeded", 429, { retryAfter, resetAt });
+  constructor(retryAfter, resetAt, limit) {
+    super("Rate limit exceeded", 429, { retryAfter, resetAt, limit });
     this.name = "RateLimitError";
   }
 }
@@ -117,7 +117,7 @@ export const withErrorHandling = (handler) => {
       }
 
       if (error instanceof RateLimitError) {
-        res.setHeader("X-RateLimit-Limit", "20");
+        res.setHeader("X-RateLimit-Limit", String(error.details.limit));
         res.setHeader("X-RateLimit-Remaining", "0");
         res.setHeader("X-RateLimit-Reset", error.details.resetAt.toString());
         return res.status(429).json({

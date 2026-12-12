@@ -9,7 +9,7 @@ import { fetchWithTimeout } from "./fetchWithTimeout";
  * document with the same timeout.
  *
  * @param {number} timeoutMs - Abort the upstream request after this many ms.
- * @returns {Promise<Response>} The upstream response; the caller reads the body.
+ * @returns {Promise<{ok: boolean, status: number, body: string|null}>} The upstream status and buffered README.
  */
 export const fetchReadme = (timeoutMs = 10000) =>
   fetchWithTimeout(
@@ -18,4 +18,9 @@ export const fetchReadme = (timeoutMs = 10000) =>
       method: "GET",
     },
     timeoutMs,
+    async (response) => ({
+      ok: response.ok,
+      status: response.status,
+      body: response.ok ? await response.text() : null,
+    }),
   );

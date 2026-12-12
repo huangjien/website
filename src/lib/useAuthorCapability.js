@@ -1,4 +1,5 @@
 import { useRequest } from "ahooks";
+import { useSession } from "next-auth/react";
 
 const getAuthorCapability = async () => {
   const response = await fetch("/api/author");
@@ -9,14 +10,14 @@ const getAuthorCapability = async () => {
 };
 
 export const useAuthorCapability = () => {
+  const { data: session, status } = useSession();
   const { data, loading, error, refresh } = useRequest(getAuthorCapability, {
-    cacheKey: "blog-author-capability",
-    staleTime: 5 * 60 * 1000,
+    refreshDeps: [status, session?.user?.email],
   });
 
   return {
-    authenticated: Boolean(data?.authenticated),
-    canPublish: Boolean(data?.canPublish),
+    authenticated: !loading && !error && Boolean(data?.authenticated),
+    canPublish: !loading && !error && Boolean(data?.canPublish),
     loading,
     error,
     refresh,

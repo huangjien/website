@@ -26,7 +26,7 @@ export default withErrorHandling(async function handler(req, res) {
       .json({ error: "Failed to load about content" });
   }
 
-  const data = await response.text();
+  const data = response.body;
   res.setHeader(
     "Cache-Control",
     "public, s-maxage=300, stale-while-revalidate=3600",

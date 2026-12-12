@@ -81,7 +81,7 @@ export async function dataApiFetch(
       response = await fetchWithTimeout(url, options, 10000);
     }
   } catch {
-    if (!usedBinding) {
+    if (!usedBinding || !["GET", "HEAD"].includes(method.toUpperCase())) {
       throw new ApiError("Data API unreachable", 502);
     }
     // The binding failed (e.g. data-api worker not running in a local
@@ -102,5 +102,6 @@ export async function dataApiFetch(
   if (parse === "raw") {
     return response;
   }
-  return parse === "text" ? response.text() : response.json();
+  if (parse === "text") return response.text();
+  return response.status === 204 ? null : response.json();
 }

@@ -60,9 +60,9 @@ export const getMetrics = () => {
     let p99 = 0;
 
     if (count > 0) {
-      const p50Index = Math.floor((count - 1) * 0.5);
-      const p95Index = Math.floor((count - 1) * 0.95);
-      const p99Index = Math.floor((count - 1) * 0.99);
+      const p50Index = Math.ceil(count * 0.5) - 1;
+      const p95Index = Math.ceil(count * 0.95) - 1;
+      const p99Index = Math.ceil(count * 0.99) - 1;
 
       p50 = sortedDurations[p50Index];
       p95 = sortedDurations[p95Index];
@@ -75,7 +75,7 @@ export const getMetrics = () => {
       status: metric.status,
       count: metric.count,
       durations: sortedDurations,
-      buckets: metric.buckets,
+      buckets: { ...metric.buckets },
       percentiles: { p50, p95, p99 },
     };
   });

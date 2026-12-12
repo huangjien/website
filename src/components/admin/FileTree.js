@@ -128,21 +128,20 @@ function TreeLevel({
  */
 export default function FileTree({ items, selectedPath, onSelect }) {
   const root = useMemo(() => buildTree(items), [items]);
-  const [expanded, setExpanded] = useState(
-    () =>
-      // Root-level folders start expanded.
-      new Set([...root.folders.keys()].map((name) => `${name}/`)),
-  );
+  const [overrides, setOverrides] = useState(new Map());
+  const expanded = new Set([...root.folders.keys()].map((name) => `${name}/`));
+  for (const [path, open] of overrides) {
+    if (open) expanded.add(path);
+    else expanded.delete(path);
+  }
 
   const toggle = (folderPath) =>
-    setExpanded((previous) => {
-      const next = new Set(previous);
-      if (next.has(folderPath)) {
-        next.delete(folderPath);
-      } else {
-        next.add(folderPath);
-      }
-      return next;
+    setOverrides((previous) => {
+      const defaultOpen = !folderPath.slice(0, -1).includes("/");
+      return new Map(previous).set(
+        folderPath,
+        !(previous.get(folderPath) ?? defaultOpen),
+      );
     });
 
   return (

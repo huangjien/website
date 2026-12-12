@@ -1,8 +1,3 @@
-const unquote = (value) => {
-  const quote = value[0];
-  return quote === '"' || quote === "'" ? value.slice(1, -1) : value;
-};
-
 const indentOf = (line) => line.match(/^ */)[0].length;
 
 const BLOCK_MARKERS = new Set(["|", "|-", "|+", ">", ">-", ">+"]);
@@ -35,7 +30,7 @@ const fail = (lineNumber, line) =>
  * @param {number} indent Indent of the key.
  * @returns {{value: string, next: number}} The scalar and the next line index.
  */
-const parseBlockScalar = (lines, i, end, indent) => {
+const parseBlockScalar = (lines, i, end, indent, folded) => {
   let j = i + 1;
   let base = null;
   while (j < end) {
@@ -49,15 +44,20 @@ const parseBlockScalar = (lines, i, end, indent) => {
   }
   if (base === null) return { value: "", next: i + 1 };
   let value = "";
+  let previousWasPlain = false;
   while (j < end) {
     const line = lines[j];
     if (!line.trim()) {
       value += value ? "\n" : "";
+      previousWasPlain = false;
       j++;
       continue;
     }
     if (indentOf(line) < base) break;
-    value += (value ? "\n" : "") + line.slice(base);
+    const plain = indentOf(line) === base;
+    const separator = folded && previousWasPlain && plain ? " " : "\n";
+    value += (value ? separator : "") + line.slice(base);
+    previousWasPlain = plain;
     j++;
   }
   return { value, next: j };
@@ -145,7 +145,7 @@ const parseList = (lines, i, end, indent) => {
     if (ind > indent) throw fail(i, line);
     const match = itemRe.exec(line);
     if (!match) throw fail(i, line);
-    items.push(unquote(match[1].trim()));
+    items.push(stripQuotes(match[1].trim()));
     i++;
   }
   return { value: items, next: i };
@@ -177,7 +177,13 @@ const parseMapping = (lines, i, end, indent) => {
     const key = match[1].trim();
     const raw = match[2].trim();
     if (BLOCK_MARKERS.has(raw)) {
-      const block = parseBlockScalar(lines, i, end, indent);
+      const block = parseBlockScalar(
+        lines,
+        i,
+        end,
+        indent,
+        raw.startsWith(">"),
+      );
       result[key] = block.value;
       i = block.next;
       continue;
@@ -234,7 +240,7 @@ const normalizeLinks = (item) => {
  * parsing; parseBacklogSafe turns that into an error envelope.
  */
 export function parseBacklog(text) {
-  const lines = text.split("\n");
+  const lines = text.split(/\r?\n/);
   const schemaLine = lines.find((line) => /^schema: ?/.test(line));
   let i = lines.findIndex((line) => line === "ideas:");
   if (i < 0) throw new Error("no ideas list");
@@ -244,12 +250,24 @@ export function parseBacklog(text) {
   while (i < lines.length) {
     const header = itemStart.exec(lines[i]);
     if (!header) {
-      i++;
-      continue;
+      if (!lines[i].trim() || lines[i].trimStart().startsWith("#")) {
+        i++;
+        continue;
+      }
+      if (indentOf(lines[i]) === 0) break;
+      throw fail(i, lines[i]);
     }
-    const item = { id: unquote(header[1].trim()), anchors: [], links: [] };
+    const rawId = header[1].trim();
+    if (
+      !rawId ||
+      ((rawId[0] === '"' || rawId[0] === "'") &&
+        (rawId.length < 2 || !rawId.endsWith(rawId[0])))
+    ) {
+      throw fail(i, lines[i]);
+    }
+    const item = { id: stripQuotes(rawId), anchors: [], links: [] };
     const body = parseMapping(lines, i + 1, lines.length, 4);
-    Object.assign(item, body.value);
+    Object.assign(item, { ...body.value, id: item.id });
     normalizeLinks(item);
     i = body.next;
     ideas.push(item);

@@ -25,7 +25,7 @@ import GoogleProvider from "next-auth/providers/google";
 //      `X-Forwarded-Proto` headers (PROXY_HEADERS in
 //      gateway/scripts/render_config.py already forwards both).
 
-const NEXTAUTH_URL = process.env.NEXTAUTH_URL;
+const NEXTAUTH_URL = process.env.NEXTAUTH_URL?.trim();
 
 // Read NEXTAUTH_SECRET defensively. The NextAuth v4 default-detect code
 // looks for `process.env.NEXTAUTH_SECRET` and falls back to a development
@@ -43,6 +43,9 @@ const _trimmedSecret = typeof _rawSecret === "string" ? _rawSecret.trim() : "";
 const NEXTAUTH_SECRET =
   _trimmedSecret || "development-secret-do-not-use-in-production";
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
 export const authOptions = {
   // Configure one or more authentication providers
   providers: [
@@ -52,11 +55,11 @@ export const authOptions = {
     }),
     // Google is optional. The provider is only offered when its credentials
     // are set, so the sign-in page never shows a button that cannot work.
-    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+    ...(googleClientId && googleClientSecret
       ? [
           GoogleProvider({
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
           }),
         ]
       : []),

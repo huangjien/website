@@ -27,5 +27,6 @@ export const formatUnixTime = (seconds) => {
   if (!Number.isFinite(seconds) || seconds <= 0) {
     return "-";
   }
-  return new Date(seconds * 1000).toLocaleDateString();
+  const date = new Date(seconds * 1000);
+  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
 };

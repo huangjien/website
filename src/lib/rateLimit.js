@@ -25,7 +25,7 @@ export function checkRateLimit(
   const windowStart = now - windowMs;
 
   // Get existing requests for this identifier
-  const requests = rateLimitMap.get(identifier) || [];
+  const requests = rateLimitMap.get(identifier)?.requests ?? [];
 
   // Filter out requests outside the time window
   const validRequests = requests.filter((timestamp) => timestamp > windowStart);
@@ -41,12 +41,12 @@ export function checkRateLimit(
 
   // Add current request timestamp
   validRequests.push(now);
-  rateLimitMap.set(identifier, validRequests);
+  rateLimitMap.set(identifier, { requests: validRequests, windowMs });
 
   return {
     allowed: true,
     remaining: limit - validRequests.length,
-    resetAt: now + windowMs,
+    resetAt: validRequests[0] + windowMs,
   };
 }
 
@@ -57,14 +57,14 @@ export function checkRateLimit(
 export function cleanupRateLimitMap() {
   const now = Date.now();
 
-  for (const [identifier, requests] of rateLimitMap.entries()) {
+  for (const [identifier, { requests, windowMs }] of rateLimitMap) {
     const validRequests = requests.filter(
-      (timestamp) => timestamp > now - DEFAULT_WINDOW_MS,
+      (timestamp) => timestamp > now - windowMs,
     );
     if (validRequests.length === 0) {
       rateLimitMap.delete(identifier);
     } else {
-      rateLimitMap.set(identifier, validRequests);
+      rateLimitMap.set(identifier, { requests: validRequests, windowMs });
     }
   }
 }

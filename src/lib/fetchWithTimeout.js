@@ -1,12 +1,29 @@
-export async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+/**
+ * Fetch with a deadline. Pass a consumer to include body reads in the same deadline.
+ * @template T
+ * @param {string} url
+ * @param {RequestInit} options
+ * @param {number} timeoutMs
+ * @param {(response: Response) => T | Promise<T>} [consume]
+ * @returns {Promise<Response | T>}
+ */
+export async function fetchWithTimeout(
+  url,
+  options = {},
+  timeoutMs = 10000,
+  consume,
+) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    return await fetch(url, {
+    const response = await fetch(url, {
       ...options,
-      signal: controller.signal,
+      signal: options.signal
+        ? AbortSignal.any([options.signal, controller.signal])
+        : controller.signal,
     });
+    return consume ? await consume(response) : response;
   } finally {
     clearTimeout(timeoutId);
   }

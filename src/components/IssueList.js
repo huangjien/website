@@ -225,7 +225,7 @@ export const IssueList = ({
               items.map((item, index) => (
                 <div
                   role='listitem'
-                  key={item.id || `item-${index}`}
+                  key={getArticleKey(item) + ":" + index}
                   id={`article-${getArticleKey(item)}`}
                   className='scroll-mt-24'
                 >

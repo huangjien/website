@@ -1,0 +1,50 @@
+import { readFileSync, readdirSync } from "node:fs";
+import fc from "fast-check";
+import { expect, test } from "vitest";
+import i18n, { languages, ensureLocaleLoaded } from "@/locales/i18n";
+import { resources } from "@/locales/resources";
+
+test("5f79b9b literal translation calls and the dynamic Write label resolve in every locale", () => {
+  const keys = new Set(["header.write"]);
+  for (const file of readdirSync("src", { recursive: true }).filter((file) =>
+    /\.jsx?$/.test(file),
+  )) {
+    const source = readFileSync("src/" + file, "utf8");
+    for (const [, key] of source.matchAll(/\bt\(\s*["']([^"']+)["']/g))
+      keys.add(key);
+  }
+  for (const { key: lng } of languages) {
+    for (const key of keys) {
+      const value = i18n.getResource(lng, "translation", key);
+      expect(value, lng + " " + key).toMatch(/\S/);
+      expect(value).not.toBe(key);
+    }
+  }
+});
+
+test("7e6e31c fde21a5 switching languages keeps article totals translated and interpolated", async () => {
+  expect(i18n.isInitialized).toBe(true);
+  const original = i18n.language;
+  try {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom(...languages),
+        fc.nat(),
+        async ({ key }, total) => {
+          await ensureLocaleLoaded(key);
+          await i18n.changeLanguage(key);
+          expect(i18n.t("issue.total")).not.toBe("issue.total");
+          expect(i18n.t("issue.total", { total })).toBe(
+            resources[key].translation.issue.total.replace(
+              "{{total}}",
+              String(total),
+            ),
+          );
+          expect(i18n.t("issue.total", { total })).toContain(String(total));
+        },
+      ),
+    );
+  } finally {
+    await i18n.changeLanguage(original);
+  }
+});

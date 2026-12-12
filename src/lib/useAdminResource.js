@@ -22,12 +22,13 @@ export const fetchAdminResource = async (
     }
   });
   const qs = searchParams.toString();
+  const hasBody = body !== undefined;
   const response = await fetch(
     `/api/data-api/${resource}${qs ? `?${qs}` : ""}`,
     {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: hasBody ? { "Content-Type": "application/json" } : undefined,
+      body: hasBody ? JSON.stringify(body) : undefined,
     },
   );
   if (!response.ok) {
@@ -56,10 +57,9 @@ export const useAdminResource = (resource, { limit = 100 } = {}) => {
   // Auto-runs on mount for a non-null resource; consumers remount (key)
   // when the resource changes so the mount-time fetch re-fires. null stays
   // idle for conditionally rendered lists.
-  const { loading, error, refresh, run } = useRequest(
+  const { loading, error, run } = useRequest(
     async (after) => fetchAdminResource(resource, { params: { limit, after } }),
     {
-      cacheKey: `admin-${resource ?? "idle"}`,
       manual: !resource,
       onSuccess: (data, params) => {
         const page = Array.isArray(data?.items) ? data.items : [];
@@ -78,7 +78,9 @@ export const useAdminResource = (resource, { limit = 100 } = {}) => {
     items,
     loading,
     error,
-    refresh,
+    refresh: () => {
+      if (resource) run();
+    },
     hasMore: Boolean(next),
     loadMore: next ? () => run(next) : null,
   };

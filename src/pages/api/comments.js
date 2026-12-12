@@ -82,8 +82,9 @@ const handler = withErrorHandling(async (req, res) => {
     if (!rateLimitResult.allowed) {
       handleMutationFailure(
         new RateLimitError(
-          Math.ceil((rateLimitResult.resetAt - Date.now()) / 1000),
+          Math.max(1, Math.ceil((rateLimitResult.resetAt - Date.now()) / 1000)),
           rateLimitResult.resetAt,
+          MAX_COMMENTS_PER_HOUR,
         ),
         "rate_limit",
       );

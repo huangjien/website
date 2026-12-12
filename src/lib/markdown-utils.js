@@ -2,7 +2,7 @@ export const sanitizeMarkdown = (markdown) => {
   if (!markdown) return "";
   return markdown
     .replace(/!\[([^\]]*)\]\(`([^`]*)`\)/g, "![$1]($2)")
-    .replace(/`\s*(https:\/\/[^`\s]+)`/g, "$1")
+    .replace(/(?<!`)`\s*(https:\/\/[^`\s]+)`(?!`)/g, "$1")
     .replace(/!\[([^\]]*)\]\(\s*`(\s*)/g, "![$1](")
     .replace(/(\s*)`\s*\)/g, "$1)")
     .replace(/src=["']https:\/\/`/g, 'src="https://')

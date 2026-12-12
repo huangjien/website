@@ -28,7 +28,14 @@ export const Comment = React.memo(function Comment({
   const { t } = useTranslation();
   const { getSetting } = useSettings();
   const commentContent = getSetting("comment.content");
-  const commentContentList = commentContent?.split(",");
+  const commentContentList = useMemo(
+    () =>
+      (
+        commentContent ||
+        "id,body,created_at,updated_at,user.login,user.avatar_url"
+      ).split(","),
+    [commentContent],
+  );
   const [commentList, setCommentList] = useState([]);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);

@@ -60,7 +60,7 @@ function useProvideSettings() {
   useRequest(getSettings, {
     ready: status === "authenticated",
     onSuccess: (result) => {
-      if (result && result.result) {
+      if (typeof result?.result === "string") {
         setSettings(properties2Json(result.result));
       }
     },
