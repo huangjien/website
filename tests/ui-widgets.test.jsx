@@ -348,7 +348,6 @@ test("ecafcb4e clicking a nested folder expands it; two clicks collapse a root f
       act(async () =>
         el.dispatchEvent(new MouseEvent("click", { bubbles: true })),
       );
-    // Root folders start open and collapse on the first click.
     await click(folder("a/"));
     expect(folder("a/").getAttribute("aria-expanded")).toBe("false");
     expect(
@@ -357,7 +356,6 @@ test("ecafcb4e clicking a nested folder expands it; two clicks collapse a root f
     expect(
       host.querySelector('[data-testid="tree-file"][data-path="a/one.md"]'),
     ).toBeNull();
-    // One more click reopens it, then the nested folder expands on first click.
     await click(folder("a/"));
     const nested = folder("a/b/");
     expect(nested).not.toBeNull();
@@ -409,7 +407,6 @@ test("aefcdae6b newest files render first within a level, alphabetical path brea
     const paths = [...host.querySelectorAll('[data-testid="tree-file"]')].map(
       (f) => f.dataset.path,
     );
-    // Newest (200) first; the two without updated_at follow by path.
     expect(paths).toEqual(["new.md", "old.md", "alpha.md", "beta.md"]);
   });
 });

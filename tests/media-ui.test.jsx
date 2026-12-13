@@ -254,7 +254,6 @@ test("2f7d95a prod PwaRegister removes foreign workers, prunes caches and regist
   ).toBeUndefined();
   const reg = await navigator.serviceWorker.register.mock.results[0].value;
   expect(reg.update).toHaveBeenCalledTimes(1);
-  // second mount with the flag set skips cleanup entirely
   getRegistrations.mockClear();
   await mounted(<PwaRegister />, async () => {
     await flush();
@@ -297,7 +296,6 @@ test("a6513f9 prod PwaRegister survives cleanup and register failures silently",
     expect(navigator.serviceWorker.register).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem("pwa:sw-cleanup-v2")).toBe(null);
   });
-  // cleanup failure must still reach register via finally
   expect(navigator.serviceWorker.register.mock.calls[0][0]).toBe("/sw.js");
   delete navigator.serviceWorker;
   vi.unstubAllEnvs();
@@ -320,13 +318,11 @@ test("7cd21ab LanguageSwitch applies selection, updates html lang and swallows f
     expect(items[0].getAttribute("aria-current")).toBe("true");
     await act(async () => items[1].click());
     expect(settings.setCurrentLanguage).toHaveBeenCalledWith("zh");
-    // re-render with the stored language so the locale-loading effect runs
     settings.currentLanguage = "zh";
     await act(async () => root.render(<LanguageSwitch />));
     await flush();
     expect(document.documentElement.lang).toBe("zh");
     expect(i18n.changeLanguage).toHaveBeenCalledWith("zh");
-    // selection error path: throwing setter is logged, not raised
     settings.setCurrentLanguage.mockImplementation(() => {
       throw new Error("boom");
     });
@@ -396,7 +392,6 @@ test("9f5c2e1 signed-in Login shows the account menu and handles settings and lo
       expect(items[1].textContent).toContain("Logout");
       await act(async () => items[0].click());
       expect(onSettings).toHaveBeenCalledTimes(1);
-      // menu closed after the first selection; reopen for logout
       await act(async () =>
         trigger.dispatchEvent(
           new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),

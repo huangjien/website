@@ -28,8 +28,6 @@ vi.mock("@/components/ArticleComments", () => ({
   ),
 }));
 
-// Resolve next/dynamic loaders synchronously after their import promise
-// settles, so mounted() sees the real (mocked) module on the first act.
 vi.mock("next/dynamic", () => {
   const cache = new Map();
   const resolve = (loader) => {
@@ -162,7 +160,6 @@ test("b3f9c1a pagination buttons and arrow keys move pages and clamp at the edge
       );
       await act(async () => prev.click());
       expect(pageIndicator(host).textContent.trim()).toBe("1 / 3");
-      // an unrelated key is ignored by both paging buttons
       await act(async () =>
         next.dispatchEvent(
           new KeyboardEvent("keydown", { key: "Tab", bubbles: true }),
@@ -512,7 +509,6 @@ test("a9e4d12 copy writes the body, flips to copied and reverts after two second
         vi.advanceTimersByTime(1000);
       });
       expect(copy.getAttribute("title")).toBe(null);
-      // copy again and unmount with the revert timer pending
       await act(async () => copy.click());
       expect(copy.getAttribute("title")).toBe("copy_button.copied");
     });

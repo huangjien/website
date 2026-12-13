@@ -104,8 +104,6 @@ export default function IssuePage({ issue }) {
     ": " +
     issue.created_at.toString();
 
-  // The page heading already shows the title; drop a leading H1 that
-  // duplicates it so the body does not render the title twice.
   const heading = new RegExp(
     "^\\s*#\\s+" +
       issue.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +

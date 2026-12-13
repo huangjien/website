@@ -23,8 +23,6 @@ vi.mock("@/components/ArticleComments", () => ({
   ),
 }));
 
-// Resolve next/dynamic loaders synchronously after their import promise
-// settles, so mounted() sees the real (mocked) module on the first act.
 vi.mock("next/dynamic", () => {
   const cache = new Map();
   const resolve = (loader) => {
