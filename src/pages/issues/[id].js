@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useTitle } from "ahooks";
-import { BiArrowBack } from "react-icons/bi";
 import dynamic from "next/dynamic";
 import Badge from "@/components/ui/badge";
 import EmptyState from "@/components/EmptyState";
@@ -106,46 +104,40 @@ export default function IssuePage({ issue }) {
     ": " +
     issue.created_at.toString();
 
+  // The page heading already shows the title; drop a leading H1 that
+  // duplicates it so the body does not render the title twice.
+  const heading = new RegExp(
+    "^\\s*#\\s+" +
+      issue.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+      "\\s*\\n?",
+  );
+  const body = issue.body.replace(heading, "");
+
   return (
     <div className='hallmark-page'>
       <section className='hallmark-section'>
         <div className='lg:m-4'>
-          <div className='px-4 sm:px-6 lg:px-8 pt-4'>
-            <Link
-              href='/'
-              aria-label={t("navigation.back_to_list", {
-                defaultValue: "Back to list",
-              })}
-              title={t("navigation.back_to_list", {
-                defaultValue: "Back to list",
-              })}
-              className='inline-flex items-center gap-1.5 text-small text-muted-foreground hover:text-foreground transition-colors'
-            >
-              <BiArrowBack size={16} aria-hidden='true' />
-              {t("navigation.back_to_list", {
-                defaultValue: "Back to list",
-              })}
-            </Link>
-          </div>
           <article
             className='rounded-2xl glass-card overflow-hidden m-4 px-6 py-5'
             aria-label={issue.title}
           >
-            <h1 className='display font-medium text-2xl sm:text-3xl select-text text-foreground'>
-              {issue.title}
-            </h1>
-            <span className='text-xs text-muted-foreground mt-1.5 block num-tabular tracking-tight'>
-              {subtitleText}
-            </span>
-            {issue["labels.name"]?.length > 0 && (
-              <div className='flex flex-wrap gap-1.5 mt-3'>
-                {issue["labels.name"].map((label) => (
-                  <Badge key={label}>{label}</Badge>
-                ))}
-              </div>
-            )}
+            <div className='flex flex-wrap items-baseline gap-x-4 gap-y-2'>
+              <h1 className='display font-medium text-2xl sm:text-3xl select-text text-foreground'>
+                {issue.title}
+              </h1>
+              <span className='text-xs text-muted-foreground num-tabular tracking-tight'>
+                {subtitleText}
+              </span>
+              {issue["labels.name"]?.length > 0 && (
+                <div className='flex flex-wrap items-baseline gap-1.5'>
+                  {issue["labels.name"].map((label) => (
+                    <Badge key={label}>{label}</Badge>
+                  ))}
+                </div>
+              )}
+            </div>
             <div className='prose prose-stone dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-muted-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline mt-6'>
-              <MarkdownContent>{sanitizeMarkdown(issue.body)}</MarkdownContent>
+              <MarkdownContent>{sanitizeMarkdown(body)}</MarkdownContent>
             </div>
             {issue.comments > 0 && (
               <div className='mt-6'>

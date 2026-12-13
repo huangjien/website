@@ -10,6 +10,9 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key) => key }),
 }));
 vi.mock("next/link", () => ({ default: "a" }));
+vi.mock("next/navigation", () => ({ usePathname: vi.fn(() => "/issues/12") }));
+import { usePathname } from "next/navigation";
+import { Breadcrumb } from "@/components/Breadcrumb";
 vi.mock("@/lib/fetchWithTimeout", () => ({ fetchWithTimeout: vi.fn() }));
 vi.mock("@/components/MarkdownContent", () => ({
   MarkdownContent: ({ children }) => <div data-testid='md'>{children}</div>,
@@ -176,16 +179,13 @@ test("c5e8f02 the issue page 404s drafts, pull requests, bad ids and upstream fa
   expect(fetchWithTimeout).not.toHaveBeenCalled();
 });
 
-test("a1b4d77 the issue page shows title, labels, body and a way back to the list", async () => {
+test("a1b4d77 the issue page shows title, labels and body on one header row", async () => {
   const { default: IssuePage } = await import("@/pages/issues/[id]");
   await fc.assert(
     fc.asyncProperty(fc.uuid(), async (title) => {
       const issue = issueProps({ title, comments: 2 });
       await mounted(<IssuePage issue={issue} />, (host) => {
         expect(host.querySelector("h1").textContent).toBe(title);
-        expect(host.querySelector('a[href="/"]').textContent).toBe(
-          "navigation.back_to_list",
-        );
         expect(host.textContent).toContain("blog");
         expect(host.querySelector('[data-testid="md"]').textContent).toBe(
           "Article body",
@@ -200,6 +200,38 @@ test("a1b4d77 the issue page shows title, labels, body and a way back to the lis
   );
   await mounted(<IssuePage issue={issueProps({ comments: 0 })} />, (host) => {
     expect(host.querySelector('[data-testid="comments"]')).toBeNull();
+  });
+});
+
+test("7f2c9b0 the page drops a leading H1 that repeats the title, keeps other headings", async () => {
+  const { default: IssuePage } = await import("@/pages/issues/[id]");
+  const duplicated = issueProps({ body: "# Public article\n\nFirst line" });
+  await mounted(<IssuePage issue={duplicated} />, (host) => {
+    expect(host.querySelectorAll("h1")).toHaveLength(1);
+    expect(host.querySelector('[data-testid="md"]').textContent).toBe(
+      "First line",
+    );
+  });
+  const different = issueProps({ body: "# Other heading\n\nFirst line" });
+  await mounted(<IssuePage issue={different} />, (host) => {
+    expect(host.querySelectorAll("h1")).toHaveLength(1);
+    expect(host.querySelector('[data-testid="md"]').textContent).toBe(
+      "# Other heading\n\nFirst line",
+    );
+  });
+});
+
+test("d4e8a91 the breadcrumb row carries the back-to-list link on issue pages", async () => {
+  usePathname.mockReturnValue("/issues/12");
+  await mounted(<Breadcrumb />, (host) => {
+    const back = host.querySelector('a[title="navigation.back_to_list"]');
+    expect(back).not.toBeNull();
+    expect(back.getAttribute("href")).toBe("/");
+    expect(host.textContent).toContain("12");
+  });
+  usePathname.mockReturnValue("/");
+  await mounted(<Breadcrumb />, (host) => {
+    expect(host.textContent).not.toContain("navigation.back_to_list");
   });
 });
 

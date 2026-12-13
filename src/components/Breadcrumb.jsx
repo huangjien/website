@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BiChevronRight } from "react-icons/bi";
+import { BiArrowBack, BiChevronRight } from "react-icons/bi";
 import { useTranslation } from "react-i18next";
 
 export const Breadcrumb = () => {
@@ -24,6 +24,8 @@ export const Breadcrumb = () => {
       return { href, label };
     }),
   ];
+
+  const isIssuePage = segments[0] === "issues" && segments.length > 1;
 
   return (
     <nav
@@ -54,6 +56,21 @@ export const Breadcrumb = () => {
           </Link>
         </React.Fragment>
       ))}
+      {isIssuePage && (
+        <Link
+          href='/'
+          className='ml-auto inline-flex items-center gap-1 hover:text-foreground transition-colors'
+          aria-label={t("navigation.back_to_list", {
+            defaultValue: "Back to list",
+          })}
+          title={t("navigation.back_to_list", {
+            defaultValue: "Back to list",
+          })}
+        >
+          <BiArrowBack size='1em' aria-hidden='true' />
+          {t("navigation.back_to_list", { defaultValue: "Back to list" })}
+        </Link>
+      )}
     </nav>
   );
 };
