@@ -52,7 +52,8 @@
     "title": "Issue",
     "last_update": "Last Update",
     "created": "Created",
-    "empty": "No issues to display"
+    "empty": "No issues to display",
+    "permalink": "Open issue page"
   },
   "index": {
     "title": "Contents"
@@ -77,7 +78,8 @@
   "navigation": {
     "previous": "Previous",
     "next": "Next",
-    "list": "List"
+    "list": "List",
+    "back_to_list": "Back to list"
   },
   "loading_spinner": {
     "loading": "Loading"

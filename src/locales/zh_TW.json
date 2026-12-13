@@ -52,7 +52,8 @@
     "last_update": "最後更新",
     "created": "建立",
     "empty": "無問題顯示",
-    "rows_per_page": "每頁行數"
+    "rows_per_page": "每頁行數",
+    "permalink": "開啟問題頁面"
   },
   "index": {
     "title": "目錄"
@@ -77,7 +78,8 @@
   "navigation": {
     "previous": "上一頁",
     "next": "下一頁",
-    "list": "列表"
+    "list": "列表",
+    "back_to_list": "返回列表"
   },
   "loading_spinner": {
     "loading": "載入中"

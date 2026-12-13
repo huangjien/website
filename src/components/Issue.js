@@ -1,5 +1,7 @@
 import React from "react";
 import { MdCheck, MdContentCopy } from "react-icons/md";
+import { BiLink } from "react-icons/bi";
+import Link from "next/link";
 import * as Accordion from "./ui/accordion";
 import Badge from "./ui/badge";
 import Button from "./ui/button";
@@ -100,6 +102,20 @@ export const Issue = React.memo(function Issue({
         </Accordion.Header>
         <Accordion.Content className='px-6 pb-6'>
           <div className='flex justify-end'>
+            {issue.number != null && (
+              <Link
+                href={`/issues/${issue.number}`}
+                aria-label={t("issue.permalink", {
+                  defaultValue: "Open issue page",
+                })}
+                title={t("issue.permalink", {
+                  defaultValue: "Open issue page",
+                })}
+                className='inline-flex items-center justify-center rounded-full w-8 h-8 text-default-500 hover:text-foreground hover:bg-[hsla(var(--glass-bg-hover))] transition-colors'
+              >
+                <BiLink size='1.25rem' aria-hidden='true' />
+              </Link>
+            )}
             <Button
               type='button'
               disabled={loadingBody}
