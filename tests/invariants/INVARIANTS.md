@@ -20,8 +20,12 @@ pnpm test:claims
 pnpm test:claims -t C12
 ```
 
-- The normal suite includes the 11 finite checks and the 31 follow-up
-  checks. `pnpm test:claims` also runs those 31 checks on their own.
+- The normal suite includes the 11 finite checks and the 26 follow-up
+  checks. `pnpm test:claims` also runs those 26 checks on their own. The
+  five backlog-parser checks (C03–C06, C31) were retired when
+  `src/lib/backlogParser.js` was removed: the site switched to the factory
+  database mirror (2026-12-14) and no longer parses YAML at all, so the
+  witnesses died with the YAML subset they pinned.
 - [prove.py](prove.py) uses a pinned Z3 dependency in an isolated environment.
   It checks each set of assumptions for satisfiability, then requires the
   assumptions and negated conclusion to be unsatisfiable. Unknown and timeout
@@ -34,8 +38,6 @@ pnpm test:claims -t C12
   enrichment selects the first ten eligible issues in source order.
 - Article keys distinguish numeric GitHub IDs from number and title fallbacks. Existing numeric anchors keep their URLs. Distinct rows
   still need a distinguishing field. The fixed-width legacy hash can collide.
-- Backlog parsing accepts CRLF, keeps header identity, rejects malformed list
-  starts and folds adjacent prose lines. This parser implements a YAML subset.
 - Markdown preserves the double-backtick example from C07. General Markdown
   idempotence remains open.
 - Percentiles use nearest rank. Price freshness and totals share one age rule.
@@ -87,11 +89,6 @@ implementation. Timing findings assume the same JS runtime, not a full reload.
 
 | ID  | Proposed invariant                                                                        | Witness and result                                                                                                                                                                   |
 | --- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| C03 | Unexpected entries abort [backlog parsing](../../src/lib/backlogParser.js).               | A list entry containing only `- bad` is silently skipped.                                                                                                                            |
-| C04 | List header identity is preserved.                                                        | Header id a followed by body id b returns b.                                                                                                                                         |
-| C05 | LF and CRLF documents are equivalent.                                                     | A CR after the ideas marker prevents the exact line match.                                                                                                                           |
-| C06 | All malformed quotes are rejected.                                                        | An id beginning with a double quote and ending in abc loses the final c without an error.                                                                                            |
-| C31 | Folded prose uses YAML space folding.                                                     | A greater-than block containing one and two on adjacent lines keeps a newline. This matters only if YAML folding is required of the minimal parser.                                  |
 | C07 | [Markdown cleanup](../../src/lib/markdown-utils.js) is idempotent.                        | A URL surrounded by two backticks per side loses one pair per pass.                                                                                                                  |
 | C08 | Invalid timestamps always produce a dash.                                                 | 8,640,000,000,001 seconds exceeds the Date range. [formatUnixTime](../../src/lib/format.js) returns Invalid Date.                                                                    |
 | C15 | [Issue creation](../../src/pages/api/issues.js) sends at most 20 labels.                  | Twenty distinct non-blog names pass validation and the added blog label yields 21. Decide whether the limit is on supplied or published labels.                                      |

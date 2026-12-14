@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import fc from "fast-check";
 import { ApiError } from "@/lib/apiClient";
 import { dataApiFetch } from "@/lib/dataApiClient";
 import { dataApiRoute, listParams, validSegment } from "@/lib/dataApiRoutes";
-import { parseBacklog, parseBacklogSafe } from "@/lib/backlogParser";
 import {
   isMediaSidecar,
   projectMediaType,
@@ -56,119 +54,6 @@ function res() {
     end() {},
   };
 }
-
-// ── backlogParser: error and ladder paths ──────────────────────────────
-
-test("8f1c2aa parseBacklogSafe returns line-numbered error for stray line", () => {
-  const { ideas, schema, error } = parseBacklogSafe(
-    "schema: backlog/1\nideas:\n  - id: a\n    title: t\n  garbage line here\n",
-  );
-  expect(ideas).toEqual([]);
-  expect(schema).toBe("");
-  expect(error).toBe("unexpected line 5:   garbage line here");
-});
-
-test("3b90e71 parseBacklogSafe reports no ideas list", () => {
-  expect(parseBacklogSafe("schema: backlog/1\n").error).toBe("no ideas list");
-});
-
-test("c47d902 unterminated quoted value is surfaced by parseBacklogSafe", () => {
-  const { error } = parseBacklogSafe(
-    'ideas:\n  - id: a\n    title: "starts\n    more: x\n',
-  );
-  expect(error).toBe("unterminated quoted value at line 3");
-});
-
-test("9d2e4b8 over-indented line inside a dash list fails", () => {
-  const { error } = parseBacklogSafe(
-    "ideas:\n  - id: a\n    topics:\n      - x\n        - y\n",
-  );
-  expect(error).toContain("unexpected line");
-});
-
-test("5a7f331 invalid idea id (empty and unbalanced quote) fails parsing", () => {
-  expect(parseBacklogSafe("ideas:\n  - id:\n").error).toContain(
-    "unexpected line 2",
-  );
-  expect(
-    parseBacklogSafe('ideas:\n  - id: "open\n    title: t\n').error,
-  ).toContain("unexpected line 2");
-});
-
-test("e10b644 non-id first line at item indent fails; top-level key ends list", () => {
-  expect(parseBacklogSafe("ideas:\n  - name: x\n").error).toContain(
-    "unexpected line 2",
-  );
-
-  const doc = "ideas:\n  - id: a\n    title: t\nother: value\n";
-  const { ideas, schema } = parseBacklogSafe(doc);
-  expect(ideas).toHaveLength(1);
-  expect(schema).toBe("");
-});
-
-test("7c3d915 block scalars literal and folded plus blank-line handling", () => {
-  const doc = [
-    "schema: backlog/1",
-    "ideas:",
-    "  - id: a",
-    "    body: |",
-    "      line1",
-    "",
-    "      line2",
-    "    summary: >",
-    "      folded one",
-    "      folded two",
-    "    empty: |",
-    "    title: t",
-  ].join("\n");
-  const [item] = parseBacklog(doc).ideas;
-  expect(item.body).toBe("line1\n\nline2");
-  expect(item.summary).toBe("folded one folded two");
-  expect(item.empty).toBe("");
-  expect(item.title).toBe("t");
-});
-
-test("2f6a80c block scalar whose body never appears yields empty value", () => {
-  const [item] = parseBacklog("ideas:\n  - id: a\n    body: |\n").ideas;
-  expect(item.body).toBe("");
-});
-
-test("b441e27 nested key with no children becomes empty object", () => {
-  const [item] = parseBacklog("ideas:\n  - id: a\n    publish:\n").ideas;
-  expect(item.publish).toEqual({});
-});
-
-test("6d8c4a3 links normalization covers list of strings and mapping", () => {
-  const listForm = parseBacklog(
-    "ideas:\n  - id: a\n    links:\n      - https://x\n",
-  ).ideas;
-  expect(listForm[0].links).toEqual([{ label: "", url: "https://x" }]);
-
-  const mapForm = parseBacklog(
-    "ideas:\n  - id: a\n    links:\n      docs: https://d\n",
-  ).ideas;
-  expect(mapForm[0].links).toEqual([{ label: "docs", url: "https://d" }]);
-});
-
-test("a9e5518 multi-line quoted scalar joins until closing quote", () => {
-  const [item] = parseBacklog(
-    'ideas:\n  - id: a\n    title: "first\n      second"\n',
-  ).ideas;
-  expect(item.title).toBe("first second");
-});
-
-test("1f2c3d4 comments and blank lines are skipped inside the ideas list", () => {
-  const { ideas } = parseBacklog(
-    "ideas:\n\n  # a note\n  - id: a\n    title: t\n\n",
-  );
-  expect(ideas).toHaveLength(1);
-  expect(ideas[0].id).toBe("a");
-});
-
-test("0b7d9e2 quoted ids are unwrapped", () => {
-  const [item] = parseBacklog('ideas:\n  - id: "quoted"\n').ideas;
-  expect(item.id).toBe("quoted");
-});
 
 // ── dataApiClient ──────────────────────────────────────────────────────
 
@@ -434,20 +319,6 @@ test("bd31e77 sha256 hex-encodes the digest of its input", async () => {
   const hex = await sha256(new TextEncoder().encode("abc"));
   expect(hex).toBe(
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
-  );
-});
-
-test("ee5f9a1 parseBacklog is a pure function of its text", async () => {
-  await fc.assert(
-    fc.property(
-      fc.string().filter((s) => !/^ {2}- id:/m.test(s) && !/ideas:/m.test(s)),
-      (junk) => {
-        const result = parseBacklogSafe(junk);
-        expect(result.error).not.toBeNull();
-        expect(result.ideas).toEqual([]);
-      },
-    ),
-    { numRuns: 200 },
   );
 });
 

@@ -2,38 +2,9 @@ import fc from "fast-check";
 import { expect, test, vi } from "vitest";
 import { capabilityChains, modelPrices } from "@/config/modelPrices";
 import { siteConfig } from "@/config/site";
-import { parseBacklog, parseBacklogSafe } from "@/lib/backlogParser";
 import { sanitizeMarkdown } from "@/lib/markdown-utils";
 import { getMutationErrorMessage } from "@/lib/mutationError";
 import { resources } from "@/locales/resources";
-
-test("ff36e72 dotted receipts coexist with the completed lane after unquoting", () => {
-  fc.assert(
-    fc.property(
-      fc.array(fc.stringMatching(/^[a-z0-9_-]{1,12}$/), {
-        minLength: 1,
-        maxLength: 4,
-      }),
-      fc.array(fc.uuid()),
-      (parts, done) => {
-        const lane = "make-" + parts.join(".");
-        const receipt =
-          "'" + JSON.stringify({ done, stopped: "preview" }) + "'";
-        const doc = `schema: backlog/1
-ideas:
-  - id: video
-    progress:
-      ${lane}: "complete"
-      ${lane}.partial: ${receipt}
-`;
-        expect(parseBacklog(doc).ideas[0].progress).toEqual({
-          [lane]: "complete",
-          [lane + ".partial"]: receipt.slice(1, -1),
-        });
-      },
-    ),
-  );
-});
 
 test("83a1af4 any available TTS subset respects configured priority with Edge last", () => {
   const configured = modelPrices.prices.filter((p) => p.capability === "tts");
@@ -114,28 +85,6 @@ test("cff9ad0 5bcaffb e03e027 footer and action keys resolve in every shipped la
         key,
       ).toMatch(/\S/);
   }
-});
-
-test("fd2a4f2 malformed backlog documents report the offending line without partial results", () => {
-  fc.assert(
-    fc.property(
-      fc.array(fc.uuid(), { maxLength: 20 }),
-      fc.uuid(),
-      (ids, bad) => {
-        const lines = [
-          "ideas:",
-          ...ids.map((id) => "  - id: " + id),
-          "  - id: last",
-          "    " + bad,
-        ];
-        const result = parseBacklogSafe(lines.join("\n"));
-        expect(result.ideas).toEqual([]);
-        expect(result.error).toContain(
-          "line " + lines.length + ": " + lines.at(-1),
-        );
-      },
-    ),
-  );
 });
 
 test("686ad8e pending upstream requests abort at the deadline and settled requests release timers", async () => {

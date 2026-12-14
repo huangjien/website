@@ -4,6 +4,14 @@ import backlogPage from "./backlog.html";
 import openapi from "./openapi.mjs";
 import { tokenAdmin } from "./admin.mjs";
 import { projectMediaType, sha256, validSegment } from "./policy.mjs";
+import {
+  FactoryError,
+  factoryManifest,
+  importFactory,
+  parseTablesHeader,
+  parseVersionHeader,
+  readFactoryIdeas,
+} from "./factory.mjs";
 
 const root = "/api/v1/";
 const privateHeaders = {
@@ -210,6 +218,35 @@ async function route(request, env) {
     if (method === "PUT" && token.scope !== "write")
       return error("forbidden", 403);
     return file(request, env, "backlog", "backlog.yaml");
+  }
+  if (url.pathname === root + "factory/schema") {
+    if (method !== "GET")
+      return error("method_not_allowed", 405, { Allow: "GET" });
+    return json(factoryManifest());
+  }
+  if (url.pathname === root + "factory/ideas") {
+    if (method !== "GET")
+      return error("method_not_allowed", 405, { Allow: "GET" });
+    return json(await readFactoryIdeas(env.DB));
+  }
+  if (url.pathname === root + "factory/import") {
+    if (method !== "PUT")
+      return error("method_not_allowed", 405, { Allow: "PUT" });
+    if (token.scope !== "write") return error("forbidden", 403);
+    try {
+      const body = await request.text();
+      return json(
+        await importFactory(env.DB, body, {
+          schemaVersion: parseVersionHeader(
+            request.headers.get("X-Factory-Schema-Version"),
+          ),
+          tables: parseTablesHeader(request.headers.get("X-Factory-Tables")),
+        }),
+      );
+    } catch (cause) {
+      if (cause instanceof FactoryError) return error(cause.code, cause.status);
+      throw cause;
+    }
   }
 
   let segments;

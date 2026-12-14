@@ -98,8 +98,8 @@ function linkifySegments(text) {
 }
 
 /**
- * Backlog tab: renders the ideas of the single backlog.yaml document as
- * searchable, status-filterable cards.
+ * Backlog tab: renders the factory database's ideas (the mirror pushed to
+ * the data API) as searchable, status-filterable cards.
  * @returns {JSX.Element} The rendered backlog tab.
  */
 export default function BacklogTab() {
@@ -111,9 +111,9 @@ export default function BacklogTab() {
   const [project, setProject] = useState("");
 
   const { data, loading, error, refresh } = useRequest(
-    () => fetchAdminResource("backlog"),
+    () => fetchAdminResource("factory/ideas"),
     {
-      cacheKey: "admin-backlog",
+      cacheKey: "admin-factory-ideas",
     },
   );
 
@@ -125,13 +125,12 @@ export default function BacklogTab() {
     { wait: 500 },
   );
 
-  // Newest first: updated date wins, created date is the fallback;
-  // ideas without dates keep their document order (stable sort).
+  // Newest first: created date wins (the mirror records no updated date);
+  // ideas without dates keep the mirror's ordinal order (stable sort).
   const ideas = useMemo(() => {
     const list = data?.ideas || [];
     const timeOf = (idea) => {
-      const raw = idea?.updated || idea?.created || "";
-      const parsed = Date.parse(raw);
+      const parsed = Date.parse(idea?.created || "");
       return Number.isNaN(parsed) ? 0 : parsed;
     };
     return [...list].sort((a, b) => timeOf(b) - timeOf(a));
@@ -182,14 +181,6 @@ export default function BacklogTab() {
   }
   if (error) {
     return <TabError message={error.message} onRetry={refresh} />;
-  }
-  if (data?.parseError) {
-    return (
-      <TabError
-        message={`${t("admin.backlog.parse_error")} (${data.parseError})`}
-        onRetry={refresh}
-      />
-    );
   }
 
   return (
@@ -268,6 +259,13 @@ export default function BacklogTab() {
         <span className='text-muted-foreground text-sm'>
           {t("global.total", { total: filtered.length })}
         </span>
+        {data?.importedAt && (
+          <span className='text-muted-foreground text-sm'>
+            {t("admin.backlog.as_of", {
+              time: data.importedAt.slice(0, 16).replace("T", " "),
+            })}
+          </span>
+        )}
       </div>
 
       <div className='grid gap-4 md:grid-cols-2 m-2'>
@@ -285,14 +283,9 @@ export default function BacklogTab() {
                 {statusLabel(statusKey(idea), t)}
               </Badge>
             </div>
-            {(idea.created || idea.updated) && (
+            {idea.created && (
               <p className='text-xs text-muted-foreground mt-1'>
-                {[
-                  idea.created && `created ${idea.created}`,
-                  idea.updated && `updated ${idea.updated}`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {idea.created && `created ${idea.created}`}
               </p>
             )}
             {idea.note && (
@@ -385,6 +378,7 @@ export default function BacklogTab() {
                       target='_blank'
                       rel='noopener noreferrer'
                       className='text-xs rounded-full bg-muted px-2 py-0.5 text-primary hover:underline break-all'
+                      title={link.platform || undefined}
                     >
                       {label || url}
                     </a>
@@ -409,7 +403,13 @@ export default function BacklogTab() {
       </div>
 
       {filtered.length === 0 && (
-        <EmptyState message={t("admin.backlog.empty")} />
+        <EmptyState
+          message={
+            data?.schemaVersion === null
+              ? t("admin.backlog.no_data")
+              : t("admin.backlog.empty")
+          }
+        />
       )}
     </div>
   );

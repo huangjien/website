@@ -1,6 +1,5 @@
 import { expect, test, vi } from "vitest";
 import { getArticleKey } from "@/lib/articleKey";
-import { parseBacklogSafe } from "@/lib/backlogParser";
 import { formatUnixTime } from "@/lib/format";
 import { sanitizeMarkdown } from "@/lib/markdown-utils";
 import { getMetrics, recordRequest, resetMetrics } from "@/lib/metrics";
@@ -15,23 +14,6 @@ test("C01 different articles always get different keys", () => {
 });
 test("C02 a title fallback never collides with the accordion close value", () => {
   expect(getArticleKey({ title: "" })).not.toBe("");
-});
-test("C03 backlog rejects malformed list entries", () => {
-  expect(parseBacklogSafe("ideas:\n  - bad").error).toBeTruthy();
-});
-test("C04 a backlog body's id cannot replace the list header id", () => {
-  expect(parseBacklogSafe("ideas:\n  - id: a\n    id: b").ideas[0].id).toBe(
-    "a",
-  );
-});
-test("C05 LF and CRLF documents are equivalent", () => {
-  const lf = "ideas:\n  - id: a\n";
-  expect(parseBacklogSafe(lf.replaceAll("\n", "\r\n"))).toEqual(
-    parseBacklogSafe(lf),
-  );
-});
-test("C06 malformed quoted ids are rejected", () => {
-  expect(parseBacklogSafe('ideas:\n  - id: "abc').error).toBeTruthy();
 });
 test("C07 Markdown cleanup preserves double-backtick code spans", () => {
   const once = sanitizeMarkdown("``https://example.test``");
@@ -169,11 +151,4 @@ test("C30 whitespace-only Google credentials never enable the provider", async (
   vi.stubEnv("GOOGLE_CLIENT_SECRET", " ");
   const { authOptions } = await import("@/pages/api/auth/[...nextauth]");
   expect(authOptions.providers.map((p) => p.id)).not.toContain("google");
-});
-
-test("C31 folded backlog scalars join adjacent prose lines with a space", () => {
-  const { ideas } = parseBacklogSafe(
-    "ideas:\n  - id: a\n    note: >\n      one\n      two",
-  );
-  expect(ideas[0].note.trim()).toBe("one two");
 });

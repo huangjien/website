@@ -278,6 +278,137 @@ export default {
         responses: putResponses,
       },
     },
+    "/api/v1/factory/schema": {
+      get: {
+        tags: ["factory"],
+        summary: "The factory mirror's manifest",
+        description:
+          "The source schema version the mirror implements and the tables it mirrors, each with the source table it comes from, the columns it accepts, and the columns that name a row. `video db push` reads this before exporting.",
+        operationId: "getFactorySchema",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["schema", "schemaVersion", "tables"],
+            properties: {
+              schema: { type: "string", const: "factory/1" },
+              schemaVersion: { type: "integer" },
+              tables: {
+                type: "object",
+                additionalProperties: {
+                  type: "object",
+                  required: ["source", "table", "columns", "key"],
+                  properties: {
+                    source: { type: "string" },
+                    table: { type: "string" },
+                    columns: { type: "array", items: { type: "string" } },
+                    key: { type: "array", items: { type: "string" } },
+                  },
+                },
+              },
+            },
+          }),
+          401: unauthorized(),
+          405: methodNotAllowed(),
+        },
+      },
+    },
+    "/api/v1/factory/ideas": {
+      get: {
+        tags: ["factory"],
+        summary: "Read the mirrored ideas",
+        description:
+          "The mirror's ideas with their published links, ordered by ordinal. Includes the state of the import that wrote them: the source schema version it was written by and when it landed. The website refuses a mirror whose schema version is newer than it understands.",
+        operationId: "readFactoryIdeas",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["schemaVersion", "importedAt", "ideas"],
+            properties: {
+              schemaVersion: {
+                type: ["integer", "null"],
+                description: "Null when the mirror has never been imported.",
+              },
+              importedAt: { type: ["string", "null"] },
+              ideas: {
+                type: "array",
+                items: { $ref: "#/components/schemas/MirrorIdea" },
+              },
+            },
+          }),
+          401: unauthorized(),
+          405: methodNotAllowed(),
+        },
+      },
+    },
+    "/api/v1/factory/import": {
+      put: {
+        tags: ["factory"],
+        summary: "Import the factory database's rows (write scope)",
+        description:
+          'NDJSON, one `{"table": "...", "row": {...}}` per line — the shape `video db export --jsonl` writes. The `X-Factory-Tables` header declares the covered tables; `X-Factory-Schema-Version` declares the source schema version. Each declared table is replaced by the rows the body carries, one transaction per table; the import is recorded last.',
+        operationId: "importFactoryRows",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Factory-Tables",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description:
+              "Comma-separated mirrored table names the body covers.",
+          },
+          {
+            name: "X-Factory-Schema-Version",
+            in: "header",
+            required: true,
+            schema: { type: "integer" },
+            description:
+              "The source database's schema version. A version newer than the mirror implements is refused (409).",
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/x-ndjson": {
+              schema: {
+                type: "object",
+                required: ["table", "row"],
+                properties: {
+                  table: { type: "string" },
+                  row: { type: "object", additionalProperties: true },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["schemaVersion", "counts", "importedAt"],
+            properties: {
+              schemaVersion: { type: "integer" },
+              counts: {
+                type: "object",
+                description: "Rows written per mirrored table.",
+                additionalProperties: { type: "integer" },
+              },
+              importedAt: { type: "string" },
+            },
+          }),
+          400: errorResponse(
+            "invalid_json, unknown_table, table_not_declared, invalid_row, missing_column, unknown_column, invalid_value, missing_tables, invalid_schema_version.",
+          ),
+          401: unauthorized(),
+          403: errorResponse("The token is not a write token."),
+          405: methodNotAllowed(),
+          409: errorResponse(
+            "unsupported_schema_version: the source database is newer than the mirror implements.",
+          ),
+        },
+      },
+    },
     "/api/v1/assets": {
       get: listEndpoint(
         "#/components/schemas/FileEntry",
@@ -370,6 +501,50 @@ export default {
           updated_at: {
             type: "integer",
             description: "Unix seconds of the last write.",
+          },
+        },
+      },
+      MirrorIdea: {
+        type: "object",
+        required: [
+          "id",
+          "ordinal",
+          "topic",
+          "status",
+          "source",
+          "created",
+          "payload",
+          "links",
+        ],
+        properties: {
+          id: { type: "string" },
+          ordinal: { type: ["integer", "null"] },
+          topic: { type: "string" },
+          status: { type: "string" },
+          project: { type: ["string", "null"] },
+          source: { type: "string" },
+          created: { type: "string" },
+          judgeScore: { type: ["number", "null"] },
+          judgeRank: { type: ["integer", "null"] },
+          judgeEligible: { type: ["integer", "null"] },
+          judgedAt: { type: ["string", "null"] },
+          payload: {
+            type: "string",
+            description:
+              "The entry's full JSON: the authoritative copy of the idea.",
+          },
+          links: {
+            type: "array",
+            items: {
+              type: "object",
+              required: ["lane", "url"],
+              properties: {
+                lane: { type: "string" },
+                url: { type: "string" },
+                platform: { type: ["string", "null"] },
+                videoId: { type: ["string", "null"] },
+              },
+            },
           },
         },
       },

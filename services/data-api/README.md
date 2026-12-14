@@ -83,11 +83,27 @@ recurses under `assets/` and includes media. The per-file upload limit is
 | GET            | `projects`, `projects/{id}/files`, `assets`   | List records                                                |
 | GET, HEAD, PUT | `projects/{id}/files/{path}`, `assets/{path}` | Download, inspect or upload a file                          |
 | GET, HEAD, PUT | `backlog`                                     | Read, inspect or replace the single `backlog.yaml` document |
+| GET            | `factory/schema`                              | The factory mirror's manifest: mirrored tables and columns  |
+| GET            | `factory/ideas`                               | The mirrored ideas with their links and the import's state  |
+| PUT            | `factory/import`                              | Replace the mirrored tables (NDJSON rows, write scope)      |
 
 Lists accept `limit` (1–500) and `after`. Pass the returned `next` value as
 `after` until it is null. URL-encode file path segments individually. Uploads
 take a raw body, `Content-Length`, `Content-Type` and `X-Content-SHA256`.
 Downloads return `X-Content-SHA256` for verification.
+
+### The factory mirror
+
+`data/factory.db` in the AI Video Factory repo is the authority for the
+website's backlog tab; the mirror (`factory_ideas`, `factory_links`,
+`factory_mirror`, see migrations) is its copy in D1. `video db push` in
+that repo reads `factory/schema`, exports the manifest's tables from its
+local database, and PUTs them to `factory/import` as NDJSON with the
+`X-Factory-Tables` and `X-Factory-Schema-Version` headers. Each declared
+table converges on the payload exactly, one transaction per table, and the
+import (source schema version, timestamp, row counts) is recorded last. The
+website reads `factory/ideas` and refuses a mirror whose recorded schema
+version is newer than it understands.
 
 ## Manage tokens in the browser
 
