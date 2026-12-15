@@ -52,7 +52,8 @@
     "last_update": "Letzte Aktualisierung",
     "created": "Erstellt",
     "empty": "Keine Probleme anzuzeigen",
-    "rows_per_page": "Zeilen pro Seite"
+    "rows_per_page": "Zeilen pro Seite",
+    "permalink": "Issue-Seite öffnen"
   },
   "index": {
     "title": "Inhalt"
@@ -77,7 +78,8 @@
   "navigation": {
     "previous": "Zurück",
     "next": "Weiter",
-    "list": "Liste"
+    "list": "Liste",
+    "back_to_list": "Zurück zur Liste"
   },
   "loading_spinner": {
     "loading": "Laden"
