@@ -1,3 +1,5 @@
+packages:
+  - services/data-api
 allowBuilds:
   '@parcel/watcher': true
   sharp: false

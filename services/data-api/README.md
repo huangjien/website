@@ -10,8 +10,11 @@ Run the commands from the website repository root. The sync CLI uses Node.js
 and the system `file` command.
 
 ```sh
-pnpm exec wrangler d1 migrations apply DB --local --config services/data-api/wrangler.jsonc
-pnpm exec wrangler dev --port 8789 --config services/data-api/wrangler.jsonc
+From this directory (the package owns its `cloudflare.config.ts`; the
+worker's local D1/R2 state persists under `.wrangler/state`):
+
+pnpm exec cf d1 migrations apply 24446052-5df9-43bc-a65e-278459edc05f
+pnpm exec cf dev -- --port 8789
 ```
 
 In a second terminal, run the smoke test against the local Worker. It syncs
@@ -31,9 +34,9 @@ Wrangler login with access to D1, R2, Workers, and the domain. If an expired
 variable in the deployment shell.
 
 ```sh
-pnpm exec wrangler r2 bucket create ai-video-data
-pnpm exec wrangler d1 migrations apply DB --remote --config services/data-api/wrangler.jsonc
-pnpm exec wrangler deploy --config services/data-api/wrangler.jsonc
+pnpm exec cf r2 bucket create ai-video-data
+pnpm exec cf d1 migrations apply 24446052-5df9-43bc-a65e-278459edc05f
+pnpm exec cf deploy
 node services/data-api/verify.mjs --remote ~/workspace/ai-video-factory
 ```
 
@@ -110,10 +113,10 @@ version is newer than it understands.
 The management page is at `/admin/tokens`. Set a separate, randomly generated
 administrator key with at least 32 bytes of entropy. To generate a key and save
 it in your password manager, run `openssl rand -hex 32`. Store it as a Worker
-secret using Wrangler's interactive input after deploying the updated Worker.
+secret after deploying the updated Worker:
 
 ```sh
-pnpm exec wrangler secret put TOKEN_ADMIN_SECRET --config services/data-api/wrangler.jsonc
+echo "<key>" | pnpm exec cf workers secrets update TOKEN_ADMIN_SECRET
 ```
 
 For local development set `TOKEN_ADMIN_SECRET` in
