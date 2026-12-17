@@ -125,15 +125,34 @@ export default function BacklogTab() {
     { wait: 500 },
   );
 
-  // Newest first: created date wins (the mirror records no updated date);
-  // ideas without dates keep the mirror's ordinal order (stable sort).
+  // Highest judge score first; ties break by rank (rank 1 is best);
+  // ideas without a verdict sink below ranked ones, newest first
+  // (created date wins; undated ideas keep the mirror's ordinal order).
   const ideas = useMemo(() => {
     const list = data?.ideas || [];
     const timeOf = (idea) => {
       const parsed = Date.parse(idea?.created || "");
       return Number.isNaN(parsed) ? 0 : parsed;
     };
-    return [...list].sort((a, b) => timeOf(b) - timeOf(a));
+    return [...list].sort((a, b) => {
+      const scoreA = a?.judge?.score;
+      const scoreB = b?.judge?.score;
+      if (scoreA == null || scoreB == null) {
+        if (scoreA != null) return -1;
+        if (scoreB != null) return 1;
+      } else if (scoreA !== scoreB) {
+        return scoreB - scoreA;
+      }
+      const rankA = a?.judge?.rank;
+      const rankB = b?.judge?.rank;
+      if (rankA == null || rankB == null) {
+        if (rankA != null) return -1;
+        if (rankB != null) return 1;
+      } else if (rankA !== rankB) {
+        return rankA - rankB;
+      }
+      return timeOf(b) - timeOf(a);
+    });
   }, [data]);
   const statuses = useMemo(
     () => [...new Set(ideas.map((item) => statusKey(item)))],
