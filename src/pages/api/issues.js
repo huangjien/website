@@ -14,6 +14,7 @@ import {
 } from "../../lib/apiClient";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
+import { fetchAllGitHubIssues } from "../../lib/githubIssues";
 import { checkRateLimit } from "../../lib/rateLimit";
 import { recordRequest } from "../../lib/metrics";
 import { createMutationFailureHandler } from "../../lib/api/mutation-telemetry";
@@ -182,22 +183,29 @@ const handler = withErrorHandling(async (req, res) => {
   };
 
   try {
-    const response = await fetchWithTimeout(
-      `${process.env.GITHUB_REPO}/issues`,
-      {
-        method,
-        headers,
-        ...(isGet ? {} : { body: JSON.stringify(req.mutationPayload || {}) }),
-      },
-      10000,
-    );
-
-    if (!response.ok) {
-      const message = await parseErrorResponse(response);
-      throw new ApiError(message, response.status);
-    }
-
-    const data = await response.json();
+    // GET pages through GitHub's list (30-item default page, 100 max);
+    // POST is a single create call.
+    const data = isGet
+      ? await fetchAllGitHubIssues(`${process.env.GITHUB_REPO}/issues`, {
+          headers,
+        })
+      : await fetchWithTimeout(
+          `${process.env.GITHUB_REPO}/issues`,
+          {
+            method,
+            headers,
+            body: JSON.stringify(req.mutationPayload || {}),
+          },
+          10000,
+        ).then(async (response) => {
+          if (!response.ok) {
+            throw new ApiError(
+              await parseErrorResponse(response),
+              response.status,
+            );
+          }
+          return response.json();
+        });
     if (!Array.isArray(data)) {
       if (!isGet) {
         const durationMs = Math.max(0, Date.now() - mutationStartMs);

@@ -18,6 +18,8 @@ export default [
       // OpenNext build output for Cloudflare Workers
       "**/.open-next/**",
       "**/.wrangler/**",
+      // cf CLI build output and local state (generated, not source)
+      "**/.cloudflare/**",
       // Bundled webpack chunk artifact at repo root (orphaned, not hand-authored source)
       "main.js",
     ],
