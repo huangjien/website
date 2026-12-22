@@ -23,6 +23,7 @@
     "settings": "설정",
     "about": "정보",
     "prices": "가격",
+    "videos": "동영상",
     "login": "로그인",
     "logout": "로그아웃",
     "message": "메시지",
@@ -284,5 +285,46 @@
     "routeDecisionNote": "chat 과 과금 단위가 다름",
     "draftPool": "초안 로테이션 풀",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "AI로 제작한 숏폼, 매주 공개 · 데이터 업데이트 {{date}}",
+    "subtitleUnavailable": "AI로 제작한 숏폼, 매주 공개 · 분석 데이터를 일시적으로 사용할 수 없습니다",
+    "dataUnavailable": "분석 데이터를 일시적으로 사용할 수 없습니다",
+    "totalViews": "3개 플랫폼 누적 조회수",
+    "platformsTitle": "플랫폼",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "기타"
+    },
+    "statVideos": "작품 수",
+    "statEngagement": "참여율",
+    "statRetention": "평균 시청 완료율",
+    "statCumulative": "누적 조회수 기준",
+    "weeklyDelta": "이번 주 신규 조회수",
+    "deltaHint": "{{date}} 스냅샷 대비",
+    "galleryTitle": "공개 작품 갤러리",
+    "galleryEmpty": "아직 공개된 작품이 없습니다",
+    "galleryError": "작품 카탈로그를 일시적으로 불러올 수 없습니다",
+    "duration": "{{minutes}}분",
+    "published": "{{date}} 공개",
+    "variant": {
+      "zh": "중국어",
+      "en": "영어",
+      "short": "세로형"
+    },
+    "topTitle": "이번 주 인기 작품",
+    "topShorts": "인기 Shorts",
+    "topEmpty": "아직 순위에 오른 작품이 없습니다",
+    "colTitle": "제목",
+    "colPlatform": "플랫폼",
+    "colViews": "조회수",
+    "topPerDay": "조회수/일",
+    "topAge": "공개 일수",
+    "days": "{{n}}일",
+    "reportTitle": "최근 주간 보고서",
+    "reportSummary": "{{date}} 주간 보고서 전문"
   }
 }

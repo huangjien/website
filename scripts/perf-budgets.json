@@ -28,6 +28,12 @@
       "maxErrorRate": 0
     },
     {
+      "name": "videos",
+      "path": "/videos",
+      "maxP95Ms": 1200,
+      "maxErrorRate": 0
+    },
+    {
       "name": "auth-error",
       "path": "/auth/error",
       "maxP95Ms": 600,

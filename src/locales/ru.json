@@ -23,6 +23,7 @@
     "settings": "Настройки",
     "about": "Информация",
     "prices": "Цены",
+    "videos": "Видео",
     "login": "Войти",
     "logout": "Выйти",
     "message": "Сообщение",
@@ -284,5 +285,46 @@
     "routeDecisionNote": "тарифицируется иначе, чем chat",
     "draftPool": "Пул ротации черновиков",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "ИИ-короткометражки, публикация каждую неделю · данные от {{date}}",
+    "subtitleUnavailable": "ИИ-короткометражки, публикация каждую неделю · данные временно недоступны",
+    "dataUnavailable": "Данные аналитики временно недоступны",
+    "totalViews": "Суммарные просмотры (все платформы)",
+    "platformsTitle": "Платформы",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "Другие"
+    },
+    "statVideos": "Работ",
+    "statEngagement": "Вовлечённость",
+    "statRetention": "Средний процент досмотра",
+    "statCumulative": "Считаются накопленные просмотры",
+    "weeklyDelta": "Новые просмотры за неделю",
+    "deltaHint": "сравнение со снимком от {{date}}",
+    "galleryTitle": "Опубликованные работы",
+    "galleryEmpty": "Опубликованных работ пока нет",
+    "galleryError": "Каталог работ временно недоступен",
+    "duration": "{{minutes}} мин",
+    "published": "Опубликовано {{date}}",
+    "variant": {
+      "zh": "кит.",
+      "en": "англ.",
+      "short": "вертик."
+    },
+    "topTitle": "Лучшее за неделю",
+    "topShorts": "Топ Shorts",
+    "topEmpty": "В рейтинге пока нет работ",
+    "colTitle": "Название",
+    "colPlatform": "Платформа",
+    "colViews": "Просмотры",
+    "topPerDay": "Просмотры/день",
+    "topAge": "Дней в эфире",
+    "days": "{{n}} дн.",
+    "reportTitle": "Недельный отчёт",
+    "reportSummary": "Полный отчёт от {{date}}"
   }
 }

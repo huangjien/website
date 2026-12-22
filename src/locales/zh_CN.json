@@ -23,6 +23,7 @@
     "settings": "设置",
     "about": "关于",
     "prices": "价格",
+    "videos": "视频",
     "login": "登录",
     "logout": "注销",
     "message": "消息",
@@ -286,5 +287,46 @@
     "routeDecisionNote": "计价单位与 chat 不同",
     "draftPool": "草稿轮换池",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI 视频工场",
+    "subtitle": "AI 生成的短片,每周发布 · 数据更新于 {{date}}",
+    "subtitleUnavailable": "AI 生成的短片,每周发布 · 观看数据暂不可用",
+    "dataUnavailable": "观看数据暂不可用",
+    "totalViews": "三平台累计播放",
+    "platformsTitle": "平台",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "微信视频号",
+      "other": "其他"
+    },
+    "statVideos": "作品数",
+    "statEngagement": "互动率",
+    "statRetention": "平均完播率",
+    "statCumulative": "统计口径:累计播放",
+    "weeklyDelta": "本周新增播放",
+    "deltaHint": "对比 {{date}} 快照",
+    "galleryTitle": "成片画廊",
+    "galleryEmpty": "暂无已发布作品",
+    "galleryError": "成片目录暂时无法读取",
+    "duration": "{{minutes}} 分钟",
+    "published": "{{date}} 发布",
+    "variant": {
+      "zh": "中文",
+      "en": "英文",
+      "short": "竖屏"
+    },
+    "topTitle": "本周热门",
+    "topShorts": "Shorts 榜",
+    "topEmpty": "暂无上榜作品",
+    "colTitle": "标题",
+    "colPlatform": "平台",
+    "colViews": "播放",
+    "topPerDay": "播放/天",
+    "topAge": "上线天数",
+    "days": "{{n}} 天",
+    "reportTitle": "最新周报",
+    "reportSummary": "{{date}} 周报全文"
   }
 }

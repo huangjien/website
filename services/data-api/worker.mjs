@@ -8,6 +8,7 @@ import {
   FactoryError,
   factoryManifest,
   importFactory,
+  parseModeHeader,
   parseTablesHeader,
   parseVersionHeader,
   readFactoryIdeas,
@@ -241,6 +242,7 @@ async function route(request, env) {
             request.headers.get("X-Factory-Schema-Version"),
           ),
           tables: parseTablesHeader(request.headers.get("X-Factory-Tables")),
+          mode: parseModeHeader(request.headers.get("X-Factory-Mode")),
         }),
       );
     } catch (cause) {

@@ -347,7 +347,7 @@ export default {
         tags: ["factory"],
         summary: "Import the factory database's rows (write scope)",
         description:
-          'NDJSON, one `{"table": "...", "row": {...}}` per line — the shape `video db export --jsonl` writes. The `X-Factory-Tables` header declares the covered tables; `X-Factory-Schema-Version` declares the source schema version. Each declared table is replaced by the rows the body carries, one transaction per table; the import is recorded last.',
+          'NDJSON, one `{"table": "...", "row": {...}}` per line — the shape `video db export --jsonl` writes. The `X-Factory-Tables` header declares the covered tables; `X-Factory-Schema-Version` declares the source schema version. Each declared table is replaced by the rows the body carries, one transaction per table; the import is recorded last. With `X-Factory-Mode: merge` the import upserts the rows the body carries instead and leaves every other row untouched — the incremental path a pipeline mutation pushes through, so a change costs a handful of row writes rather than a full-table rewrite.',
         operationId: "importFactoryRows",
         security: [{ bearerAuth: [] }],
         parameters: [
@@ -366,6 +366,14 @@ export default {
             schema: { type: "integer" },
             description:
               "The source database's schema version. A version newer than the mirror implements is refused (409).",
+          },
+          {
+            name: "X-Factory-Mode",
+            in: "header",
+            required: false,
+            schema: { type: "string", enum: ["full", "merge"] },
+            description:
+              "`full` (default) replaces each declared table with the rows the body carries; `merge` upserts the body's rows and leaves every other row alone.",
           },
         ],
         requestBody: {

@@ -16,6 +16,7 @@ import "../styles/hallmark-auth-error.css"; /* Hallmark · auth/error.js layout 
 import "../styles/hallmark-about.css"; /* Hallmark · about.js prose */
 import "../styles/hallmark-settings.css"; /* Hallmark · settings.js workbench */
 import "../styles/hallmark-prices.css"; /* Hallmark · model-prices.js reference tables */
+import "../styles/hallmark-videos.css"; /* Hallmark · videos.js showcase */
 import RootLayout from "./layout";
 import "../locales/i18n";
 import PwaRegister from "../components/PwaRegister";

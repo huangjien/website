@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getServerSession } from "next-auth/next";
 import {
+  buildMergeStatements,
   buildTableStatements,
   factoryManifest,
   importFactory,
   parseImportBody,
+  parseModeHeader,
   parseTablesHeader,
   parseVersionHeader,
   readFactoryIdeas,
@@ -219,6 +221,75 @@ test("table statements: a delete, then inserts chunked under D1's limits", () =>
   expect(oneBig).toHaveLength(4);
   expect(oneBig[2].params).toHaveLength(12);
   expect(oneBig[2].params[11]).toBe(big.payload);
+});
+
+test("mode header: absent or empty is a full import, junk is refused", () => {
+  expect(parseModeHeader(null)).toBe("full");
+  expect(parseModeHeader("")).toBe("full");
+  expect(parseModeHeader(" merge ")).toBe("merge");
+  expect(parseModeHeader("full")).toBe("full");
+  try {
+    parseModeHeader("banana");
+    expect.unreachable("an unknown mode must be refused");
+  } catch (cause) {
+    expect(cause.code).toBe("invalid_mode");
+  }
+});
+
+test("merge statements: upserts only, no delete, chunked under D1's limits", () => {
+  const { db } = fakeDb();
+  const spec = factoryManifest().tables.ideas;
+  const rows = Array.from({ length: 19 }, (_, i) => ideaRow({ id: `id-${i}` }));
+  const statements = buildMergeStatements(db, spec, rows);
+  expect(statements).toHaveLength(3); // 8 rows per statement at 12 columns
+  expect(statements[0].params).toHaveLength(8 * 12);
+  expect(statements[2].params).toHaveLength(3 * 12);
+  expect(statements[0].sql).toContain("INSERT INTO factory_ideas");
+  expect(statements[0].sql).toContain("ON CONFLICT (id) DO UPDATE SET");
+  expect(statements[0].sql).toContain("status = excluded.status");
+  expect(statements[0].sql).not.toContain("DELETE");
+  // The key column is the conflict target, never an update target.
+  expect(statements[0].sql).not.toContain("id = excluded.id");
+
+  // Composite key: links conflict on (idea_id, lane).
+  const linkStatements = buildMergeStatements(
+    db,
+    factoryManifest().tables.links,
+    [linkRow()],
+  );
+  expect(linkStatements[0].sql).toContain(
+    "ON CONFLICT (idea_id, lane) DO UPDATE SET url = excluded.url",
+  );
+});
+
+test("import in merge mode upserts the payload and leaves the rest alone", async () => {
+  const { db, batches } = fakeDb();
+  const body = [JSON.stringify({ table: "ideas", row: ideaRow() })].join("\n");
+  const result = await importFactory(db, body, {
+    schemaVersion: 3,
+    tables: ["ideas"],
+    mode: "merge",
+  });
+  expect(result.counts).toEqual({ ideas: 1 });
+  // One batch for the table, one for the mirror state row.
+  expect(batches).toHaveLength(2);
+  expect(batches[0]).toHaveLength(1);
+  expect(batches[0][0].sql).toContain("ON CONFLICT (id) DO UPDATE SET");
+  expect(batches[0][0].sql).not.toContain("DELETE");
+});
+
+test("import in merge mode with no rows writes no table statements", async () => {
+  const { db, batches } = fakeDb();
+  const result = await importFactory(db, "", {
+    schemaVersion: 3,
+    tables: ["ideas"],
+    mode: "merge",
+  });
+  expect(result.counts).toEqual({ ideas: 0 });
+  // No table statements at all — merge never wipes, so the only batch
+  // left is the factory_mirror state row.
+  expect(batches).toHaveLength(1);
+  expect(batches[0][0].sql).toContain("INSERT INTO factory_mirror");
 });
 
 test("import replaces each declared table and records the import", async () => {

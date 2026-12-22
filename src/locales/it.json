@@ -23,6 +23,7 @@
     "settings": "Impostazioni",
     "about": "Informazioni",
     "prices": "Prezzi",
+    "videos": "Video",
     "login": "Accedi",
     "logout": "Esci",
     "message": "Messaggio",
@@ -286,5 +287,46 @@
     "routeDecisionNote": "fatturato in modo diverso dalla chat",
     "draftPool": "Pool di rotazione delle bozze",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "Corti generati con IA, pubblicazione settimanale · dati del {{date}}",
+    "subtitleUnavailable": "Corti generati con IA, pubblicazione settimanale · dati temporaneamente non disponibili",
+    "dataUnavailable": "I dati analitici sono temporaneamente non disponibili",
+    "totalViews": "Visualizzazioni totali (tutte le piattaforme)",
+    "platformsTitle": "Piattaforme",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "Altri"
+    },
+    "statVideos": "Video",
+    "statEngagement": "Interazione",
+    "statRetention": "Completamento medio",
+    "statCumulative": "Visualizzazioni cumulative",
+    "weeklyDelta": "Nuove visualizzazioni questa settimana",
+    "deltaHint": "rispetto allo snapshot del {{date}}",
+    "galleryTitle": "Video pubblicati",
+    "galleryEmpty": "Nessun video pubblicato",
+    "galleryError": "Il catalogo dei video è temporaneamente non disponibile",
+    "duration": "{{minutes}} min",
+    "published": "Pubblicato il {{date}}",
+    "variant": {
+      "zh": "Cinese",
+      "en": "Inglese",
+      "short": "Verticale"
+    },
+    "topTitle": "Video migliori",
+    "topShorts": "Shorts migliori",
+    "topEmpty": "Nessun video in classifica",
+    "colTitle": "Titolo",
+    "colPlatform": "Piattaforma",
+    "colViews": "Visualizzazioni",
+    "topPerDay": "Vis./giorno",
+    "topAge": "Giorni online",
+    "days": "{{n}} giorni",
+    "reportTitle": "Rapporto settimanale",
+    "reportSummary": "Rapporto completo del {{date}}"
   }
 }

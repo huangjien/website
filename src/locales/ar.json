@@ -23,6 +23,7 @@
     "settings": "الإعدادات",
     "about": "حول",
     "prices": "الأسعار",
+    "videos": "الفيديو",
     "login": "تسجيل الدخول",
     "logout": "تسجيل الخروج",
     "message": "رسالة",
@@ -284,5 +285,46 @@
     "routeDecisionNote": "تسعيره يختلف عن المحادثة",
     "draftPool": "تجمع تدوير المسودات",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "أفلام قصيرة بتوليد الذكاء الاصطناعي، تُنشر أسبوعيًا · تحديث البيانات {{date}}",
+    "subtitleUnavailable": "أفلام قصيرة بتوليد الذكاء الاصطناعي، تُنشر أسبوعيًا · بيانات التحليلات غير متوفرة مؤقتًا",
+    "dataUnavailable": "بيانات التحليلات غير متوفرة مؤقتًا",
+    "totalViews": "إجمالي المشاهدات عبر المنصات",
+    "platformsTitle": "المنصات",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "أخرى"
+    },
+    "statVideos": "الأعمال",
+    "statEngagement": "معدل التفاعل",
+    "statRetention": "متوسط نسبة الإكمال",
+    "statCumulative": "مشاهدات تراكمية",
+    "weeklyDelta": "مشاهدات جديدة هذا الأسبوع",
+    "deltaHint": "مقارنة بلقطة {{date}}",
+    "galleryTitle": "معرض الأعمال المنشورة",
+    "galleryEmpty": "لا أعمال منشورة بعد",
+    "galleryError": "كتالوج الأعمال غير متاح مؤقتًا",
+    "duration": "{{minutes}} دقيقة",
+    "published": "نُشر في {{date}}",
+    "variant": {
+      "zh": "الصينية",
+      "en": "الإنجليزية",
+      "short": "عمودي"
+    },
+    "topTitle": "الأعمال الأكثر رواجًا",
+    "topShorts": "أفضل Shorts",
+    "topEmpty": "لا أعمال في الترتيب بعد",
+    "colTitle": "العنوان",
+    "colPlatform": "المنصة",
+    "colViews": "المشاهدات",
+    "topPerDay": "مشاهدات/يوم",
+    "topAge": "أيام النشر",
+    "days": "{{n}} أيام",
+    "reportTitle": "أحدث تقرير أسبوعي",
+    "reportSummary": "التقرير الكامل لـ {{date}}"
   }
 }

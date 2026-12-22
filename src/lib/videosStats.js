@@ -1,0 +1,228 @@
+import { parseYouTubeVideoId } from "./youtube";
+
+/**
+ * Pure aggregation for the /videos page, fed by two sources:
+ *   - channel-analytics/1 snapshot rows (see assets/analytics on data-api)
+ *   - backlog/1 ideas (see parseBacklog)
+ *
+ * `views` are cumulative per upload; weekly deltas need two snapshots.
+ * Rows are per upload: one video can appear several times (landscape,
+ * Shorts, language versions) and stays separate — only #Shorts rows are
+ * grouped into their own ranking.
+ */
+
+export const PLATFORM_KEYS = ["youtube", "bilibili", "wechat"];
+
+const DAY_MS = 86400000;
+const SHORTS_PATTERN = /#Shorts/i;
+/** views/day only counts uploads live for at least this many days. */
+const MIN_AGE_DAYS = 3;
+
+const numberOr = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** Parse the timestamps the factory writes ("2026-12-08 19:35:20+00:00",
+ *  ISO instants, bare dates) into epoch ms; NaN when unparsable. */
+export function toMs(value) {
+  if (typeof value !== "string" || !value.trim()) return Number.NaN;
+  const normalized = value.includes(" ") ? value.replace(" ", "T") : value;
+  return Date.parse(normalized);
+}
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+/**
+ * Total cumulative views across rows.
+ * @param {Array} rows - Snapshot rows
+ * @returns {number} The view total
+ */
+export function sumViews(rows) {
+  return (rows ?? []).reduce((sum, row) => sum + numberOr(row.views), 0);
+}
+
+/**
+ * Per-platform KPIs for one snapshot.
+ * @param {Array} rows - Snapshot rows
+ * @returns {Array<{key: string, views: number, videos: number,
+ *   engagementPct: number|null, retentionPct: number|null}>}
+ */
+export function platformStats(rows) {
+  const list = rows ?? [];
+  return PLATFORM_KEYS.map((key) => {
+    const platformRows = list.filter((row) => row.platform === key);
+    const views = sumViews(platformRows);
+    const interactions = platformRows.reduce(
+      (sum, row) => sum + numberOr(row.likes) + numberOr(row.comments),
+      0,
+    );
+    // Completion rate only exists on YouTube; weight by views so a 0-view
+    // upload cannot drag the average.
+    let weight = 0;
+    let weighted = 0;
+    if (key === "youtube") {
+      for (const row of platformRows) {
+        const rowViews = numberOr(row.views);
+        const retention = Number(row.retentionPct);
+        if (rowViews > 0 && Number.isFinite(retention)) {
+          weight += rowViews;
+          weighted += retention * rowViews;
+        }
+      }
+    }
+    return {
+      key,
+      views,
+      videos: platformRows.length,
+      engagementPct: views > 0 ? round1((interactions / views) * 100) : null,
+      retentionPct: weight > 0 ? round1(weighted / weight) : null,
+    };
+  });
+}
+
+const toTopRow = (row, nowMs) => {
+  const ageDays = Math.floor((nowMs - toMs(row.publishedAt)) / DAY_MS);
+  if (!Number.isFinite(ageDays) || ageDays < MIN_AGE_DAYS) return null;
+  const views = numberOr(row.views);
+  return {
+    id: row.id,
+    title: row.title,
+    platform: row.platform,
+    views,
+    ageDays,
+    viewsPerDay: round1(views / ageDays),
+  };
+};
+
+const byViewsPerDay = (a, b) =>
+  b.viewsPerDay - a.viewsPerDay ||
+  b.views - a.views ||
+  String(a.title).localeCompare(String(b.title));
+
+/**
+ * Top uploads by views/day; #Shorts rows rank separately.
+ * @param {Array} rows - Snapshot rows of one snapshot
+ * @param {Object} options
+ * @param {number} options.nowMs - Reference instant (the snapshot's generatedAt)
+ * @param {number} [options.limit=10]
+ * @returns {{longform: Array, shorts: Array}}
+ */
+export function topVideos(rows, { nowMs, limit = 10 } = {}) {
+  const list = rows ?? [];
+  const pick = (includeShorts) =>
+    list
+      .filter((row) => SHORTS_PATTERN.test(row.title ?? "") === includeShorts)
+      .map((row) => toTopRow(row, nowMs))
+      .filter(Boolean)
+      .sort(byViewsPerDay)
+      .slice(0, limit);
+  return { longform: pick(false), shorts: pick(true) };
+}
+
+/**
+ * Weekly view growth per platform: current snapshot minus the previous one.
+ * @param {Array} currentRows - Latest snapshot rows
+ * @param {Array|undefined} prevRows - Previous snapshot rows
+ * @returns {Array<{key: string, views: number}>|null} Null when no previous
+ *   snapshot is available.
+ */
+export function weeklyDelta(currentRows, prevRows) {
+  if (!Array.isArray(prevRows)) return null;
+  const prev = new Map(
+    PLATFORM_KEYS.map((key) => [
+      key,
+      sumViews(prevRows.filter((r) => r.platform === key)),
+    ]),
+  );
+  return PLATFORM_KEYS.map((key) => ({
+    key,
+    views:
+      sumViews((currentRows ?? []).filter((r) => r.platform === key)) -
+      prev.get(key),
+  }));
+}
+
+const LANE_PLATFORMS = [
+  ["yt", "youtube"],
+  ["bili", "bilibili"],
+  ["wechat", "wechat"],
+];
+
+function lanePlatform(lane) {
+  const hit = LANE_PLATFORMS.find(([prefix]) => lane.startsWith(prefix));
+  return hit ? hit[1] : "other";
+}
+
+/** Latest "publish-*" progress receipt or publish timestamp, as epoch ms. */
+function publishedMs(entry) {
+  const candidates = [];
+  for (const [lane, value] of Object.entries(entry.progress ?? {})) {
+    if (lane.startsWith("publish-")) candidates.push(toMs(value));
+  }
+  for (const receipt of Object.values(entry.publish ?? {})) {
+    candidates.push(toMs(receipt?.publishedAt));
+  }
+  candidates.push(toMs(entry.created));
+  const valid = candidates.filter((ms) => Number.isFinite(ms));
+  return valid.length ? Math.max(...valid) : Number.NaN;
+}
+
+/**
+ * Gallery cards: backlog ideas that have at least one platform link.
+ * @param {Array} ideas - Parsed backlog ideas
+ * @returns {Array<{id, topic, synopsis, durationSec, publishedAt, sortMs,
+ *   links: Array<{lane, platform, url}>, thumb: string|null}>}
+ */
+export function buildGallery(ideas) {
+  const cards = (ideas ?? [])
+    .filter(
+      (idea) =>
+        idea &&
+        idea.links &&
+        typeof idea.links === "object" &&
+        Object.keys(idea.links).length > 0,
+    )
+    .map((idea) => {
+      const links = Object.entries(idea.links)
+        .filter(
+          ([, url]) => typeof url === "string" && /^https?:\/\//.test(url),
+        )
+        .map(([lane, url]) => ({ lane, platform: lanePlatform(lane), url }));
+      let thumb = null;
+      for (const link of links) {
+        if (!link.lane.startsWith("yt")) continue;
+        const videoId = parseYouTubeVideoId(link.url);
+        if (videoId) {
+          thumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          break;
+        }
+      }
+      const duration = Number(idea.duration);
+      const publishDurations = Object.values(idea.publish ?? {})
+        .map((receipt) => Number(receipt?.durationSec))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      const durationSec =
+        Number.isFinite(duration) && duration > 0
+          ? duration
+          : publishDurations.length
+            ? Math.round(Math.max(...publishDurations))
+            : null;
+      const sortMs = publishedMs(idea);
+      const publishedRaw = Number.isFinite(sortMs)
+        ? new Date(sortMs).toISOString().slice(0, 10)
+        : null;
+      return {
+        id: idea.id,
+        topic:
+          typeof idea.topic === "string" && idea.topic ? idea.topic : idea.id,
+        synopsis: typeof idea.note === "string" ? idea.note : "",
+        durationSec,
+        publishedAt: publishedRaw,
+        sortMs: Number.isFinite(sortMs) ? sortMs : 0,
+        links,
+        thumb,
+      };
+    });
+  return cards.sort((a, b) => b.sortMs - a.sortMs);
+}

@@ -23,6 +23,7 @@
     "settings": "Settings",
     "about": "About",
     "prices": "Prices",
+    "videos": "Videos",
     "login": "Login",
     "logout": "Logout",
     "message": "Message",
@@ -286,5 +287,46 @@
     "routeDecisionNote": "priced differently from chat",
     "draftPool": "Draft rotation pool",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "AI-produced short films, published weekly · data updated {{date}}",
+    "subtitleUnavailable": "AI-produced short films, published weekly · analytics temporarily unavailable",
+    "dataUnavailable": "Analytics data is temporarily unavailable",
+    "totalViews": "Total views across platforms",
+    "platformsTitle": "Platforms",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "Other"
+    },
+    "statVideos": "Uploads",
+    "statEngagement": "Engagement",
+    "statRetention": "Avg. completion",
+    "statCumulative": "Cumulative views",
+    "weeklyDelta": "New views this week",
+    "deltaHint": "vs {{date}} snapshot",
+    "galleryTitle": "Published videos",
+    "galleryEmpty": "No published videos yet",
+    "galleryError": "The video catalogue is temporarily unavailable",
+    "duration": "{{minutes}} min",
+    "published": "Published {{date}}",
+    "variant": {
+      "zh": "Chinese",
+      "en": "English",
+      "short": "Vertical"
+    },
+    "topTitle": "Top videos",
+    "topShorts": "Top Shorts",
+    "topEmpty": "Nothing ranked yet",
+    "colTitle": "Title",
+    "colPlatform": "Platform",
+    "colViews": "Views",
+    "topPerDay": "Views/day",
+    "topAge": "Days live",
+    "days": "{{n}} days",
+    "reportTitle": "Weekly report",
+    "reportSummary": "Full report of {{date}}"
   }
 }

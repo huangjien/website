@@ -23,6 +23,7 @@
     "settings": "設定",
     "about": "關於",
     "prices": "價格",
+    "videos": "影片",
     "login": "登錄",
     "logout": "登出",
     "message": "訊息",
@@ -286,5 +287,46 @@
     "routeDecisionNote": "計價單位與 chat 不同",
     "draftPool": "草稿輪換池",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI 影片工場",
+    "subtitle": "AI 生成的短片,每週發布 · 數據更新於 {{date}}",
+    "subtitleUnavailable": "AI 生成的短片,每週發布 · 觀看數據暫不可用",
+    "dataUnavailable": "觀看數據暫不可用",
+    "totalViews": "三平台累計播放",
+    "platformsTitle": "平台",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "微信視頻號",
+      "other": "其他"
+    },
+    "statVideos": "作品數",
+    "statEngagement": "互動率",
+    "statRetention": "平均完播率",
+    "statCumulative": "統計口徑:累計播放",
+    "weeklyDelta": "本週新增播放",
+    "deltaHint": "對比 {{date}} 快照",
+    "galleryTitle": "成片畫廊",
+    "galleryEmpty": "暫無已發布作品",
+    "galleryError": "成片目錄暫時無法讀取",
+    "duration": "{{minutes}} 分鐘",
+    "published": "{{date}} 發布",
+    "variant": {
+      "zh": "中文",
+      "en": "英文",
+      "short": "豎屏"
+    },
+    "topTitle": "本週熱門",
+    "topShorts": "Shorts 榜",
+    "topEmpty": "暫無上榜作品",
+    "colTitle": "標題",
+    "colPlatform": "平台",
+    "colViews": "播放",
+    "topPerDay": "播放/天",
+    "topAge": "上線天數",
+    "days": "{{n}} 天",
+    "reportTitle": "最新週報",
+    "reportSummary": "{{date}} 週報全文"
   }
 }

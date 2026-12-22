@@ -23,6 +23,7 @@
     "settings": "Einstellungen",
     "about": "Über uns",
     "prices": "Preise",
+    "videos": "Videos",
     "login": "Anmelden",
     "logout": "Abmelden",
     "message": "Nachricht",
@@ -286,5 +287,46 @@
     "routeDecisionNote": "anders abgerechnet als Chat",
     "draftPool": "Entwurfs-Rotationspool",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "KI-erzeugte Kurzfilme, wöchentlich veröffentlicht · Daten vom {{date}}",
+    "subtitleUnavailable": "KI-erzeugte Kurzfilme, wöchentlich veröffentlicht · Analysen vorübergehend nicht verfügbar",
+    "dataUnavailable": "Analysedaten sind vorübergehend nicht verfügbar",
+    "totalViews": "Aufrufe gesamt (alle Plattformen)",
+    "platformsTitle": "Plattformen",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "Sonstige"
+    },
+    "statVideos": "Uploads",
+    "statEngagement": "Interaktionsrate",
+    "statRetention": "Ø Abschlussquote",
+    "statCumulative": "Kumulierte Aufrufe",
+    "weeklyDelta": "Neue Aufrufe diese Woche",
+    "deltaHint": "gegenüber Snapshot {{date}}",
+    "galleryTitle": "Veröffentlichte Videos",
+    "galleryEmpty": "Noch keine veröffentlichten Videos",
+    "galleryError": "Der Videokatalog ist vorübergehend nicht verfügbar",
+    "duration": "{{minutes}} Min.",
+    "published": "Veröffentlicht am {{date}}",
+    "variant": {
+      "zh": "Chinesisch",
+      "en": "Englisch",
+      "short": "Vertikal"
+    },
+    "topTitle": "Top-Videos",
+    "topShorts": "Top-Shorts",
+    "topEmpty": "Noch keine Rangliste",
+    "colTitle": "Titel",
+    "colPlatform": "Plattform",
+    "colViews": "Aufrufe",
+    "topPerDay": "Aufrufe/Tag",
+    "topAge": "Tage online",
+    "days": "{{n}} Tage",
+    "reportTitle": "Wochenbericht",
+    "reportSummary": "Vollständiger Bericht vom {{date}}"
   }
 }

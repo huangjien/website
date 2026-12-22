@@ -23,6 +23,7 @@
     "settings": "Paramètres",
     "about": "À propos",
     "prices": "Tarifs",
+    "videos": "Vidéos",
     "login": "Connexion",
     "logout": "Déconnexion",
     "message": "Message",
@@ -286,5 +287,46 @@
     "routeDecisionNote": "facturé différemment du chat",
     "draftPool": "Pool de rotation des brouillons",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "Courts métrages générés par IA, publiés chaque semaine · données du {{date}}",
+    "subtitleUnavailable": "Courts métrages générés par IA, publiés chaque semaine · données temporairement indisponibles",
+    "dataUnavailable": "Les données d'analyse sont temporairement indisponibles",
+    "totalViews": "Vues totales (toutes plateformes)",
+    "platformsTitle": "Plateformes",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "Autres"
+    },
+    "statVideos": "Vidéos",
+    "statEngagement": "Engagement",
+    "statRetention": "Taux d'achèvement moyen",
+    "statCumulative": "Vues cumulées",
+    "weeklyDelta": "Nouvelles vues cette semaine",
+    "deltaHint": "par rapport à l'instantané du {{date}}",
+    "galleryTitle": "Vidéos publiées",
+    "galleryEmpty": "Aucune vidéo publiée pour l'instant",
+    "galleryError": "Le catalogue de vidéos est temporairement indisponible",
+    "duration": "{{minutes}} min",
+    "published": "Publié le {{date}}",
+    "variant": {
+      "zh": "Chinois",
+      "en": "Anglais",
+      "short": "Vertical"
+    },
+    "topTitle": "Vidéos populaires",
+    "topShorts": "Shorts populaires",
+    "topEmpty": "Rien au classement pour l'instant",
+    "colTitle": "Titre",
+    "colPlatform": "Plateforme",
+    "colViews": "Vues",
+    "topPerDay": "Vues/jour",
+    "topAge": "Jours en ligne",
+    "days": "{{n}} jours",
+    "reportTitle": "Rapport hebdomadaire",
+    "reportSummary": "Rapport complet du {{date}}"
   }
 }

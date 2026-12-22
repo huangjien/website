@@ -23,6 +23,7 @@
     "settings": "設定",
     "about": "情報",
     "prices": "価格",
+    "videos": "動画",
     "login": "ログイン",
     "logout": "ログアウト",
     "message": "メッセージ",
@@ -284,5 +285,46 @@
     "routeDecisionNote": "chat とは計価単位が異なる",
     "draftPool": "ドラフトローテーションプール",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "AI生成のショート動画、毎週公開 · データ更新日 {{date}}",
+    "subtitleUnavailable": "AI生成のショート動画、毎週公開 · 分析データは現在利用できません",
+    "dataUnavailable": "分析データは現在利用できません",
+    "totalViews": "3プラットフォーム累計再生数",
+    "platformsTitle": "プラットフォーム",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "その他"
+    },
+    "statVideos": "作品数",
+    "statEngagement": "エンゲージメント率",
+    "statRetention": "平均視聴完了率",
+    "statCumulative": "累計再生数ベース",
+    "weeklyDelta": "今週の新規再生数",
+    "deltaHint": "{{date}} のスナップショットとの差分",
+    "galleryTitle": "公開作品ギャラリー",
+    "galleryEmpty": "公開済みの作品はまだありません",
+    "galleryError": "作品カタログは現在読み込めません",
+    "duration": "{{minutes}} 分",
+    "published": "{{date}} 公開",
+    "variant": {
+      "zh": "中国語",
+      "en": "英語",
+      "short": "縦型"
+    },
+    "topTitle": "今週の人気作品",
+    "topShorts": "人気ショート動画",
+    "topEmpty": "ランク入り作品はまだありません",
+    "colTitle": "タイトル",
+    "colPlatform": "プラットフォーム",
+    "colViews": "再生数",
+    "topPerDay": "再生数/日",
+    "topAge": "公開日数",
+    "days": "{{n}} 日",
+    "reportTitle": "最新週報",
+    "reportSummary": "{{date}} の週報全文"
   }
 }

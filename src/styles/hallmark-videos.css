@@ -1,0 +1,288 @@
+/* Hallmark · videos.js · AI Video Factory showcase · Coral · v0.1
+ * Source: /videos (Family: App — KPI cards, gallery grid, ranking tables).
+ * Layout tokens live in tokens.css; the warm accent (--color-accent) is the
+ * channel's dusk-warm ink wash, reused as-is in both light and dark paper.
+ */
+
+.hallmark-videos {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 0 var(--space-md) var(--space-2xl);
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.hallmark-videos h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.hallmark-videos h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: var(--space-lg) 0 var(--space-xs);
+}
+
+.hallmark-videos .hv-sub {
+  color: var(--color-ink-2);
+  margin: var(--space-3xs) 0 var(--space-md);
+}
+
+.hallmark-videos .hv-dim {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* A. Channel header + headline KPI */
+.hallmark-videos .hv-kpi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs);
+  background: hsla(var(--glass-bg));
+  border: 1px solid hsla(var(--glass-border));
+  border-radius: var(--radius-card);
+  padding: var(--space-xs) var(--space-md);
+}
+
+.hallmark-videos .hv-kpi b {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hallmark-videos .hv-kpi span {
+  color: var(--color-ink-2);
+}
+
+.hallmark-videos .hv-kpi em {
+  flex-basis: 100%;
+  font-style: normal;
+  color: var(--color-ink-2);
+}
+
+/* B. Platform cards */
+.hallmark-videos .hv-platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2xs);
+}
+
+.hallmark-videos .hv-card {
+  background: hsla(var(--glass-bg));
+  border: 1px solid hsla(var(--glass-border));
+  border-radius: var(--radius-card);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.hallmark-videos .hv-platform h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin: 0;
+}
+
+.hallmark-videos .hv-num {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: var(--space-3xs) 0;
+}
+
+.hallmark-videos .hv-platform dl {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-sm);
+}
+
+.hallmark-videos .hv-platform dl > div {
+  display: flex;
+  gap: var(--space-3xs);
+  align-items: baseline;
+}
+
+.hallmark-videos .hv-platform dt {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.hallmark-videos .hv-platform dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hallmark-videos .hv-note {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.hallmark-videos .hv-delta {
+  margin: var(--space-xs) 0 0;
+}
+
+/* C. Gallery */
+.hallmark-videos .hv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-2xs);
+}
+
+.hallmark-videos .hv-video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding: 0 0 var(--space-xs);
+}
+
+.hallmark-videos .hv-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-paper-2);
+}
+
+.hallmark-videos .hv-video-topic,
+.hallmark-videos .hv-video .hv-synopsis,
+.hallmark-videos .hv-video .hv-meta {
+  margin: 0 var(--space-xs) 0;
+}
+
+.hallmark-videos .hv-video-topic {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.hallmark-videos .hv-synopsis {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.hallmark-videos .hv-meta {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+}
+
+.hallmark-videos .hv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+  margin: auto var(--space-xs) 0;
+  padding-top: var(--space-3xs);
+}
+
+.hallmark-videos .hv-link {
+  display: inline-block;
+  border: 1px solid hsla(var(--glass-border));
+  border-radius: var(--radius-pill);
+  padding: 0.1rem var(--space-2xs);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+.hallmark-videos .hv-link:hover,
+.hallmark-videos .hv-link:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* D. Top tables */
+.hallmark-videos .hv-table-scroll {
+  overflow-x: auto;
+}
+
+.hallmark-videos table {
+  width: 100%;
+  border-collapse: collapse;
+  background: hsla(var(--glass-bg));
+  border: 1px solid hsla(var(--glass-border));
+  border-radius: var(--radius-card);
+}
+
+.hallmark-videos th,
+.hallmark-videos td {
+  text-align: start;
+  padding: var(--space-3xs) var(--space-2xs);
+  border-bottom: 1px solid hsla(var(--glass-border));
+  font-size: var(--text-sm);
+}
+
+.hallmark-videos thead th {
+  color: var(--color-ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hallmark-videos tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.hallmark-videos td {
+  font-variant-numeric: tabular-nums;
+  vertical-align: top;
+}
+
+.hallmark-videos .hv-top-shorts {
+  margin-top: var(--space-md);
+}
+
+/* E. Weekly report */
+.hallmark-videos .hv-report {
+  background: hsla(var(--glass-bg));
+  border: 1px solid hsla(var(--glass-border));
+  border-radius: var(--radius-card);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.hallmark-videos .hv-report summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.hallmark-videos .hv-report-body {
+  margin-top: var(--space-xs);
+}
+
+.hallmark-videos .hv-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .hallmark-videos {
+    padding-inline: var(--space-sm);
+  }
+
+  .hallmark-videos .hv-kpi {
+    padding-inline: var(--space-xs);
+  }
+}

@@ -23,6 +23,7 @@
     "settings": "Socruithe",
     "about": "Faoi",
     "prices": "Praghsanna",
+    "videos": "Físeáin",
     "login": "Logáil isteach",
     "logout": "Logáil amach",
     "message": "Teachtaireacht",
@@ -284,5 +285,46 @@
     "routeDecisionNote": "ar táillí go difriúil ó chat",
     "draftPool": "Linn rothlaithe dréachtaí",
     "decisionApi": "Decisions API"
+  },
+  "videos": {
+    "title": "AI Video Factory",
+    "subtitle": "Físeáin gairid ginte le AI, foilsithe go seachtainiúil · sonraí ó {{date}}",
+    "subtitleUnavailable": "Físeáin gairid ginte le AI, foilsithe go seachtainiúil · sonraí nach bhfuil ar fáil go sealadach",
+    "dataUnavailable": "Níl sonraí anailíse ar fáil go sealadach",
+    "totalViews": "Amharcanna iomlána ar fud na n-ardán",
+    "platformsTitle": "Ardáin",
+    "platform": {
+      "youtube": "YouTube",
+      "bilibili": "Bilibili",
+      "wechat": "WeChat Channels",
+      "other": "Eile"
+    },
+    "statVideos": "Oibreacha",
+    "statEngagement": "Ráta idirghníomhaíochta",
+    "statRetention": "Meánráta críochnaithe",
+    "statCumulative": "Amharcanna carnacha",
+    "weeklyDelta": "Amharcanna nua na seachtaine",
+    "deltaHint": "i gcomparáid leis an seat {{date}}",
+    "galleryTitle": "Saothair foilsithe",
+    "galleryEmpty": "Níl aon saothar foilsithe go fóill",
+    "galleryError": "Ní féidir an catalóg a léamh go sealadach",
+    "duration": "{{minutes}} nóiméad",
+    "published": "Foilsithe {{date}}",
+    "variant": {
+      "zh": "Sínis",
+      "en": "Béarla",
+      "short": "Ingearach"
+    },
+    "topTitle": "Barr na seachtaine",
+    "topShorts": "Barr-Shorts",
+    "topEmpty": "Níl aon rud sa rangú go fóill",
+    "colTitle": "Teideal",
+    "colPlatform": "Ardán",
+    "colViews": "Amharcanna",
+    "topPerDay": "Amharcanna/lá",
+    "topAge": "Laethanta ar líne",
+    "days": "{{n}} lá",
+    "reportTitle": "Tuarascáil seachtainiúil",
+    "reportSummary": "Tuarascáil iomlán ó {{date}}"
   }
 }

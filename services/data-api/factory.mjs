@@ -171,42 +171,16 @@ export function parseImportBody(body, tables) {
   return rows;
 }
 
-/**
- * The statements that write one table's rows: a delete of what the table
- * holds, then the inserts of the rows the payload carries. Both run in
- * one transaction, so the table converges on the payload exactly as
- * `video db import` converges the database on the files on disk.
- * @param {D1Database} db The D1 binding.
- * @param {Object} spec The table's registry entry.
- * @param {Object[]} rows The rows the payload carries.
- * @returns {D1PreparedStatement[]} The statements, in order.
- */
-export function buildTableStatements(db, spec, rows) {
-  const statements = [db.prepare(`DELETE FROM ${spec.table}`)];
+/** Split rows into chunks that respect D1's per-statement parameter and
+ *  byte caps. A row larger than the byte cap gets a chunk of its own. */
+function rowChunks(spec, rows) {
   const perStatement = Math.max(
     1,
     Math.floor(MAX_BOUND_PARAMETERS / spec.columns.length),
   );
+  const chunks = [];
   let chunk = [];
   let bytes = 0;
-  const flush = () => {
-    if (chunk.length === 0) return;
-    const placeholders = chunk
-      .map(() => `(${spec.columns.map(() => "?").join(",")})`)
-      .join(",");
-    const bound = chunk.flatMap((row) =>
-      spec.columns.map((column) => row[column]),
-    );
-    statements.push(
-      db
-        .prepare(
-          `INSERT INTO ${spec.table} (${spec.columns.join(",")}) VALUES ${placeholders}`,
-        )
-        .bind(...bound),
-    );
-    chunk = [];
-    bytes = 0;
-  };
   for (const row of rows) {
     const size = spec.columns.reduce(
       (total, column) => total + String(row[column] ?? "").length + 1,
@@ -216,13 +190,99 @@ export function buildTableStatements(db, spec, rows) {
       chunk.length >= perStatement ||
       (chunk.length > 0 && bytes + size > MAX_BOUND_BYTES)
     ) {
-      flush();
+      chunks.push(chunk);
+      chunk = [];
+      bytes = 0;
     }
     chunk.push(row);
     bytes += size;
   }
-  flush();
+  if (chunk.length > 0) chunks.push(chunk);
+  return chunks;
+}
+
+/** The values of one chunk as an inline multi-row VALUES list, bound. */
+function chunkStatement(db, spec, chunk) {
+  const placeholders = chunk
+    .map(() => `(${spec.columns.map(() => "?").join(",")})`)
+    .join(",");
+  const bound = chunk.flatMap((row) =>
+    spec.columns.map((column) => row[column]),
+  );
+  return db
+    .prepare(
+      `INSERT INTO ${spec.table} (${spec.columns.join(",")}) VALUES ${placeholders}`,
+    )
+    .bind(...bound);
+}
+
+/**
+ * The statements that write one table's rows for a full-swap import: a
+ * delete of what the table holds, then the inserts of the rows the
+ * payload carries. Both run in one transaction, so the table converges
+ * on the payload exactly as `video db import` converges the database on
+ * the files on disk.
+ * @param {D1Database} db The D1 binding.
+ * @param {Object} spec The table's registry entry.
+ * @param {Object[]} rows The rows the payload carries.
+ * @returns {D1PreparedStatement[]} The statements, in order.
+ */
+export function buildTableStatements(db, spec, rows) {
+  const statements = [db.prepare(`DELETE FROM ${spec.table}`)];
+  for (const chunk of rowChunks(spec, rows)) {
+    statements.push(chunkStatement(db, spec, chunk));
+  }
   return statements;
+}
+
+/**
+ * The statements that write one table's rows for a merge import: upserts
+ * only — a row the payload carries is written, a row it omits is left
+ * alone. This is what keeps a pipeline mutation from rewriting the whole
+ * table in D1: the factory diffs its rows locally and sends only the
+ * changed ones. Rows are never deleted here; the source store retires
+ * ideas through their status, and a rebuild uses the full-swap path.
+ * @param {D1Database} db The D1 binding.
+ * @param {Object} spec The table's registry entry.
+ * @param {Object[]} rows The rows the payload carries.
+ * @returns {D1PreparedStatement[]} The statements, in order.
+ */
+export function buildMergeStatements(db, spec, rows) {
+  const setClause = spec.columns
+    .filter((column) => !spec.key.includes(column))
+    .map((column) => `${column} = excluded.${column}`)
+    .join(", ");
+  const statements = [];
+  for (const chunk of rowChunks(spec, rows)) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO ${spec.table} (${spec.columns.join(",")}) VALUES ${chunk
+            .map(() => `(${spec.columns.map(() => "?").join(",")})`)
+            .join(
+              ",",
+            )} ON CONFLICT (${spec.key.join(", ")}) DO UPDATE SET ${setClause}`,
+        )
+        .bind(
+          ...chunk.flatMap((row) => spec.columns.map((column) => row[column])),
+        ),
+    );
+  }
+  return statements;
+}
+
+/**
+ * Read the import mode from its header: `full` (the default, a
+ * snapshot swap of every declared table) or `merge` (upsert the rows
+ * the body carries, touch nothing else).
+ * @param {string|null} header The `X-Factory-Mode` header.
+ * @returns {"full"|"merge"} The import mode.
+ */
+export function parseModeHeader(header) {
+  const mode = (header ?? "").trim();
+  if (mode === "") return "full";
+  if (mode === "merge" || mode === "full") return mode;
+  throw new FactoryError("invalid_mode");
 }
 
 /**
@@ -238,12 +298,18 @@ export async function importFactory(db, body, request) {
   const rows = parseImportBody(body, request.tables);
   const counts = {};
   const importedAt = new Date().toISOString();
+  const merge = request.mode === "merge";
   for (const name of request.tables) {
     const spec = MIRRORED_TABLES[name];
     const tableRows = rows[name] ?? [];
     counts[name] = tableRows.length;
     // One table per transaction: a failed table leaves the others whole.
-    await db.batch(buildTableStatements(db, spec, tableRows));
+    const statements = merge
+      ? buildMergeStatements(db, spec, tableRows)
+      : buildTableStatements(db, spec, tableRows);
+    // A merge that carries no rows for a table has nothing to converge;
+    // a full swap still runs, because its delete is the point.
+    if (statements.length > 0) await db.batch(statements);
   }
   // The mirror state is written last: a mirror that claims an import it
   // did not finish is worse than one that claims the older import.
