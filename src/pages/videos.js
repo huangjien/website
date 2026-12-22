@@ -225,18 +225,6 @@ export default function Videos({ stats, report, gallery, galleryOk }) {
                 {t("videos.galleryCount", { n: gallery.length })}
               </span>
             )}
-            <Select
-              className='hv-sort'
-              label={t("videos.sortLabel")}
-              selectedKeys={[sort]}
-              onSelectionChange={onSortChange}
-            >
-              {SORT_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {t(option.key)}
-                </SelectItem>
-              ))}
-            </Select>
           </div>
           {galleryOk && gallery.length > 0 ? (
             <>
@@ -295,40 +283,54 @@ export default function Videos({ stats, report, gallery, galleryOk }) {
                   </article>
                 ))}
               </div>
-              {totalPages > 1 && (
-                <nav
-                  className='hv-pagination'
-                  aria-label={t("videos.pageInfo", {
-                    page: safePage,
-                    total: totalPages,
-                  })}
-                >
-                  <Button
-                    variant='outline'
-                    size='icon'
-                    disabled={safePage <= 1}
-                    onClick={() => changePage(safePage - 1)}
-                    aria-label={t("videos.pagePrev")}
-                  >
-                    <BiChevronLeft aria-hidden='true' />
-                  </Button>
-                  <span className='hv-page-status'>
-                    {t("videos.pageInfo", {
+              <div className='hv-controls'>
+                {totalPages > 1 && (
+                  <nav
+                    className='hv-pagination'
+                    aria-label={t("videos.pageInfo", {
                       page: safePage,
                       total: totalPages,
                     })}
-                  </span>
-                  <Button
-                    variant='outline'
-                    size='icon'
-                    disabled={safePage >= totalPages}
-                    onClick={() => changePage(safePage + 1)}
-                    aria-label={t("videos.pageNext")}
                   >
-                    <BiChevronRight aria-hidden='true' />
-                  </Button>
-                </nav>
-              )}
+                    <Button
+                      variant='outline'
+                      size='icon'
+                      disabled={safePage <= 1}
+                      onClick={() => changePage(safePage - 1)}
+                      aria-label={t("videos.pagePrev")}
+                    >
+                      <BiChevronLeft aria-hidden='true' />
+                    </Button>
+                    <span className='hv-page-status'>
+                      {t("videos.pageInfo", {
+                        page: safePage,
+                        total: totalPages,
+                      })}
+                    </span>
+                    <Button
+                      variant='outline'
+                      size='icon'
+                      disabled={safePage >= totalPages}
+                      onClick={() => changePage(safePage + 1)}
+                      aria-label={t("videos.pageNext")}
+                    >
+                      <BiChevronRight aria-hidden='true' />
+                    </Button>
+                  </nav>
+                )}
+                <Select
+                  className='hv-sort'
+                  label={t("videos.sortLabel")}
+                  selectedKeys={[sort]}
+                  onSelectionChange={onSortChange}
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {t(option.key)}
+                    </SelectItem>
+                  ))}
+                </Select>
+              </div>
             </>
           ) : (
             <EmptyState
