@@ -176,7 +176,12 @@
       "title": "標題",
       "snippet": "片段",
       "noData": "該表暫無資料",
-      "noMatches": "沒有符合結果"
+      "noMatches": "沒有符合結果",
+      "fullText": "全文",
+      "searching": "正在搜尋「{{query}}」",
+      "pageInfo": "第 {{page}} / {{total}} 頁",
+      "pagePrev": "上一頁",
+      "pageNext": "下一頁"
     },
     "load_more": "載入更多",
     "error": "資料載入失敗。",

@@ -176,7 +176,12 @@
       "title": "Titre",
       "snippet": "Extrait",
       "noData": "Aucune ligne dans cette table",
-      "noMatches": "Aucun résultat"
+      "noMatches": "Aucun résultat",
+      "fullText": "Texte intégral",
+      "searching": "Recherche de « {{query}} »",
+      "pageInfo": "Page {{page}} sur {{total}}",
+      "pagePrev": "Page précédente",
+      "pageNext": "Page suivante"
     },
     "load_more": "Charger plus",
     "error": "Échec du chargement des données.",

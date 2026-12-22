@@ -174,7 +174,12 @@
       "title": "タイトル",
       "snippet": "スニペット",
       "noData": "このテーブルには行がありません",
-      "noMatches": "一致する結果はありません"
+      "noMatches": "一致する結果はありません",
+      "fullText": "全文",
+      "searching": "「{{query}}」を検索中",
+      "pageInfo": "{{page}} / {{total}} ページ",
+      "pagePrev": "前のページ",
+      "pageNext": "次のページ"
     },
     "load_more": "さらに読み込む",
     "error": "データの読み込みに失敗しました。",

@@ -174,7 +174,12 @@
       "title": "제목",
       "snippet": "발췌",
       "noData": "이 테이블에 행이 없습니다",
-      "noMatches": "일치하는 결과가 없습니다"
+      "noMatches": "일치하는 결과가 없습니다",
+      "fullText": "전체 텍스트",
+      "searching": "\"{{query}}\" 검색 중",
+      "pageInfo": "{{page}} / {{total}} 페이지",
+      "pagePrev": "이전 페이지",
+      "pageNext": "다음 페이지"
     },
     "load_more": "더 불러오기",
     "error": "데이터를 불러오지 못했습니다.",

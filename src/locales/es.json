@@ -176,7 +176,12 @@
       "title": "Título",
       "snippet": "Fragmento",
       "noData": "No hay filas en esta tabla",
-      "noMatches": "Sin coincidencias"
+      "noMatches": "Sin coincidencias",
+      "fullText": "Texto completo",
+      "searching": "Buscando «{{query}}»",
+      "pageInfo": "Página {{page}} de {{total}}",
+      "pagePrev": "Página anterior",
+      "pageNext": "Página siguiente"
     },
     "load_more": "Cargar más",
     "error": "Error al cargar los datos.",

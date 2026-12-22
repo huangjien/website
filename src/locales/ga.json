@@ -174,7 +174,12 @@
       "title": "Teideal",
       "snippet": "Blosc",
       "noData": "Níl aon ró sa tábla seo",
-      "noMatches": "Níl toradh ar bith"
+      "noMatches": "Níl toradh ar bith",
+      "fullText": "An téacs iomlán",
+      "searching": "Ag cuardach \"{{query}}\"",
+      "pageInfo": "Leathanach {{page}} de {{total}}",
+      "pagePrev": "An leathanach roimhe seo",
+      "pageNext": "An leathanach seo chugainn"
     },
     "load_more": "Lódáil tuilleadh",
     "error": "Theip ar lódáil na sonraí.",

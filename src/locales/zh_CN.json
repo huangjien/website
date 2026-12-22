@@ -176,7 +176,12 @@
       "title": "标题",
       "snippet": "片段",
       "noData": "该表暂无数据",
-      "noMatches": "没有匹配结果"
+      "noMatches": "没有匹配结果",
+      "fullText": "全文",
+      "searching": "正在搜索“{{query}}”",
+      "pageInfo": "第 {{page}} / {{total}} 页",
+      "pagePrev": "上一页",
+      "pageNext": "下一页"
     },
     "load_more": "加载更多",
     "error": "数据加载失败。",

@@ -176,7 +176,12 @@
       "title": "Titel",
       "snippet": "Auszug",
       "noData": "Keine Zeilen in dieser Tabelle",
-      "noMatches": "Keine Treffer"
+      "noMatches": "Keine Treffer",
+      "fullText": "Volltext",
+      "searching": "Suche nach „{{query}}“",
+      "pageInfo": "Seite {{page}} von {{total}}",
+      "pagePrev": "Vorherige Seite",
+      "pageNext": "Nächste Seite"
     },
     "load_more": "Mehr laden",
     "error": "Daten konnten nicht geladen werden.",

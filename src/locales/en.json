@@ -176,7 +176,12 @@
       "title": "Title",
       "snippet": "Snippet",
       "noData": "No rows in this table",
-      "noMatches": "No matches"
+      "noMatches": "No matches",
+      "fullText": "Full text",
+      "searching": "Searching \"{{query}}\"",
+      "pageInfo": "Page {{page}} of {{total}}",
+      "pagePrev": "Previous page",
+      "pageNext": "Next page"
     },
     "load_more": "Load more",
     "error": "Failed to load data.",
