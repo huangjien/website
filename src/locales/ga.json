@@ -306,6 +306,18 @@
     "weeklyDelta": "Amharcanna nua na seachtaine",
     "deltaHint": "i gcomparáid leis an seat {{date}}",
     "galleryTitle": "Saothair foilsithe",
+    "galleryCount": "{{n}} saothar",
+    "sortLabel": "Sórtáil de réir",
+    "sort": {
+      "newest": "Is déanaí ar dtús",
+      "oldest": "Is sia ar dtús",
+      "longest": "Is faide ar dtús",
+      "shortest": "Is giorra ar dtús",
+      "titleAz": "Teideal Á–Z"
+    },
+    "pageInfo": "Leathanach {{page}} de {{total}}",
+    "pagePrev": "An leathanach roimhe seo",
+    "pageNext": "An leathanach seo chugainn",
     "galleryEmpty": "Níl aon saothar foilsithe go fóill",
     "galleryError": "Ní féidir an catalóg a léamh go sealadach",
     "duration": "{{minutes}} nóiméad",

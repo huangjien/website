@@ -306,6 +306,18 @@
     "weeklyDelta": "مشاهدات جديدة هذا الأسبوع",
     "deltaHint": "مقارنة بلقطة {{date}}",
     "galleryTitle": "معرض الأعمال المنشورة",
+    "galleryCount": "{{n}} عملًا",
+    "sortLabel": "ترتيب حسب",
+    "sort": {
+      "newest": "الأحدث أولاً",
+      "oldest": "الأقدم أولاً",
+      "longest": "الأطول أولاً",
+      "shortest": "الأقصر أولاً",
+      "titleAz": "حسب العنوان"
+    },
+    "pageInfo": "صفحة {{page}} من {{total}}",
+    "pagePrev": "الصفحة السابقة",
+    "pageNext": "الصفحة التالية",
     "galleryEmpty": "لا أعمال منشورة بعد",
     "galleryError": "كتالوج الأعمال غير متاح مؤقتًا",
     "duration": "{{minutes}} دقيقة",

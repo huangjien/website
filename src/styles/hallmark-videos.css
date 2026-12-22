@@ -131,6 +131,28 @@
 }
 
 /* C. Gallery */
+.hallmark-videos .hv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2xs) var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.hallmark-videos .hv-toolbar h2 {
+  margin: 0;
+}
+
+.hallmark-videos .hv-count {
+  align-self: center;
+}
+
+.hallmark-videos .hv-sort {
+  width: min(14rem, 100%);
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+}
+
 .hallmark-videos .hv-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
@@ -206,6 +228,22 @@
 .hallmark-videos .hv-link:focus-visible {
   border-color: var(--color-accent);
   color: var(--color-accent);
+}
+
+.hallmark-videos .hv-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+}
+
+.hallmark-videos .hv-page-status {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  min-width: 9ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 /* D. Top tables */

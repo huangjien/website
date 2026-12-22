@@ -168,6 +168,49 @@ function publishedMs(entry) {
   return valid.length ? Math.max(...valid) : Number.NaN;
 }
 
+/** Sort keys the gallery toolbar offers. */
+export const GALLERY_SORTS = [
+  "newest",
+  "oldest",
+  "longest",
+  "shortest",
+  "titleAz",
+];
+
+const durationForSort = (card, missing) =>
+  Number.isFinite(card.durationSec) && card.durationSec > 0
+    ? card.durationSec
+    : missing;
+
+/**
+ * Sort gallery cards by one of the GALLERY_SORTS keys; unknown keys fall
+ * back to newest. Ties break by id so the order is deterministic between
+ * server and client.
+ * @param {Array} cards - buildGallery() output
+ * @param {string} sort - One of GALLERY_SORTS
+ * @returns {Array} A sorted copy; the input array is not mutated.
+ */
+export function sortGallery(cards, sort = "newest") {
+  const list = [...(cards ?? [])];
+  const byId = (a, b) => String(a.id).localeCompare(String(b.id));
+  const byDate = (dir) => (a, b) => dir * (a.sortMs - b.sortMs) || byId(a, b);
+  const comparators = {
+    newest: byDate(-1),
+    oldest: byDate(1),
+    longest: (a, b) =>
+      durationForSort(b, -Infinity) - durationForSort(a, -Infinity) ||
+      byDate(-1)(a, b),
+    shortest: (a, b) =>
+      durationForSort(a, Infinity) - durationForSort(b, Infinity) ||
+      byDate(1)(a, b),
+    titleAz: (a, b) =>
+      String(a.topic).localeCompare(String(b.topic), undefined, {
+        numeric: true,
+      }) || byId(a, b),
+  };
+  return list.sort(comparators[sort] ?? comparators.newest);
+}
+
 /**
  * Gallery cards: backlog ideas that have at least one platform link.
  * @param {Array} ideas - Parsed backlog ideas

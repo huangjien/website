@@ -1,16 +1,21 @@
+import { useMemo, useRef, useState } from "react";
 import { useTitle } from "ahooks";
 import { useTranslation } from "react-i18next";
+import { BiChevronLeft, BiChevronRight } from "react-icons/bi";
 import { dataApiFetch } from "../lib/dataApiClient";
 import { parseBacklog } from "../lib/backlogParser";
 import {
   buildGallery,
   platformStats,
+  sortGallery,
   sumViews,
   topVideos,
   weeklyDelta,
 } from "../lib/videosStats";
 import { MarkdownContent } from "../components/MarkdownContent";
 import EmptyState from "../components/EmptyState";
+import Button from "../components/ui/button";
+import { Select, SelectItem } from "../components/ui/select";
 
 const EN_US = new Intl.NumberFormat("en-US");
 const fmtInt = (value) => EN_US.format(Math.round(value));
@@ -31,6 +36,16 @@ const VARIANT_I18N = {
   en: "videos.variant.en",
   short: "videos.variant.short",
 };
+
+/** Cards per gallery page. */
+const PER_PAGE = 24;
+const SORT_OPTIONS = [
+  { value: "newest", key: "videos.sort.newest" },
+  { value: "oldest", key: "videos.sort.oldest" },
+  { value: "longest", key: "videos.sort.longest" },
+  { value: "shortest", key: "videos.sort.shortest" },
+  { value: "titleAz", key: "videos.sort.titleAz" },
+];
 
 const laneVariantKey = (lane) => {
   const tokens = lane.split("-").slice(1);
@@ -109,6 +124,23 @@ async function fetchGallery() {
 export default function Videos({ stats, report, gallery, galleryOk }) {
   const { t } = useTranslation();
   useTitle(t("videos.title"));
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+  const galleryRef = useRef(null);
+  const sorted = useMemo(() => sortGallery(gallery, sort), [gallery, sort]);
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const visible = sorted.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+
+  const onSortChange = (keys) => {
+    setSort([...keys][0] ?? "newest");
+    setPage(1);
+  };
+
+  const changePage = (next) => {
+    setPage(next);
+    galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className='hallmark-page'>
@@ -185,62 +217,119 @@ export default function Videos({ stats, report, gallery, galleryOk }) {
           </section>
         )}
 
-        <section aria-labelledby='videos-gallery'>
-          <h2 id='videos-gallery'>{t("videos.galleryTitle")}</h2>
-          {galleryOk && gallery.length > 0 ? (
-            <div className='hv-grid'>
-              {gallery.map((card) => (
-                <article className='hv-card hv-video' key={card.id}>
-                  {card.thumb && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className='hv-thumb'
-                      src={card.thumb}
-                      alt=''
-                      aria-hidden='true'
-                      loading='lazy'
-                      width='480'
-                      height='360'
-                    />
-                  )}
-                  <h3 className='hv-video-topic'>{card.topic}</h3>
-                  {card.synopsis && (
-                    <p className='hv-synopsis'>{card.synopsis}</p>
-                  )}
-                  <p className='hv-meta'>
-                    {card.durationSec
-                      ? t("videos.duration", {
-                          minutes: Math.round(card.durationSec / 60),
-                        })
-                      : null}
-                    {card.durationSec && card.publishedAt ? " · " : null}
-                    {card.publishedAt
-                      ? t("videos.published", { date: card.publishedAt })
-                      : null}
-                  </p>
-                  <div className='hv-links'>
-                    {card.links.map((link) => (
-                      <a
-                        key={link.lane}
-                        className={`hv-link hv-link-${link.platform}`}
-                        href={link.url}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        title={link.lane}
-                      >
-                        {t(PLATFORM_I18N[link.platform] ?? PLATFORM_I18N.other)}
-                        {laneVariantKey(link.lane) && (
-                          <span className='hv-dim'>
-                            {" "}
-                            {laneVariantKey(link.lane)}
-                          </span>
-                        )}
-                      </a>
-                    ))}
-                  </div>
-                </article>
+        <section aria-labelledby='videos-gallery' ref={galleryRef}>
+          <div className='hv-toolbar'>
+            <h2 id='videos-gallery'>{t("videos.galleryTitle")}</h2>
+            {galleryOk && gallery.length > 0 && (
+              <span className='hv-dim hv-count'>
+                {t("videos.galleryCount", { n: gallery.length })}
+              </span>
+            )}
+            <Select
+              className='hv-sort'
+              label={t("videos.sortLabel")}
+              selectedKeys={[sort]}
+              onSelectionChange={onSortChange}
+            >
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {t(option.key)}
+                </SelectItem>
               ))}
-            </div>
+            </Select>
+          </div>
+          {galleryOk && gallery.length > 0 ? (
+            <>
+              <div className='hv-grid'>
+                {visible.map((card) => (
+                  <article className='hv-card hv-video' key={card.id}>
+                    {card.thumb && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className='hv-thumb'
+                        src={card.thumb}
+                        alt=''
+                        aria-hidden='true'
+                        loading='lazy'
+                        width='480'
+                        height='360'
+                      />
+                    )}
+                    <h3 className='hv-video-topic'>{card.topic}</h3>
+                    {card.synopsis && (
+                      <p className='hv-synopsis'>{card.synopsis}</p>
+                    )}
+                    <p className='hv-meta'>
+                      {card.durationSec
+                        ? t("videos.duration", {
+                            minutes: Math.round(card.durationSec / 60),
+                          })
+                        : null}
+                      {card.durationSec && card.publishedAt ? " · " : null}
+                      {card.publishedAt
+                        ? t("videos.published", { date: card.publishedAt })
+                        : null}
+                    </p>
+                    <div className='hv-links'>
+                      {card.links.map((link) => (
+                        <a
+                          key={link.lane}
+                          className={`hv-link hv-link-${link.platform}`}
+                          href={link.url}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          title={link.lane}
+                        >
+                          {t(
+                            PLATFORM_I18N[link.platform] ?? PLATFORM_I18N.other,
+                          )}
+                          {laneVariantKey(link.lane) && (
+                            <span className='hv-dim'>
+                              {" "}
+                              {laneVariantKey(link.lane)}
+                            </span>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {totalPages > 1 && (
+                <nav
+                  className='hv-pagination'
+                  aria-label={t("videos.pageInfo", {
+                    page: safePage,
+                    total: totalPages,
+                  })}
+                >
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    disabled={safePage <= 1}
+                    onClick={() => changePage(safePage - 1)}
+                    aria-label={t("videos.pagePrev")}
+                  >
+                    <BiChevronLeft aria-hidden='true' />
+                  </Button>
+                  <span className='hv-page-status'>
+                    {t("videos.pageInfo", {
+                      page: safePage,
+                      total: totalPages,
+                    })}
+                  </span>
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    disabled={safePage >= totalPages}
+                    onClick={() => changePage(safePage + 1)}
+                    aria-label={t("videos.pageNext")}
+                  >
+                    <BiChevronRight aria-hidden='true' />
+                  </Button>
+                </nav>
+              )}
+            </>
           ) : (
             <EmptyState
               message={

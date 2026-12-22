@@ -306,6 +306,18 @@
     "weeklyDelta": "今週の新規再生数",
     "deltaHint": "{{date}} のスナップショットとの差分",
     "galleryTitle": "公開作品ギャラリー",
+    "galleryCount": "全{{n}}作品",
+    "sortLabel": "並び替え",
+    "sort": {
+      "newest": "新しい順",
+      "oldest": "古い順",
+      "longest": "長い順",
+      "shortest": "短い順",
+      "titleAz": "タイトル順"
+    },
+    "pageInfo": "{{page}} / {{total}} ページ",
+    "pagePrev": "前のページ",
+    "pageNext": "次のページ",
     "galleryEmpty": "公開済みの作品はまだありません",
     "galleryError": "作品カタログは現在読み込めません",
     "duration": "{{minutes}} 分",

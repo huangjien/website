@@ -308,6 +308,18 @@
     "weeklyDelta": "New views this week",
     "deltaHint": "vs {{date}} snapshot",
     "galleryTitle": "Published videos",
+    "galleryCount": "{{n}} videos",
+    "sortLabel": "Sort by",
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "longest": "Longest first",
+      "shortest": "Shortest first",
+      "titleAz": "Title A–Z"
+    },
+    "pageInfo": "Page {{page}} of {{total}}",
+    "pagePrev": "Previous page",
+    "pageNext": "Next page",
     "galleryEmpty": "No published videos yet",
     "galleryError": "The video catalogue is temporarily unavailable",
     "duration": "{{minutes}} min",

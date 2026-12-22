@@ -308,6 +308,18 @@
     "weeklyDelta": "本週新增播放",
     "deltaHint": "對比 {{date}} 快照",
     "galleryTitle": "成片畫廊",
+    "galleryCount": "共 {{n}} 個作品",
+    "sortLabel": "排序",
+    "sort": {
+      "newest": "最新發布",
+      "oldest": "最早發布",
+      "longest": "時長最長",
+      "shortest": "時長最短",
+      "titleAz": "標題 A–Z"
+    },
+    "pageInfo": "第 {{page}} / {{total}} 頁",
+    "pagePrev": "上一頁",
+    "pageNext": "下一頁",
     "galleryEmpty": "暫無已發布作品",
     "galleryError": "成片目錄暫時無法讀取",
     "duration": "{{minutes}} 分鐘",

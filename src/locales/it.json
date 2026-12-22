@@ -308,6 +308,18 @@
     "weeklyDelta": "Nuove visualizzazioni questa settimana",
     "deltaHint": "rispetto allo snapshot del {{date}}",
     "galleryTitle": "Video pubblicati",
+    "galleryCount": "{{n}} video",
+    "sortLabel": "Ordina per",
+    "sort": {
+      "newest": "Più recenti",
+      "oldest": "Più vecchi",
+      "longest": "Più lunghi",
+      "shortest": "Più brevi",
+      "titleAz": "Titolo A–Z"
+    },
+    "pageInfo": "Pagina {{page}} di {{total}}",
+    "pagePrev": "Pagina precedente",
+    "pageNext": "Pagina successiva",
     "galleryEmpty": "Nessun video pubblicato",
     "galleryError": "Il catalogo dei video è temporaneamente non disponibile",
     "duration": "{{minutes}} min",

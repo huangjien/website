@@ -4,6 +4,7 @@ import { parseBacklog } from "@/lib/backlogParser";
 import {
   buildGallery,
   platformStats,
+  sortGallery,
   sumViews,
   toMs,
   topVideos,
@@ -283,6 +284,63 @@ describe("videosStats", () => {
     expect(gallery[1].publishedAt).toBe("2026-12-01");
     expect(gallery[0].publishedAt).toBe("2026-12-15");
     expect(gallery[0].thumb).toBeNull();
+  });
+});
+
+describe("sortGallery", () => {
+  const cards = [
+    { id: "b", topic: "Beta 10", sortMs: 200, durationSec: 100 },
+    { id: "a", topic: "Alpha 2", sortMs: 300, durationSec: 400 },
+    { id: "c", topic: "Gamma", sortMs: 100, durationSec: 0 },
+    { id: "d", topic: "Beta 9", sortMs: 300, durationSec: 50 },
+  ];
+
+  test("a71b5d0 newest/oldest order by sortMs with id tiebreak", () => {
+    expect(sortGallery(cards, "newest").map((c) => c.id)).toEqual([
+      "a",
+      "d",
+      "b",
+      "c",
+    ]);
+    expect(sortGallery(cards, "oldest").map((c) => c.id)).toEqual([
+      "c",
+      "b",
+      "a",
+      "d",
+    ]);
+  });
+
+  test("cb30e77 longest/shortest park cards without duration at the end", () => {
+    expect(sortGallery(cards, "longest").map((c) => c.id)).toEqual([
+      "a",
+      "b",
+      "d",
+      "c",
+    ]);
+    expect(sortGallery(cards, "shortest").map((c) => c.id)).toEqual([
+      "d",
+      "b",
+      "a",
+      "c",
+    ]);
+  });
+
+  test("9df2a41 titleAz uses numeric compare and unknown falls back to newest", () => {
+    expect(sortGallery(cards, "titleAz").map((c) => c.id)).toEqual([
+      "a",
+      "d",
+      "b",
+      "c",
+    ]);
+    expect(sortGallery(cards, "nope").map((c) => c.id)).toEqual(
+      sortGallery(cards, "newest").map((c) => c.id),
+    );
+  });
+
+  test("3f9c8a2 sorting copies instead of mutating the input", () => {
+    const input = [...cards];
+    sortGallery(input, "oldest");
+    expect(input.map((c) => c.id)).toEqual(["b", "a", "c", "d"]);
   });
 });
 

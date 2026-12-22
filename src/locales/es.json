@@ -308,6 +308,18 @@
     "weeklyDelta": "Nuevas reproducciones esta semana",
     "deltaHint": "frente a la instantánea del {{date}}",
     "galleryTitle": "Vídeos publicados",
+    "galleryCount": "{{n}} vídeos",
+    "sortLabel": "Ordenar por",
+    "sort": {
+      "newest": "Más recientes",
+      "oldest": "Más antiguos",
+      "longest": "Más largos",
+      "shortest": "Más cortos",
+      "titleAz": "Título A–Z"
+    },
+    "pageInfo": "Página {{page}} de {{total}}",
+    "pagePrev": "Página anterior",
+    "pageNext": "Página siguiente",
     "galleryEmpty": "Aún no hay vídeos publicados",
     "galleryError": "El catálogo de vídeos no está disponible temporalmente",
     "duration": "{{minutes}} min",

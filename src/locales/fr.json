@@ -308,6 +308,18 @@
     "weeklyDelta": "Nouvelles vues cette semaine",
     "deltaHint": "par rapport à l'instantané du {{date}}",
     "galleryTitle": "Vidéos publiées",
+    "galleryCount": "{{n}} vidéos",
+    "sortLabel": "Trier par",
+    "sort": {
+      "newest": "Plus récentes",
+      "oldest": "Plus anciennes",
+      "longest": "Plus longues",
+      "shortest": "Plus courtes",
+      "titleAz": "Titre A–Z"
+    },
+    "pageInfo": "Page {{page}} sur {{total}}",
+    "pagePrev": "Page précédente",
+    "pageNext": "Page suivante",
     "galleryEmpty": "Aucune vidéo publiée pour l'instant",
     "galleryError": "Le catalogue de vidéos est temporairement indisponible",
     "duration": "{{minutes}} min",
