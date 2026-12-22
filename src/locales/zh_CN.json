@@ -315,7 +315,9 @@
       "oldest": "最早发布",
       "longest": "时长最长",
       "shortest": "时长最短",
-      "titleAz": "标题 A–Z"
+      "titleAz": "标题 A–Z",
+      "mostViews": "播放量最高",
+      "mostInteractions": "互动量最高"
     },
     "pageInfo": "第 {{page}} / {{total}} 页",
     "pagePrev": "上一页",
@@ -339,6 +341,11 @@
     "topAge": "上线天数",
     "days": "{{n}} 天",
     "reportTitle": "最新周报",
-    "reportSummary": "{{date}} 周报全文"
+    "reportSummary": "{{date}} 周报全文",
+    "metricsAria": "视频数据指标",
+    "metricViews": "播放量",
+    "metricInteractions": "互动量",
+    "metricLikes": "点赞数",
+    "metricComments": "评论数"
   }
 }

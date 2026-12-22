@@ -313,7 +313,9 @@
       "oldest": "오래된순",
       "longest": "긴 영상순",
       "shortest": "짧은 영상순",
-      "titleAz": "제목순"
+      "titleAz": "제목순",
+      "mostViews": "조회수 순",
+      "mostInteractions": "참여도 순"
     },
     "pageInfo": "{{page}} / {{total}} 페이지",
     "pagePrev": "이전 페이지",
@@ -337,6 +339,11 @@
     "topAge": "공개 일수",
     "days": "{{n}}일",
     "reportTitle": "최근 주간 보고서",
-    "reportSummary": "{{date}} 주간 보고서 전문"
+    "reportSummary": "{{date}} 주간 보고서 전문",
+    "metricsAria": "동영상 지표",
+    "metricViews": "조회수",
+    "metricInteractions": "참여도",
+    "metricLikes": "좋아요",
+    "metricComments": "댓글"
   }
 }

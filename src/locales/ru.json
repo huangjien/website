@@ -313,7 +313,9 @@
       "oldest": "Сначала старые",
       "longest": "Сначала длинные",
       "shortest": "Сначала короткие",
-      "titleAz": "По названию"
+      "titleAz": "По названию",
+      "mostViews": "По просмотрам",
+      "mostInteractions": "По вовлеченности"
     },
     "pageInfo": "Страница {{page}} из {{total}}",
     "pagePrev": "Предыдущая страница",
@@ -337,6 +339,11 @@
     "topAge": "Дней в эфире",
     "days": "{{n}} дн.",
     "reportTitle": "Недельный отчёт",
-    "reportSummary": "Полный отчёт от {{date}}"
+    "reportSummary": "Полный отчёт от {{date}}",
+    "metricsAria": "Метрики видео",
+    "metricViews": "Просмотры",
+    "metricInteractions": "Вовлеченность",
+    "metricLikes": "Отметки «Нравится»",
+    "metricComments": "Комментарии"
   }
 }

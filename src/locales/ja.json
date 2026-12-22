@@ -313,7 +313,9 @@
       "oldest": "古い順",
       "longest": "長い順",
       "shortest": "短い順",
-      "titleAz": "タイトル順"
+      "titleAz": "タイトル順",
+      "mostViews": "再生回数順",
+      "mostInteractions": "エンゲージメント順"
     },
     "pageInfo": "{{page}} / {{total}} ページ",
     "pagePrev": "前のページ",
@@ -337,6 +339,11 @@
     "topAge": "公開日数",
     "days": "{{n}} 日",
     "reportTitle": "最新週報",
-    "reportSummary": "{{date}} の週報全文"
+    "reportSummary": "{{date}} の週報全文",
+    "metricsAria": "動画の指標",
+    "metricViews": "再生回数",
+    "metricInteractions": "エンゲージメント",
+    "metricLikes": "いいね数",
+    "metricComments": "コメント数"
   }
 }

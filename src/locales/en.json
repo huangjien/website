@@ -315,7 +315,9 @@
       "oldest": "Oldest first",
       "longest": "Longest first",
       "shortest": "Shortest first",
-      "titleAz": "Title A–Z"
+      "titleAz": "Title A–Z",
+      "mostViews": "Most views",
+      "mostInteractions": "Most engagement"
     },
     "pageInfo": "Page {{page}} of {{total}}",
     "pagePrev": "Previous page",
@@ -339,6 +341,11 @@
     "topAge": "Days live",
     "days": "{{n}} days",
     "reportTitle": "Weekly report",
-    "reportSummary": "Full report of {{date}}"
+    "reportSummary": "Full report of {{date}}",
+    "metricsAria": "Video metrics",
+    "metricViews": "Views",
+    "metricInteractions": "Engagement",
+    "metricLikes": "Likes",
+    "metricComments": "Comments"
   }
 }

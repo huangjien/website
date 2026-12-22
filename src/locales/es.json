@@ -315,7 +315,9 @@
       "oldest": "Más antiguos",
       "longest": "Más largos",
       "shortest": "Más cortos",
-      "titleAz": "Título A–Z"
+      "titleAz": "Título A–Z",
+      "mostViews": "Más vistas",
+      "mostInteractions": "Más interacciones"
     },
     "pageInfo": "Página {{page}} de {{total}}",
     "pagePrev": "Página anterior",
@@ -339,6 +341,11 @@
     "topAge": "Días en línea",
     "days": "{{n}} días",
     "reportTitle": "Informe semanal",
-    "reportSummary": "Informe completo del {{date}}"
+    "reportSummary": "Informe completo del {{date}}",
+    "metricsAria": "Métricas del video",
+    "metricViews": "Vistas",
+    "metricInteractions": "Interacciones",
+    "metricLikes": "Me gusta",
+    "metricComments": "Comentarios"
   }
 }

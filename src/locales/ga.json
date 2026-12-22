@@ -313,7 +313,9 @@
       "oldest": "Is sia ar dtús",
       "longest": "Is faide ar dtús",
       "shortest": "Is giorra ar dtús",
-      "titleAz": "Teideal Á–Z"
+      "titleAz": "Teideal Á–Z",
+      "mostViews": "Is mó radharc",
+      "mostInteractions": "Is mó rannpháirtíocht"
     },
     "pageInfo": "Leathanach {{page}} de {{total}}",
     "pagePrev": "An leathanach roimhe seo",
@@ -337,6 +339,11 @@
     "topAge": "Laethanta ar líne",
     "days": "{{n}} lá",
     "reportTitle": "Tuarascáil seachtainiúil",
-    "reportSummary": "Tuarascáil iomlán ó {{date}}"
+    "reportSummary": "Tuarascáil iomlán ó {{date}}",
+    "metricsAria": "Méadracht físe",
+    "metricViews": "Amhairc",
+    "metricInteractions": "Rannpháirtíocht",
+    "metricLikes": "Is maith liom",
+    "metricComments": "Tráchtaí"
   }
 }

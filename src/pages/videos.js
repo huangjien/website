@@ -1,7 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import { useTitle } from "ahooks";
 import { useTranslation } from "react-i18next";
-import { BiChevronLeft, BiChevronRight } from "react-icons/bi";
+import {
+  BiBarChartAlt2,
+  BiChevronLeft,
+  BiChevronRight,
+  BiCommentDetail,
+  BiLike,
+  BiShow,
+} from "react-icons/bi";
 import { dataApiFetch } from "../lib/dataApiClient";
 import { parseBacklog } from "../lib/backlogParser";
 import {
@@ -37,11 +44,13 @@ const VARIANT_I18N = {
   short: "videos.variant.short",
 };
 
-/** Cards per gallery page. */
-const PER_PAGE = 24;
+/** Cards per gallery page (3 rows × 4 columns on desktop). */
+const PER_PAGE = 12;
 const SORT_OPTIONS = [
   { value: "newest", key: "videos.sort.newest" },
   { value: "oldest", key: "videos.sort.oldest" },
+  { value: "mostViews", key: "videos.sort.mostViews" },
+  { value: "mostInteractions", key: "videos.sort.mostInteractions" },
   { value: "longest", key: "videos.sort.longest" },
   { value: "shortest", key: "videos.sort.shortest" },
   { value: "titleAz", key: "videos.sort.titleAz" },
@@ -93,7 +102,7 @@ async function fetchStats(index) {
       ? { date: reportEntry.date, markdown: reportText }
       : null;
   if (!rows) {
-    return report ? { stats: null, report } : null;
+    return report ? { stats: null, report, rows: null } : null;
   }
   return {
     stats: {
@@ -105,12 +114,8 @@ async function fetchStats(index) {
       deltaDate: previous && prevR.ok ? previous.date : null,
     },
     report,
+    rows,
   };
-}
-
-async function fetchGallery() {
-  const backlog = await dataApiFetch("backlog", { parse: "text" });
-  return buildGallery(parseBacklog(backlog).ideas);
 }
 
 /**
@@ -217,7 +222,11 @@ export default function Videos({ stats, report, gallery, galleryOk }) {
           </section>
         )}
 
-        <section aria-labelledby='videos-gallery' ref={galleryRef}>
+        <section
+          aria-labelledby='videos-gallery'
+          ref={galleryRef}
+          className='hv-gallery-section'
+        >
           <div className='hv-toolbar'>
             <h2 id='videos-gallery'>{t("videos.galleryTitle")}</h2>
             {galleryOk && gallery.length > 0 && (
@@ -293,6 +302,9 @@ export default function Videos({ stats, report, gallery, galleryOk }) {
                         height='360'
                       />
                     )}
+                    {card.category && (
+                      <span className='hv-category'>{card.category}</span>
+                    )}
                     <h3 className='hv-video-topic'>{card.topic}</h3>
                     {card.synopsis && (
                       <p className='hv-synopsis'>{card.synopsis}</p>
@@ -308,6 +320,52 @@ export default function Videos({ stats, report, gallery, galleryOk }) {
                         ? t("videos.published", { date: card.publishedAt })
                         : null}
                     </p>
+                    {(card.views != null ||
+                      card.interactions != null ||
+                      card.likes != null ||
+                      card.comments != null) && (
+                      <div
+                        className='hv-card-metrics'
+                        aria-label={t("videos.metricsAria")}
+                      >
+                        {card.views != null && (
+                          <span
+                            className='hv-metric'
+                            title={t("videos.metricViews")}
+                          >
+                            <BiShow aria-hidden='true' />
+                            <span>{fmtInt(card.views)}</span>
+                          </span>
+                        )}
+                        {card.interactions != null && (
+                          <span
+                            className='hv-metric'
+                            title={t("videos.metricInteractions")}
+                          >
+                            <BiBarChartAlt2 aria-hidden='true' />
+                            <span>{fmtInt(card.interactions)}</span>
+                          </span>
+                        )}
+                        {card.likes != null && (
+                          <span
+                            className='hv-metric'
+                            title={t("videos.metricLikes")}
+                          >
+                            <BiLike aria-hidden='true' />
+                            <span>{fmtInt(card.likes)}</span>
+                          </span>
+                        )}
+                        {card.comments != null && card.comments > 0 && (
+                          <span
+                            className='hv-metric'
+                            title={t("videos.metricComments")}
+                          >
+                            <BiCommentDetail aria-hidden='true' />
+                            <span>{fmtInt(card.comments)}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <div className='hv-links'>
                       {card.links.map((link) => (
                         <a
@@ -426,25 +484,37 @@ function TopTable({ rows, caption, emptyLabel }) {
 export async function getServerSideProps({ res }) {
   const [indexR, backlogR] = await Promise.all([
     settle(dataApiFetch("assets/analytics/index.json")),
-    settle(fetchGallery()),
+    settle(dataApiFetch("backlog", { parse: "text" })),
   ]);
 
   let stats = null;
   let report = null;
+  let rows = null;
   if (indexR.ok && indexR.value && typeof indexR.value === "object") {
     try {
       const fetched = await fetchStats(indexR.value);
       if (fetched) {
         stats = fetched.stats;
         report = fetched.report;
+        rows = fetched.rows ?? null;
       }
     } catch {
       // degraded: sections stay hidden / show static copy
     }
   }
-  const gallery =
-    backlogR.ok && Array.isArray(backlogR.value) ? backlogR.value : [];
+
+  let gallery = [];
+  let galleryOk = false;
+  if (backlogR.ok && typeof backlogR.value === "string") {
+    try {
+      const parsed = parseBacklog(backlogR.value);
+      gallery = buildGallery(parsed.ideas, rows);
+      galleryOk = true;
+    } catch {
+      galleryOk = false;
+    }
+  }
 
   res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
-  return { props: { stats, report, gallery, galleryOk: backlogR.ok } };
+  return { props: { stats, report, gallery, galleryOk } };
 }

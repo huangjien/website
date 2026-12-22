@@ -313,7 +313,9 @@
       "oldest": "الأقدم أولاً",
       "longest": "الأطول أولاً",
       "shortest": "الأقصر أولاً",
-      "titleAz": "حسب العنوان"
+      "titleAz": "حسب العنوان",
+      "mostViews": "الأكثر مشاهدة",
+      "mostInteractions": "الأكثر تفاعلاً"
     },
     "pageInfo": "صفحة {{page}} من {{total}}",
     "pagePrev": "الصفحة السابقة",
@@ -337,6 +339,11 @@
     "topAge": "أيام النشر",
     "days": "{{n}} أيام",
     "reportTitle": "أحدث تقرير أسبوعي",
-    "reportSummary": "التقرير الكامل لـ {{date}}"
+    "reportSummary": "التقرير الكامل لـ {{date}}",
+    "metricsAria": "مقاييس الفيديو",
+    "metricViews": "المشاهدات",
+    "metricInteractions": "التفاعل",
+    "metricLikes": "الإعجابات",
+    "metricComments": "التعليقات"
   }
 }

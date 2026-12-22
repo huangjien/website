@@ -285,15 +285,103 @@ describe("videosStats", () => {
     expect(gallery[0].publishedAt).toBe("2026-12-15");
     expect(gallery[0].thumb).toBeNull();
   });
+
+  test("buildGallery extracts category and enriches analytics metrics from rows", () => {
+    const ideas = [
+      {
+        id: "vid-1",
+        topic: "Video 1",
+        category: "科幻",
+        links: { "yt-zh": "https://youtu.be/yt123" },
+      },
+      {
+        id: "vid-2",
+        topic: "Video 2",
+        anchors: ["文学作家"],
+        links: { "bili-zh": "https://www.bilibili.com/video/BV1test" },
+      },
+    ];
+    const snapshotRows = [
+      {
+        platform: "youtube",
+        id: "yt123",
+        views: 500,
+        likes: 25,
+        comments: 5,
+      },
+      {
+        platform: "bilibili",
+        id: "BV1test",
+        views: 200,
+        likes: 10,
+        comments: 2,
+      },
+    ];
+    const gallery = buildGallery(ideas, snapshotRows);
+    expect(gallery[0].category).toBe("科幻");
+    expect(gallery[0].views).toBe(500);
+    expect(gallery[0].likes).toBe(25);
+    expect(gallery[0].comments).toBe(5);
+    expect(gallery[0].interactions).toBe(30);
+
+    expect(gallery[1].category).toBe("文学作家");
+    expect(gallery[1].views).toBe(200);
+    expect(gallery[1].likes).toBe(10);
+    expect(gallery[1].comments).toBe(2);
+    expect(gallery[1].interactions).toBe(12);
+  });
 });
 
 describe("sortGallery", () => {
   const cards = [
-    { id: "b", topic: "Beta 10", sortMs: 200, durationSec: 100 },
-    { id: "a", topic: "Alpha 2", sortMs: 300, durationSec: 400 },
-    { id: "c", topic: "Gamma", sortMs: 100, durationSec: 0 },
-    { id: "d", topic: "Beta 9", sortMs: 300, durationSec: 50 },
+    {
+      id: "b",
+      topic: "Beta 10",
+      sortMs: 200,
+      durationSec: 100,
+      views: 100,
+      interactions: 10,
+    },
+    {
+      id: "a",
+      topic: "Alpha 2",
+      sortMs: 300,
+      durationSec: 400,
+      views: 50,
+      interactions: 25,
+    },
+    {
+      id: "c",
+      topic: "Gamma",
+      sortMs: 100,
+      durationSec: 0,
+      views: 300,
+      interactions: 5,
+    },
+    {
+      id: "d",
+      topic: "Beta 9",
+      sortMs: 300,
+      durationSec: 50,
+      views: 300,
+      interactions: 15,
+    },
   ];
+
+  test("mostViews and mostInteractions sort descending with date tiebreak", () => {
+    expect(sortGallery(cards, "mostViews").map((c) => c.id)).toEqual([
+      "d", // views 300, sortMs 300
+      "c", // views 300, sortMs 100
+      "b", // views 100
+      "a", // views 50
+    ]);
+    expect(sortGallery(cards, "mostInteractions").map((c) => c.id)).toEqual([
+      "a", // interactions 25
+      "d", // interactions 15
+      "b", // interactions 10
+      "c", // interactions 5
+    ]);
+  });
 
   test("a71b5d0 newest/oldest order by sortMs with id tiebreak", () => {
     expect(sortGallery(cards, "newest").map((c) => c.id)).toEqual([

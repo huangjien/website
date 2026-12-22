@@ -168,10 +168,87 @@ function publishedMs(entry) {
   return valid.length ? Math.max(...valid) : Number.NaN;
 }
 
+function extractVideoIds(links) {
+  const ids = new Set();
+  for (const link of links ?? []) {
+    if (!link.url || typeof link.url !== "string") continue;
+    const yt = parseYouTubeVideoId(link.url);
+    if (yt) ids.add(yt);
+    const bili = link.url.match(/BV[a-zA-Z0-9]+/i)?.[0];
+    if (bili) ids.add(bili);
+    const sph = link.url.match(/\/sph\/([a-zA-Z0-9_-]+)/)?.[1];
+    if (sph) ids.add(sph);
+  }
+  return ids;
+}
+
+function resolveCategory(idea) {
+  if (typeof idea?.category === "string" && idea.category.trim()) {
+    return idea.category.trim();
+  }
+  if (typeof idea?.project === "string" && idea.project.trim()) {
+    return idea.project.trim();
+  }
+  if (Array.isArray(idea?.anchors) && idea.anchors.length > 0) {
+    const hit = idea.anchors.find((a) => typeof a === "string" && a.trim());
+    if (hit) return hit.trim();
+  }
+  if (Array.isArray(idea?.topics) && idea.topics.length > 0) {
+    const hit = idea.topics.find((t) => typeof t === "string" && t.trim());
+    if (hit) return hit.trim();
+  }
+  if (idea?.publish && typeof idea.publish === "object") {
+    for (const receipt of Object.values(idea.publish)) {
+      if (Array.isArray(receipt?.topics) && receipt.topics.length > 0) {
+        const hit = receipt.topics.find(
+          (t) => typeof t === "string" && t.trim(),
+        );
+        if (hit) return hit.trim();
+      }
+    }
+  }
+  if (Array.isArray(idea?.tags) && idea.tags.length > 0) {
+    const hit = idea.tags.find((t) => typeof t === "string" && t.trim());
+    if (hit) return hit.trim();
+  }
+  return null;
+}
+
+function matchRowsForIdea(idea, links, rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  const videoIds = extractVideoIds(links);
+  const matched = [];
+  for (const row of rows) {
+    if (!row) continue;
+    const rowId = String(row.id ?? "").trim();
+    const isIdMatch =
+      (rowId && videoIds.has(rowId)) ||
+      (rowId && rowId === idea.id) ||
+      (row.ideaId && row.ideaId === idea.id) ||
+      (row.idea_id && row.idea_id === idea.id) ||
+      (rowId && links.some((l) => l.url && l.url.includes(rowId)));
+    if (isIdMatch) {
+      matched.push(row);
+      continue;
+    }
+    if (
+      row.title &&
+      idea.topic &&
+      (row.title === idea.topic ||
+        (idea.topic.length >= 6 && row.title.includes(idea.topic.slice(0, 10))))
+    ) {
+      matched.push(row);
+    }
+  }
+  return matched;
+}
+
 /** Sort keys the gallery toolbar offers. */
 export const GALLERY_SORTS = [
   "newest",
   "oldest",
+  "mostViews",
+  "mostInteractions",
   "longest",
   "shortest",
   "titleAz",
@@ -194,9 +271,13 @@ export function sortGallery(cards, sort = "newest") {
   const list = [...(cards ?? [])];
   const byId = (a, b) => String(a.id).localeCompare(String(b.id));
   const byDate = (dir) => (a, b) => dir * (a.sortMs - b.sortMs) || byId(a, b);
+  const byMetric = (key) => (a, b) =>
+    (Number(b[key]) || 0) - (Number(a[key]) || 0) || byDate(-1)(a, b);
   const comparators = {
     newest: byDate(-1),
     oldest: byDate(1),
+    mostViews: byMetric("views"),
+    mostInteractions: byMetric("interactions"),
     longest: (a, b) =>
       durationForSort(b, -Infinity) - durationForSort(a, -Infinity) ||
       byDate(-1)(a, b),
@@ -214,10 +295,13 @@ export function sortGallery(cards, sort = "newest") {
 /**
  * Gallery cards: backlog ideas that have at least one platform link.
  * @param {Array} ideas - Parsed backlog ideas
+ * @param {Array} [rows=null] - Snapshot rows for analytics enrichment
  * @returns {Array<{id, topic, synopsis, durationSec, publishedAt, sortMs,
- *   links: Array<{lane, platform, url}>, thumb: string|null}>}
+ *   links: Array<{lane, platform, url}>, thumb: string|null,
+ *   category: string|null, views: number|null, likes: number|null,
+ *   comments: number|null, interactions: number|null}>}
  */
-export function buildGallery(ideas) {
+export function buildGallery(ideas, rows = null) {
   const cards = (ideas ?? [])
     .filter(
       (idea) =>
@@ -255,6 +339,40 @@ export function buildGallery(ideas) {
       const publishedRaw = Number.isFinite(sortMs)
         ? new Date(sortMs).toISOString().slice(0, 10)
         : null;
+
+      const matched = matchRowsForIdea(idea, links, rows);
+      let views = null;
+      let likes = null;
+      let comments = null;
+      let interactions = null;
+
+      if (matched.length > 0) {
+        views = matched.reduce((sum, r) => sum + numberOr(r.views), 0);
+        likes = matched.reduce((sum, r) => sum + numberOr(r.likes), 0);
+        comments = matched.reduce((sum, r) => sum + numberOr(r.comments), 0);
+        interactions = likes + comments;
+      } else if (
+        idea.views != null ||
+        idea.likes != null ||
+        idea.comments != null ||
+        idea.interactions != null
+      ) {
+        views = idea.views != null ? numberOr(idea.views) : null;
+        likes = idea.likes != null ? numberOr(idea.likes) : null;
+        comments = idea.comments != null ? numberOr(idea.comments) : null;
+        interactions =
+          idea.interactions != null
+            ? numberOr(idea.interactions)
+            : likes != null || comments != null
+              ? (likes ?? 0) + (comments ?? 0)
+              : null;
+      } else if (Array.isArray(rows)) {
+        views = 0;
+        likes = 0;
+        comments = 0;
+        interactions = 0;
+      }
+
       return {
         id: idea.id,
         topic:
@@ -265,6 +383,11 @@ export function buildGallery(ideas) {
         sortMs: Number.isFinite(sortMs) ? sortMs : 0,
         links,
         thumb,
+        category: resolveCategory(idea),
+        views,
+        likes,
+        comments,
+        interactions,
       };
     });
   return cards.sort((a, b) => b.sortMs - a.sortMs);

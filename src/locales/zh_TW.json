@@ -315,7 +315,9 @@
       "oldest": "最早發布",
       "longest": "時長最長",
       "shortest": "時長最短",
-      "titleAz": "標題 A–Z"
+      "titleAz": "標題 A–Z",
+      "mostViews": "播放量最高",
+      "mostInteractions": "互動量最高"
     },
     "pageInfo": "第 {{page}} / {{total}} 頁",
     "pagePrev": "上一頁",
@@ -339,6 +341,11 @@
     "topAge": "上線天數",
     "days": "{{n}} 天",
     "reportTitle": "最新週報",
-    "reportSummary": "{{date}} 週報全文"
+    "reportSummary": "{{date}} 週報全文",
+    "metricsAria": "影片數據指標",
+    "metricViews": "播放量",
+    "metricInteractions": "互動量",
+    "metricLikes": "點讚數",
+    "metricComments": "評論數"
   }
 }
