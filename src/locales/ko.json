@@ -162,7 +162,19 @@
       "backlog": "백로그",
       "projects": "프로젝트",
       "assets": "에셋",
-      "tokens": "토큰"
+      "tokens": "토큰",
+      "corpus": "코퍼스"
+    },
+    "corpus": {
+      "table": "테이블",
+      "searchPlaceholder": "의미 검색…",
+      "search": "검색",
+      "clear": "지우기",
+      "score": "점수",
+      "title": "제목",
+      "snippet": "발췌",
+      "noData": "이 테이블에 행이 없습니다",
+      "noMatches": "일치하는 결과가 없습니다"
     },
     "load_more": "더 불러오기",
     "error": "데이터를 불러오지 못했습니다.",

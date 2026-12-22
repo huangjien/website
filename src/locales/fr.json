@@ -164,7 +164,19 @@
       "backlog": "Backlog",
       "projects": "Projets",
       "assets": "Ressources",
-      "tokens": "Jetons"
+      "tokens": "Jetons",
+      "corpus": "Corpus"
+    },
+    "corpus": {
+      "table": "Table",
+      "searchPlaceholder": "Recherche sémantique…",
+      "search": "Rechercher",
+      "clear": "Effacer",
+      "score": "Score",
+      "title": "Titre",
+      "snippet": "Extrait",
+      "noData": "Aucune ligne dans cette table",
+      "noMatches": "Aucun résultat"
     },
     "load_more": "Charger plus",
     "error": "Échec du chargement des données.",

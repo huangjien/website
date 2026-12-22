@@ -164,7 +164,19 @@
       "backlog": "Backlog",
       "projects": "Projekte",
       "assets": "Assets",
-      "tokens": "Tokens"
+      "tokens": "Tokens",
+      "corpus": "Korpus"
+    },
+    "corpus": {
+      "table": "Tabelle",
+      "searchPlaceholder": "Semantische Suche…",
+      "search": "Suchen",
+      "clear": "Löschen",
+      "score": "Score",
+      "title": "Titel",
+      "snippet": "Auszug",
+      "noData": "Keine Zeilen in dieser Tabelle",
+      "noMatches": "Keine Treffer"
     },
     "load_more": "Mehr laden",
     "error": "Daten konnten nicht geladen werden.",

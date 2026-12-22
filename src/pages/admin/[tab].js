@@ -7,6 +7,7 @@ import BacklogTab from "../../components/admin/BacklogTab";
 import ProjectsTab from "../../components/admin/ProjectsTab";
 import AssetsTab from "../../components/admin/AssetsTab";
 import TokensTab from "../../components/admin/TokensTab";
+import CorpusTab from "../../components/admin/CorpusTab";
 
 const TAB_COMPONENTS = {
   settings: SettingsTab,
@@ -14,6 +15,7 @@ const TAB_COMPONENTS = {
   projects: ProjectsTab,
   assets: AssetsTab,
   tokens: TokensTab,
+  corpus: CorpusTab,
 };
 
 /**

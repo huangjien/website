@@ -3,7 +3,14 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useTitle } from "ahooks";
 import { signIn, useSession } from "next-auth/react";
-import { BiCog, BiListUl, BiFolder, BiImage, BiKey } from "react-icons/bi";
+import {
+  BiBook,
+  BiCog,
+  BiListUl,
+  BiFolder,
+  BiImage,
+  BiKey,
+} from "react-icons/bi";
 import Button from "../ui/button";
 import { cn } from "../../lib/cn";
 
@@ -13,6 +20,7 @@ const ADMIN_TABS = [
   { id: "projects", icon: BiFolder, labelKey: "admin.tabs.projects" },
   { id: "assets", icon: BiImage, labelKey: "admin.tabs.assets" },
   { id: "tokens", icon: BiKey, labelKey: "admin.tabs.tokens" },
+  { id: "corpus", icon: BiBook, labelKey: "admin.tabs.corpus" },
 ];
 
 /**

@@ -164,7 +164,19 @@
       "backlog": "Backlog",
       "projects": "Proyectos",
       "assets": "Recursos",
-      "tokens": "Tokens"
+      "tokens": "Tokens",
+      "corpus": "Corpus"
+    },
+    "corpus": {
+      "table": "Tabla",
+      "searchPlaceholder": "Búsqueda semántica…",
+      "search": "Buscar",
+      "clear": "Limpiar",
+      "score": "Puntuación",
+      "title": "Título",
+      "snippet": "Fragmento",
+      "noData": "No hay filas en esta tabla",
+      "noMatches": "Sin coincidencias"
     },
     "load_more": "Cargar más",
     "error": "Error al cargar los datos.",

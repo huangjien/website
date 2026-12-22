@@ -162,7 +162,19 @@
       "backlog": "バックログ",
       "projects": "プロジェクト",
       "assets": "アセット",
-      "tokens": "トークン"
+      "tokens": "トークン",
+      "corpus": "コーパス"
+    },
+    "corpus": {
+      "table": "テーブル",
+      "searchPlaceholder": "意味検索…",
+      "search": "検索",
+      "clear": "クリア",
+      "score": "スコア",
+      "title": "タイトル",
+      "snippet": "スニペット",
+      "noData": "このテーブルには行がありません",
+      "noMatches": "一致する結果はありません"
     },
     "load_more": "さらに読み込む",
     "error": "データの読み込みに失敗しました。",

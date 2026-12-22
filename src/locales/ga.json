@@ -162,7 +162,19 @@
       "backlog": "Backlog",
       "projects": "Tionscadail",
       "assets": "Sócmhainní",
-      "tokens": "Tocanna"
+      "tokens": "Tocanna",
+      "corpus": "Cartlann"
+    },
+    "corpus": {
+      "table": "Tábla",
+      "searchPlaceholder": "Cuardaigh go séimeantach…",
+      "search": "Cuardaigh",
+      "clear": "Glan",
+      "score": "Scor",
+      "title": "Teideal",
+      "snippet": "Blosc",
+      "noData": "Níl aon ró sa tábla seo",
+      "noMatches": "Níl toradh ar bith"
     },
     "load_more": "Lódáil tuilleadh",
     "error": "Theip ar lódáil na sonraí.",

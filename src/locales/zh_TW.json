@@ -164,7 +164,19 @@
       "backlog": "待辦",
       "projects": "專案",
       "assets": "資產",
-      "tokens": "權杖"
+      "tokens": "權杖",
+      "corpus": "語料"
+    },
+    "corpus": {
+      "table": "資料表",
+      "searchPlaceholder": "語義搜尋…",
+      "search": "搜尋",
+      "clear": "清除",
+      "score": "匹配度",
+      "title": "標題",
+      "snippet": "片段",
+      "noData": "該表暫無資料",
+      "noMatches": "沒有符合結果"
     },
     "load_more": "載入更多",
     "error": "資料載入失敗。",

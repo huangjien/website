@@ -164,7 +164,19 @@
       "backlog": "待办",
       "projects": "项目",
       "assets": "资产",
-      "tokens": "令牌"
+      "tokens": "令牌",
+      "corpus": "语料"
+    },
+    "corpus": {
+      "table": "表",
+      "searchPlaceholder": "语义搜索…",
+      "search": "搜索",
+      "clear": "清除",
+      "score": "匹配度",
+      "title": "标题",
+      "snippet": "片段",
+      "noData": "该表暂无数据",
+      "noMatches": "没有匹配结果"
     },
     "load_more": "加载更多",
     "error": "数据加载失败。",
