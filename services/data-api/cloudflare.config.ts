@@ -28,6 +28,10 @@ export default defineConfig({
       FILES: bindings.r2({
         name: "ai-video-data",
       }),
+      // Corpus semantic search: embeddings via Workers AI, vectors in the
+      // 1024-dim cosine index (see migrations/0004_corpus.sql for rows).
+      AI: bindings.ai(),
+      VEC: bindings.vectorize({ name: "corpus-index" }),
     },
   },
 });

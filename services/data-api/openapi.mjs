@@ -417,6 +417,313 @@ export default {
         },
       },
     },
+    "/api/v1/corpus/schema": {
+      get: {
+        tags: ["corpus"],
+        summary: "The corpus mirror's manifest",
+        description:
+          "The source schema version the corpus mirror implements and the tables it mirrors, each with the D1 table rows land in, the source columns it accepts (the derived `content_sha`/`embedded_at` pair is excluded — the client sends source columns only), and the columns that name a row.",
+        operationId: "getCorpusSchema",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["schema", "schemaVersion", "tables"],
+            properties: {
+              schema: { type: "string", const: "corpus/1" },
+              schemaVersion: { type: "integer" },
+              tables: {
+                type: "object",
+                additionalProperties: {
+                  type: "object",
+                  required: ["table", "columns", "key"],
+                  properties: {
+                    table: { type: "string" },
+                    columns: { type: "array", items: { type: "string" } },
+                    key: { type: "array", items: { type: "string" } },
+                  },
+                },
+              },
+            },
+          }),
+          401: unauthorized(),
+          405: methodNotAllowed(),
+        },
+      },
+    },
+    "/api/v1/corpus/import": {
+      put: {
+        tags: ["corpus"],
+        summary: "Import the novel corpus's rows (write scope)",
+        description:
+          'NDJSON, one `{"table": "...", "row": {...}}` per line. The `X-Corpus-Tables` header declares the covered tables. Every row is upserted into D1; the worker builds each row\'s embedding text, hashes it into `content_sha`, and re-embeds only the rows whose hash changed — via Workers AI into the Vectorize index. An unchanged corpus costs no embedding calls.',
+        operationId: "importCorpusRows",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "X-Corpus-Tables",
+            in: "header",
+            required: true,
+            schema: { type: "string" },
+            description: "Comma-separated corpus table names the body covers.",
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/x-ndjson": {
+              schema: {
+                type: "object",
+                required: ["table", "row"],
+                properties: {
+                  table: { type: "string" },
+                  row: { type: "object", additionalProperties: true },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["counts", "embedded", "importedAt"],
+            properties: {
+              counts: {
+                type: "object",
+                description: "Rows written per table.",
+                additionalProperties: { type: "integer" },
+              },
+              embedded: {
+                type: "object",
+                description: "Rows embedded per table.",
+                additionalProperties: { type: "integer" },
+              },
+              importedAt: { type: "string" },
+            },
+          }),
+          400: errorResponse(
+            "invalid_json, unknown_table, table_not_declared, invalid_row, missing_column, unknown_column, invalid_value, missing_tables.",
+          ),
+          401: unauthorized(),
+          403: errorResponse("The token is not a write token."),
+          405: methodNotAllowed(),
+        },
+      },
+    },
+    "/api/v1/corpus/search": {
+      post: {
+        tags: ["corpus"],
+        summary: "Semantic search over the corpus",
+        description:
+          "Embeds the query and returns the nearest corpus rows from the Vectorize index, best score first, each with a snippet cut from the row's own embedding text. Any valid token may search; `table` restricts the search to one registered table.",
+        operationId: "searchCorpus",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["query"],
+                properties: {
+                  query: { type: "string" },
+                  k: {
+                    type: "integer",
+                    minimum: 1,
+                    maximum: 25,
+                    description: "How many hits; default 8.",
+                  },
+                  table: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["matches"],
+            properties: {
+              matches: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["table", "id", "score", "title", "snippet"],
+                  properties: {
+                    table: { type: "string" },
+                    id: { type: "string" },
+                    score: { type: "number" },
+                    title: { type: "string" },
+                    snippet: { type: "string" },
+                  },
+                },
+              },
+            },
+          }),
+          400: errorResponse("invalid_query, invalid_k, unknown_table."),
+          401: unauthorized(),
+          405: methodNotAllowed(),
+        },
+      },
+    },
+    "/api/v1/corpus/export": {
+      get: {
+        tags: ["corpus"],
+        summary: "Export the corpus as NDJSON import lines",
+        description:
+          "Every corpus row as `corpus/import`-shaped NDJSON — source columns only, the derived `content_sha`/`embedded_at` pair stays server-side. The read path a read-only client syncs a local mirror through: pull once per change, upsert locally. `tables` narrows the dump; omit it for all five tables.",
+        operationId: "exportCorpus",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "tables",
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+            description:
+              "Comma-separated corpus table names; omit for every table.",
+          },
+        ],
+        responses: {
+          200: {
+            description: 'NDJSON, one `{"table", "row"}` per line.',
+            content: { "application/x-ndjson": { schema: { type: "string" } } },
+          },
+          400: errorResponse("unknown_table."),
+          401: unauthorized(),
+          405: methodNotAllowed(),
+        },
+      },
+    },
+    "/api/v1/corpus/row": {
+      get: {
+        tags: ["corpus"],
+        summary: "Read corpus rows by key",
+        description:
+          "With `table` and `id`, the single row (source columns only) or 404. With `table` alone, every row of that table.",
+        operationId: "readCorpusRow",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "table",
+            in: "query",
+            required: true,
+            schema: { type: "string" },
+            description: "A registered corpus table name.",
+          },
+          {
+            name: "id",
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+            description: "The row's key; omit to list the whole table.",
+          },
+        ],
+        responses: {
+          200: jsonBody({
+            oneOf: [
+              { type: "object", additionalProperties: true },
+              {
+                type: "object",
+                required: ["rows"],
+                properties: {
+                  rows: { type: "array", items: { type: "object" } },
+                },
+              },
+            ],
+          }),
+          400: errorResponse("unknown_table."),
+          401: unauthorized(),
+          404: errorResponse("No row with that id."),
+          405: methodNotAllowed(),
+        },
+      },
+      put: {
+        tags: ["corpus"],
+        summary: "Upsert one corpus row (write scope)",
+        description:
+          'JSON `{"table", "row"}` — the same embed-on-change contract as the bulk import: the worker recomputes the row\'s embedding text hash and re-embeds only when an embed-column value actually changed. A write that touches no embed column costs no embedding call.',
+        operationId: "upsertCorpusRow",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["table", "row"],
+                properties: {
+                  table: { type: "string" },
+                  row: { type: "object", additionalProperties: true },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["counts", "embedded", "importedAt"],
+            properties: {
+              counts: {
+                type: "object",
+                additionalProperties: { type: "integer" },
+              },
+              embedded: {
+                type: "object",
+                additionalProperties: { type: "integer" },
+              },
+              importedAt: { type: "string" },
+            },
+          }),
+          400: errorResponse(
+            "invalid_row, unknown_table, missing_column, unknown_column, invalid_value.",
+          ),
+          401: unauthorized(),
+          403: errorResponse("The token is not a write token."),
+          405: methodNotAllowed(),
+        },
+      },
+      delete: {
+        tags: ["corpus"],
+        summary: "Delete one corpus row and its vector (write scope)",
+        description:
+          "Removes the D1 row and the Vectorize vector, whose id derives from the row id alone. No row, no embedding — ever.",
+        operationId: "deleteCorpusRow",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "table",
+            in: "query",
+            required: true,
+            schema: { type: "string" },
+          },
+          {
+            name: "id",
+            in: "query",
+            required: true,
+            schema: { type: "string" },
+          },
+        ],
+        responses: {
+          200: jsonBody({
+            type: "object",
+            required: ["deleted", "vectorId"],
+            properties: {
+              deleted: {
+                type: "boolean",
+                description: "False when the D1 row was already gone.",
+              },
+              vectorId: { type: "string" },
+            },
+          }),
+          400: errorResponse("invalid_params, unknown_table."),
+          401: unauthorized(),
+          403: errorResponse("The token is not a write token."),
+          405: methodNotAllowed(),
+        },
+      },
+    },
     "/api/v1/assets": {
       get: listEndpoint(
         "#/components/schemas/FileEntry",

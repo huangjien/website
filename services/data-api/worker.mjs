@@ -13,6 +13,15 @@ import {
   parseVersionHeader,
   readFactoryIdeas,
 } from "./factory.mjs";
+import {
+  corpusManifest,
+  deleteCorpusRow,
+  exportCorpus,
+  importCorpus,
+  parseCorpusTablesHeader,
+  readCorpusRows,
+  searchCorpus,
+} from "./corpus.mjs";
 
 const root = "/api/v1/";
 const privateHeaders = {
@@ -251,6 +260,122 @@ async function route(request, env) {
     }
   }
 
+  if (url.pathname === root + "corpus/schema") {
+    if (method !== "GET")
+      return error("method_not_allowed", 405, { Allow: "GET" });
+    return json(corpusManifest());
+  }
+  if (url.pathname === root + "corpus/import") {
+    if (method !== "PUT")
+      return error("method_not_allowed", 405, { Allow: "PUT" });
+    if (token.scope !== "write") return error("forbidden", 403);
+    try {
+      const body = await request.text();
+      return json(
+        await importCorpus(env.DB, env.AI, env.VEC, body, {
+          tables: parseCorpusTablesHeader(
+            request.headers.get("X-Corpus-Tables"),
+          ),
+          embedAll: request.headers.get("X-Corpus-Embed-All") === "1",
+        }),
+      );
+    } catch (cause) {
+      if (cause instanceof FactoryError) return error(cause.code, cause.status);
+      throw cause;
+    }
+  }
+  if (url.pathname === root + "corpus/search") {
+    if (method !== "POST")
+      return error("method_not_allowed", 405, { Allow: "POST" });
+    try {
+      const body = await request.json();
+      return json(
+        await searchCorpus(env.DB, env.AI, env.VEC, {
+          query: body?.query,
+          k: body?.k,
+          table: body?.table,
+        }),
+      );
+    } catch (cause) {
+      if (cause instanceof FactoryError) return error(cause.code, cause.status);
+      throw cause;
+    }
+  }
+  if (url.pathname === root + "corpus/export") {
+    if (method !== "GET")
+      return error("method_not_allowed", 405, { Allow: "GET" });
+    try {
+      const tables = url.searchParams.get("tables");
+      const { body } = await exportCorpus(env.DB, {
+        tables: tables === null ? undefined : parseCorpusTablesHeader(tables),
+      });
+      return new Response(body, {
+        status: 200,
+        headers: { "Content-Type": "application/x-ndjson" },
+      });
+    } catch (cause) {
+      if (cause instanceof FactoryError) return error(cause.code, cause.status);
+      throw cause;
+    }
+  }
+  if (url.pathname === root + "corpus/row") {
+    const table = url.searchParams.get("table") ?? undefined;
+    const id = url.searchParams.get("id") ?? undefined;
+    if (method === "GET") {
+      try {
+        const rows = await readCorpusRows(env.DB, { table, id });
+        if (id !== undefined) {
+          return rows.length === 1 ? json(rows[0]) : error("not_found", 404);
+        }
+        return json({ rows });
+      } catch (cause) {
+        if (cause instanceof FactoryError)
+          return error(cause.code, cause.status);
+        throw cause;
+      }
+    }
+    if (method === "PUT") {
+      if (token.scope !== "write") return error("forbidden", 403);
+      try {
+        const body = await request.json();
+        const rowTable = body?.table;
+        const row = body?.row;
+        if (
+          typeof rowTable !== "string" ||
+          row === null ||
+          typeof row !== "object" ||
+          typeof row.id !== "string" ||
+          row.id === ""
+        ) {
+          return error("invalid_row", 400);
+        }
+        const text = `${JSON.stringify({ table: rowTable, row })}\n`;
+        return json(
+          await importCorpus(env.DB, env.AI, env.VEC, text, {
+            tables: [rowTable],
+          }),
+        );
+      } catch (cause) {
+        if (cause instanceof FactoryError)
+          return error(cause.code, cause.status);
+        throw cause;
+      }
+    }
+    if (method === "DELETE") {
+      if (token.scope !== "write") return error("forbidden", 403);
+      if (table === undefined || id === undefined)
+        return error("invalid_params", 400);
+      try {
+        return json(await deleteCorpusRow(env.DB, env.VEC, { table, id }));
+      } catch (cause) {
+        if (cause instanceof FactoryError)
+          return error(cause.code, cause.status);
+        throw cause;
+      }
+    }
+    return error("method_not_allowed", 405, { Allow: "GET, PUT, DELETE" });
+  }
+
   let segments;
   try {
     segments = url.pathname
@@ -293,7 +418,11 @@ export default {
       return await route(request, env);
     } catch (cause) {
       const requestId = crypto.randomUUID();
-      console.error({ requestId, method: request.method, error: cause.name });
+      const detail =
+        cause instanceof Error
+          ? `${cause.name}: ${cause.message}`
+          : String(cause);
+      console.error({ requestId, method: request.method, error: detail });
       return json({ error: "internal_error", requestId }, 500);
     }
   },

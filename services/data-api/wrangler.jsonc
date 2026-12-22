@@ -13,5 +13,9 @@
     },
   ],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "ai-video-data" }],
+  // Corpus semantic search: rows in D1 (corpus_*), embeddings via Workers
+  // AI bge-m3, vectors in the 1024-dim cosine index below.
+  "ai": { "binding": "AI" },
+  "vectorize": [{ "binding": "VEC", "index_name": "corpus-index" }],
   "observability": { "enabled": true },
 }
