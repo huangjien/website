@@ -242,8 +242,8 @@ export default function CorpusTab() {
     <div className='min-h-max' data-testid='corpus-tab'>
       <div className='rounded-xl glass p-4 shadow-sm m-2 space-y-3'>
         <div className='flex flex-wrap items-end gap-4'>
-          <label className='flex flex-col gap-1 text-sm text-muted-foreground'>
-            {t("admin.corpus.table")}
+          <label className='flex flex-col gap-1'>
+            <span className='sr-only'>{t("admin.corpus.table")}</span>
             <Select
               data-testid='corpus-table-select'
               className='w-56'
@@ -265,12 +265,13 @@ export default function CorpusTab() {
               ))}
             </Select>
           </label>
-          <label className='flex flex-col gap-1 text-sm text-muted-foreground'>
-            {t("admin.corpus.search")}
-            <div className='relative w-72'>
+          <label className='flex flex-col gap-1'>
+            <span className='sr-only'>{t("admin.corpus.search")}</span>
+            <div className='relative w-72 [&_input]:pr-16'>
               <Input
                 data-testid='corpus-search-input'
-                className='w-full pr-20'
+                aria-label={t("admin.corpus.search")}
+                className='w-full'
                 placeholder={t("admin.corpus.searchPlaceholder")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -403,18 +404,6 @@ export default function CorpusTab() {
         <EmptyState message={t("admin.corpus.noData")} icon={BiBook} />
       ) : (
         <>
-          <div className='space-y-3 m-2' data-testid='corpus-rows-list'>
-            {visibleRows.map((row, index) => (
-              <RowCard
-                key={row[idColumn] ?? index}
-                row={row}
-                columns={columns}
-                idColumn={idColumn}
-                copiedId={copiedId}
-                onCopy={copyId}
-              />
-            ))}
-          </div>
           {totalPages > 1 && (
             <nav
               data-testid='corpus-pagination'
@@ -422,7 +411,7 @@ export default function CorpusTab() {
                 page: safePage,
                 total: totalPages,
               })}
-              className='flex items-center justify-center gap-2 m-2'
+              className='flex items-center justify-center gap-2 m-2 mb-3'
             >
               <Button
                 size='icon'
@@ -450,6 +439,18 @@ export default function CorpusTab() {
               </Button>
             </nav>
           )}
+          <div className='space-y-3 m-2' data-testid='corpus-rows-list'>
+            {visibleRows.map((row, index) => (
+              <RowCard
+                key={row[idColumn] ?? index}
+                row={row}
+                columns={columns}
+                idColumn={idColumn}
+                copiedId={copiedId}
+                onCopy={copyId}
+              />
+            ))}
+          </div>
         </>
       )}
     </div>
