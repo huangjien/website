@@ -9,6 +9,7 @@ import Input from "../ui/input";
 import EmptyState from "../EmptyState";
 import { Select, SelectItem } from "../ui/select";
 import { fetchAdminResource } from "../../lib/useAdminResource";
+import { detectStructured } from "../../lib/structuredText";
 import { MarkdownContent } from "../MarkdownContent";
 import { TabError, TabLoading } from "./TabStates";
 
@@ -132,16 +133,30 @@ const RowCard = ({ row, columns, idColumn, copiedId, onCopy }) => {
           ))}
         </dl>
       )}
-      {longEntries.map(([column, text]) => (
-        <section key={column} className='space-y-1'>
-          <div className='font-mono text-xs text-muted-foreground'>
-            {column}
-          </div>
-          <div className='rounded-md border p-3 max-h-96 overflow-y-auto text-sm leading-relaxed'>
-            <MarkdownContent>{text}</MarkdownContent>
-          </div>
-        </section>
-      ))}
+      {longEntries.map(([column, text]) => {
+        const structured = detectStructured(text);
+        return (
+          <section key={column} className='space-y-1'>
+            <div className='font-mono text-xs text-muted-foreground'>
+              {column}
+              {structured && (
+                <Badge variant='outline' className='ms-2 font-sans'>
+                  {structured.format.toUpperCase()}
+                </Badge>
+              )}
+            </div>
+            <div className='rounded-md border p-3 max-h-96 overflow-y-auto text-sm leading-relaxed'>
+              {structured ? (
+                <pre className='font-mono text-xs whitespace-pre overflow-x-auto m-0'>
+                  <code>{structured.text}</code>
+                </pre>
+              ) : (
+                <MarkdownContent>{text}</MarkdownContent>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </article>
   );
 };
