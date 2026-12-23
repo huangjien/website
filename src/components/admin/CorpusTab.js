@@ -9,23 +9,25 @@ import Input from "../ui/input";
 import EmptyState from "../EmptyState";
 import { Select, SelectItem } from "../ui/select";
 import { fetchAdminResource } from "../../lib/useAdminResource";
+import { MarkdownContent } from "../MarkdownContent";
 import { TabError, TabLoading } from "./TabStates";
 
-/** Cards per rows-table page. */
-const PER_PAGE = 25;
+/** Cards per rows view; cards are tall, so fewer per page than tables. */
+const PER_PAGE = 10;
 
-/** Columns that carry no information (constant in every row). */
-const HIDDEN_COLUMNS = new Set(["idx", "source"]);
+/** Columns that carry no information (constant or owner-only). */
+const HIDDEN_COLUMNS = new Set(["idx", "source", "user_id"]);
 
-/** Cells longer than this render as a full-text textarea. */
-const TEXTAREA_MIN_CHARS = 60;
+/** Meta-ish columns that render as compact chips next to the title. */
+const CHIP_COLUMNS = new Set([
+  "language",
+  "language_code",
+  "updated_at",
+  "created_at",
+]);
 
-/** Long cells render as a read-only textarea with an estimated height. */
-const textareaRows = (text) =>
-  Math.min(
-    12,
-    Math.max(2, text.split("\n").length + Math.floor(text.length / 80)),
-  );
+/** Field values longer than this render as full-width markdown blocks. */
+const LONG_FIELD_MIN_CHARS = 60;
 
 const asText = (value) =>
   value === null || value === undefined
@@ -63,6 +65,84 @@ const IdChip = ({ value, copied, onCopy }) => {
         {isCopied ? t("global.copy_to_clipboard") : value}
       </span>
     </button>
+  );
+};
+
+/**
+ * One corpus row as a card: the key chip plus title and meta chips in the
+ * header, short columns as compact label/value rows, and long columns as
+ * full-width markdown blocks.
+ * @param {Object} props
+ * @param {Object} props.row - The corpus row (source columns).
+ * @param {string[]} props.columns - Visible columns for this table.
+ * @param {string} props.idColumn - The column holding the row key.
+ * @param {string|null} props.copiedId - The id currently marked copied.
+ * @param {Function} props.onCopy - Copy handler for the id chip.
+ * @returns {JSX.Element} The rendered card.
+ */
+const RowCard = ({ row, columns, idColumn, copiedId, onCopy }) => {
+  const titleText = asText(row.title);
+  const chipEntries = columns
+    .filter(
+      (column) =>
+        column !== idColumn &&
+        column !== "title" &&
+        CHIP_COLUMNS.has(column) &&
+        asText(row[column]),
+    )
+    .map((column) => [column, asText(row[column])]);
+  const bodyEntries = columns
+    .filter(
+      (column) =>
+        column !== idColumn && column !== "title" && !CHIP_COLUMNS.has(column),
+    )
+    .map((column) => [column, asText(row[column])]);
+  const shortEntries = bodyEntries.filter(
+    ([, text]) => text.length <= LONG_FIELD_MIN_CHARS,
+  );
+  const longEntries = bodyEntries.filter(
+    ([, text]) => text.length > LONG_FIELD_MIN_CHARS,
+  );
+
+  return (
+    <article
+      data-testid='corpus-row-card'
+      className='rounded-xl glass p-4 shadow-sm space-y-3'
+    >
+      <header className='flex flex-wrap items-center gap-2'>
+        {typeof row[idColumn] === "string" && (
+          <IdChip value={row[idColumn]} copied={copiedId} onCopy={onCopy} />
+        )}
+        {titleText && <h3 className='font-medium text-base'>{titleText}</h3>}
+        {chipEntries.map(([column, text]) => (
+          <Badge key={column} variant='outline'>
+            {text}
+          </Badge>
+        ))}
+      </header>
+      {shortEntries.length > 0 && (
+        <dl className='space-y-1 text-sm'>
+          {shortEntries.map(([column, text]) => (
+            <div key={column} className='flex gap-2'>
+              <dt className='font-mono text-xs text-muted-foreground pt-0.5 shrink-0'>
+                {column}
+              </dt>
+              <dd className='min-w-0 break-words'>{text || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {longEntries.map(([column, text]) => (
+        <section key={column} className='space-y-1'>
+          <div className='font-mono text-xs text-muted-foreground'>
+            {column}
+          </div>
+          <div className='rounded-md border p-3 max-h-96 overflow-y-auto text-sm leading-relaxed'>
+            <MarkdownContent>{text}</MarkdownContent>
+          </div>
+        </section>
+      ))}
+    </article>
   );
 };
 
@@ -158,25 +238,6 @@ export default function CorpusTab() {
   );
   const matches = Array.isArray(hits.data?.matches) ? hits.data.matches : [];
 
-  const renderCell = (value, column) => {
-    const text = asText(value);
-    if (column === idColumn && typeof value === "string") {
-      return <IdChip value={value} copied={copiedId} onCopy={copyId} />;
-    }
-    if (text.length > TEXTAREA_MIN_CHARS) {
-      return (
-        <textarea
-          readOnly
-          value={text}
-          rows={textareaRows(text)}
-          className='w-full resize-y rounded-md border-0 bg-transparent text-sm leading-snug focus:outline-none'
-          aria-label={t("admin.corpus.fullText")}
-        />
-      );
-    }
-    return text || "—";
-  };
-
   return (
     <div className='min-h-max' data-testid='corpus-tab'>
       <div className='rounded-xl glass p-4 shadow-sm m-2 space-y-3'>
@@ -217,11 +278,12 @@ export default function CorpusTab() {
                   if (e.key === "Enter") runSearch();
                 }}
               />
-              <div className='absolute end-1 top-1 flex items-center gap-1 h-8'>
+              <div className='absolute end-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5'>
                 {query && (
                   <Button
                     size='icon'
                     variant='ghost'
+                    className='h-7 w-7'
                     onClick={clearSearch}
                     aria-label={t("admin.corpus.clear")}
                   >
@@ -231,6 +293,7 @@ export default function CorpusTab() {
                 <Button
                   size='icon'
                   variant='ghost'
+                  className='h-7 w-7'
                   onClick={runSearch}
                   disabled={!query.trim()}
                   aria-label={t("admin.corpus.search")}
@@ -340,39 +403,17 @@ export default function CorpusTab() {
         <EmptyState message={t("admin.corpus.noData")} icon={BiBook} />
       ) : (
         <>
-          <div className='overflow-x-auto rounded-md border m-2'>
-            <table
-              data-testid='corpus-rows-table'
-              className='w-full text-sm table-fixed'
-            >
-              <thead>
-                <tr className='border-b bg-muted/50'>
-                  {columns.map((column) => (
-                    <th
-                      key={column}
-                      scope='col'
-                      className='px-3 py-2 text-start font-mono font-medium'
-                    >
-                      {column}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((row, index) => (
-                  <tr
-                    key={row[columns[0]] ?? index}
-                    className='border-b last:border-b-0 align-top'
-                  >
-                    {columns.map((column) => (
-                      <td key={column} className='px-3 py-1'>
-                        {renderCell(row[column], column)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className='space-y-3 m-2' data-testid='corpus-rows-list'>
+            {visibleRows.map((row, index) => (
+              <RowCard
+                key={row[idColumn] ?? index}
+                row={row}
+                columns={columns}
+                idColumn={idColumn}
+                copiedId={copiedId}
+                onCopy={copyId}
+              />
+            ))}
           </div>
           {totalPages > 1 && (
             <nav

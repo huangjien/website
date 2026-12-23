@@ -79,6 +79,25 @@ test("exportCorpus emits NDJSON that imports back into a fresh mirror, which the
   expect(fresh.rows("corpus_writing_patterns")[0].id).toBe("wp-1");
 });
 
+test("embeddingText strips template structure for character_templates only", async () => {
+  const noisy = {
+    id: "ct-x",
+    title: "贾雨村",
+    character_summaries:
+      "贾雨村 - [投机型求生者]\n---\n## 7. 基础信息\n\n### 7.1 原型与定位\n- 投机型官僚\n- 机会主义者",
+  };
+  const cleaned = embeddingText("character_templates", noisy);
+  expect(cleaned).not.toMatch(/基础信息|^\s*---/m);
+  expect(cleaned).toContain("投机型官僚");
+  expect(cleaned).toContain("贾雨村 - [投机型求生者]");
+  // Same row for another table: no stripping applied.
+  const untouched = embeddingText("scene_templates", {
+    id: "st-x",
+    scene_synopses: noisy.character_summaries,
+  });
+  expect(untouched).toContain("## 7. 基础信息");
+});
+
 test("deleteCorpusRow removes the row and its vector; missing rows still clear vectors", async () => {
   const db = fakeDb();
   const vec = fakeVec();

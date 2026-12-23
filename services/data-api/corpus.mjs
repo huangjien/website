@@ -233,12 +233,24 @@ export async function deleteCorpusRow(db, vec, { table, id }) {
 }
 
 /**
- * The text an embedding is built from: the row's embed columns, in the
- * registry's order, empty values dropped, joined with blank lines.
- * @param {string} table The registered table name.
- * @param {Object} row The row's source values.
- * @returns {string} The text, truncated to the model's input budget.
+ * Drop the template structure from a filled markdown template:
+ * heading lines ("## 7. 基础信息", "### 7.1 原型与定位") number the
+ * form, they do not describe the character; `---` separators are
+ * layout. Body bullets keep the signal, so only those lines go.
+ * @param {string} text The joined embed columns.
+ * @returns {string} The text without heading/separator lines.
  */
+function stripTemplateStructure(text) {
+  const lines = text
+    .split("\n")
+    .filter((line) => !/^\s*(#{1,6}\s|-{3,}\s*$)/.test(line));
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/** Tables embedded from a filled markdown template that needs
+ *  {@link stripTemplateStructure} before hashing and embedding. */
+const TEMPLATE_TABLES = new Set(["character_templates"]);
+
 export function embeddingText(table, row) {
   const spec = CORPUS_TABLES[table];
   if (!spec) throw new FactoryError("unknown_table");
@@ -246,7 +258,10 @@ export function embeddingText(table, row) {
     .map((column) => row[column])
     .filter((value) => typeof value === "string" && value !== "")
     .join("\n\n");
-  return text.slice(0, MAX_EMBEDDING_CHARS);
+  const cleaned = TEMPLATE_TABLES.has(table)
+    ? stripTemplateStructure(text)
+    : text;
+  return cleaned.slice(0, MAX_EMBEDDING_CHARS);
 }
 
 /**
