@@ -198,6 +198,8 @@
       "as_of": "Database as of {{time}} UTC",
       "content": "Content",
       "status_candidate": "Candidate (idea + proposed)",
+      "status_open": "Open (proposed + idea + drafting)",
+      "status_archive": "Archive (drafted + dropped)",
       "status_proposed": "Proposed",
       "status_idea": "Idea",
       "status_drafting": "Drafting",

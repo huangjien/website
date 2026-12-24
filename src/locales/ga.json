@@ -196,6 +196,8 @@
       "as_of": "Bunachar sonraí go dtí {{time}} UTC",
       "content": "Inneachar",
       "status_candidate": "Iarrthóir (smaoineamh + beartaithe)",
+      "status_open": "Oscailte (beartaithe + smaointe + faoi dhréachtú)",
+      "status_archive": "Cartlann (críochnaithe + fágtha ar lár)",
       "status_proposed": "Molta",
       "status_idea": "Smaoineamh",
       "status_drafting": "Dréachtú",

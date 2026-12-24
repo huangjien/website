@@ -196,6 +196,8 @@
       "as_of": "قاعدة البيانات حتى {{time}} UTC",
       "content": "المحتوى",
       "status_candidate": "مرشح (فكرة + مقترح)",
+      "status_open": "مفتوحة (مقترح + فكرة + قيد الصياغة)",
+      "status_archive": "الأرشيف (مكتمل + مستبعد)",
       "status_proposed": "مقترح",
       "status_idea": "فكرة",
       "status_drafting": "قيد الصياغة",

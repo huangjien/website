@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { parseBacklog } from "@/lib/backlogParser";
+import { toIdeaCard } from "@/lib/factoryIdeas";
 import {
   buildGallery,
   platformStats,
@@ -11,112 +11,75 @@ import {
   weeklyDelta,
 } from "@/lib/videosStats";
 
-// ── parseBacklog ───────────────────────────────────────────────────────
+// ── mirror row fixture (factory/ideas → toIdeaCard → buildGallery) ────
 
-const FIXTURE = [
-  "schema: backlog/1",
-  "ideas:",
-  "  - id: 2026-11-30-tildy-the-brief-debut",
-  '    topic: "欧·亨利《蒂尔迪》The Brief Debut of Tildy:醉汉的一吻让她以为自己被爱 约',
-  "      1900 词。原文",
-  '      1906《四百万》https://en.wikisource.org/wiki/Tildy"',
-  "    status: drafted",
-  "    created: 2026-11-30",
-  "    note: 小餐馆两个女侍:美丽的艾琳人人捧,平凡的蒂尔迪无人问津",
-  "      第三天他来道歉",
-  "    anchors:",
-  "      - 欧·亨利 O. Henry",
-  "      - Tildy 蒂尔迪",
-  "    duration: 760",
-  "    progress:",
-  "      make-zh: 2026-12-07 05:17:13.080000+00:00",
-  "      publish-yt-zh: 2026-12-08 19:35:20.347000+00:00",
-  "    links:",
-  "      bili-zh: https://www.bilibili.com/video/BV1AekDz3EmS",
-  "      wechat-short-zh: https://weixin.qq.com/sph/Aq0mSmErN",
-  "      yt-zh: https://youtu.be/eMpQhS2O7iU",
-  "    publish:",
-  "      wechat-zh:",
-  "        title: 蒂尔迪竖屏版",
-  "        topics:",
-  "          - 欧亨利",
-  "          - 竖屏短片",
-  "        durationSec: 179.049",
-  "        visible: 1",
-  "        publishedAt: 2026-12-11 00:01:41+00:00",
-  "    content: |",
-  "      # 蒂尔迪",
-  "      正文第二行",
-  "",
-  "      ## 小节",
-  "      - 列表项:值",
-  "  - id: 2026-12-01-second",
-  "    topic: 第二部",
-  "    status: idea",
-  "    created: 2026-12-01",
-].join("\n");
-
-describe("parseBacklog", () => {
-  const { schema, ideas } = parseBacklog(FIXTURE);
-
-  test("9a1c02a reads the document header and both idea entries", () => {
-    expect(schema).toBe("backlog/1");
-    expect(ideas).toHaveLength(2);
-    expect(ideas[0].id).toBe("2026-11-30-tildy-the-brief-debut");
-    expect(ideas[1].id).toBe("2026-12-01-second");
-    expect(ideas[1].topic).toBe("第二部");
-  });
-
-  test("c7e3541 folds folded quoted topic and plain note continuations", () => {
-    expect(ideas[0].topic).toBe(
-      "欧·亨利《蒂尔迪》The Brief Debut of Tildy:醉汉的一吻让她以为自己被爱 约 " +
-        "1900 词。原文 1906《四百万》https://en.wikisource.org/wiki/Tildy",
-    );
-    expect(ideas[0].note).toBe(
-      "小餐馆两个女侍:美丽的艾琳人人捧,平凡的蒂尔迪无人问津 第三天他来道歉",
-    );
-  });
-
-  test("3dd90b5 keeps plain scalars with colons and timestamps intact", () => {
-    expect(ideas[0].duration).toBe("760");
-    expect(ideas[0].progress["publish-yt-zh"]).toBe(
-      "2026-12-08 19:35:20.347000+00:00",
-    );
-    expect(ideas[0].progress["make-zh"]).toBe(
-      "2026-12-07 05:17:13.080000+00:00",
-    );
-    expect(ideas[0].publish["wechat-zh"].publishedAt).toBe(
-      "2026-12-11 00:01:41+00:00",
-    );
-    expect(ideas[0].publish["wechat-zh"].durationSec).toBe("179.049");
-    expect(ideas[0].publish["wechat-zh"].visible).toBe("1");
-  });
-
-  test("52b8fa0 parses nested sequences and maps", () => {
-    expect(ideas[0].anchors).toEqual(["欧·亨利 O. Henry", "Tildy 蒂尔迪"]);
-    expect(ideas[0].links).toEqual({
+const MIRROR_ROW = {
+  id: "2026-11-30-tildy-the-brief-debut",
+  topic: "欧·亨利《蒂尔迪》The Brief Debut of Tildy",
+  status: "drafted",
+  created: "2026-11-30",
+  payload: JSON.stringify({
+    note: "小餐馆两个女侍:美丽的艾琳人人捧,平凡的蒂尔迪无人问津",
+    anchors: ["欧·亨利 O. Henry", "Tildy 蒂尔迪"],
+    duration: 760,
+    progress: {
+      "make-zh": "2026-12-07 05:17:13+00:00",
+      "publish-yt-zh": "2026-12-08 19:35:20+00:00",
+    },
+    links: {
       "bili-zh": "https://www.bilibili.com/video/BV1AekDz3EmS",
       "wechat-short-zh": "https://weixin.qq.com/sph/Aq0mSmErN",
       "yt-zh": "https://youtu.be/eMpQhS2O7iU",
-    });
-    expect(ideas[0].publish["wechat-zh"].topics).toEqual([
-      "欧亨利",
-      "竖屏短片",
+    },
+    publish: {
+      "wechat-zh": {
+        title: "蒂尔迪竖屏版",
+        durationSec: 179.049,
+        publishedAt: "2026-12-11 00:01:41+00:00",
+      },
+    },
+    content: "# 蒂尔迪\n正文第二行",
+  }),
+  links: [
+    {
+      lane: "bili-zh",
+      url: "https://www.bilibili.com/video/BV1AekDz3EmS",
+      platform: "bilibili",
+    },
+    {
+      lane: "wechat-short-zh",
+      url: "https://weixin.qq.com/sph/Aq0mSmErN",
+      platform: "wechat",
+    },
+    { lane: "yt-zh", url: "https://youtu.be/eMpQhS2O7iU", platform: "youtube" },
+  ],
+};
+
+describe("toIdeaCard", () => {
+  const card = toIdeaCard(MIRROR_ROW);
+
+  test("b7e4401 maps the row plus its payload production fields", () => {
+    expect(card.id).toBe(MIRROR_ROW.id);
+    expect(card.topic).toBe(MIRROR_ROW.topic);
+    expect(card.status).toBe("drafted");
+    expect(card.note).toContain("小餐馆两个女侍");
+    expect(card.duration).toBe(760);
+    expect(card.progress["publish-yt-zh"]).toBe("2026-12-08 19:35:20+00:00");
+    expect(card.publish["wechat-zh"].publishedAt).toBe(
+      "2026-12-11 00:01:41+00:00",
+    );
+    expect(card.links).toHaveLength(3);
+    expect(card.links.map((l) => l.platform)).toEqual([
+      "bilibili",
+      "wechat",
+      "youtube",
     ]);
   });
 
-  test("e41c7dd consumes literal blocks and resumes the next entry", () => {
-    expect(String(ideas[0].content)).toContain("正文第二行");
-    expect(ideas[1].id).toBe("2026-12-01-second");
-  });
-
-  test("8b6d1f9 rejects malformed input instead of guessing", () => {
-    expect(() => parseBacklog("")).toThrow();
-    expect(() => parseBacklog("schema: backlog/1\nother: []")).toThrow(
-      /missing ideas/,
-    );
-    // A key mis-indented between levels can only be malformed.
-    expect(() => parseBacklog("ideas:\n  - a: 1\n   b: 2")).toThrow();
+  test("2fa95c6 a corrupt payload degrades to an empty card, not a throw", () => {
+    const broken = toIdeaCard({ ...MIRROR_ROW, payload: "{not json" });
+    expect(broken.note).toBeUndefined();
+    expect(broken.duration).toBeUndefined();
   });
 });
 
@@ -241,7 +204,7 @@ describe("videosStats", () => {
   });
 
   test("d95a1cb buildGallery keeps linked ideas, thumbs, dates and order", () => {
-    const gallery = buildGallery(parseBacklog(FIXTURE).ideas);
+    const gallery = buildGallery([toIdeaCard(MIRROR_ROW)]);
     expect(gallery).toHaveLength(1);
     const card = gallery[0];
     expect(card.topic).toContain("蒂尔迪");
@@ -262,7 +225,7 @@ describe("videosStats", () => {
       {
         id: "old",
         topic: "旧片",
-        links: { "yt-zh": "https://youtu.be/eMpQhS2O7iU" },
+        links: [{ lane: "yt-zh", url: "https://youtu.be/eMpQhS2O7iU" }],
         publish: {
           "yt-zh": {
             durationSec: 753.6,
@@ -274,7 +237,12 @@ describe("videosStats", () => {
       {
         id: "newer",
         topic: "新片",
-        links: { "bili-zh": "https://www.bilibili.com/video/BV1pqkDzuEy6" },
+        links: [
+          {
+            lane: "bili-zh",
+            url: "https://www.bilibili.com/video/BV1pqkDzuEy6",
+          },
+        ],
         progress: { "publish-bili-zh": "2026-12-15 10:00:00+00:00" },
         created: "2026-11-02",
       },
@@ -292,13 +260,15 @@ describe("videosStats", () => {
         id: "vid-1",
         topic: "Video 1",
         category: "科幻",
-        links: { "yt-zh": "https://youtu.be/yt123" },
+        links: [{ lane: "yt-zh", url: "https://youtu.be/yt123" }],
       },
       {
         id: "vid-2",
         topic: "Video 2",
         anchors: ["文学作家"],
-        links: { "bili-zh": "https://www.bilibili.com/video/BV1test" },
+        links: [
+          { lane: "bili-zh", url: "https://www.bilibili.com/video/BV1test" },
+        ],
       },
     ];
     const snapshotRows = [

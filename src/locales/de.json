@@ -198,6 +198,8 @@
       "as_of": "Datenbank vom {{time}} UTC",
       "content": "Inhalt",
       "status_candidate": "Kandidat (Idee + vorgeschlagen)",
+      "status_open": "Offen (vorgeschlagen + Idee + in Arbeit)",
+      "status_archive": "Archiv (fertiggestellt + verworfen)",
       "status_proposed": "Vorgeschlagen",
       "status_idea": "Idee",
       "status_drafting": "In Ausarbeitung",

@@ -10,7 +10,8 @@ import {
   BiShow,
 } from "react-icons/bi";
 import { dataApiFetch } from "../lib/dataApiClient";
-import { parseBacklog } from "../lib/backlogParser";
+import { toIdeaCards } from "../lib/factoryIdeas";
+import { assertSupportedSchemaVersion } from "../lib/factorySchema";
 import {
   buildGallery,
   platformStats,
@@ -482,9 +483,9 @@ function TopTable({ rows, caption, emptyLabel }) {
 }
 
 export async function getServerSideProps({ res }) {
-  const [indexR, backlogR] = await Promise.all([
+  const [indexR, ideasR] = await Promise.all([
     settle(dataApiFetch("assets/analytics/index.json")),
-    settle(dataApiFetch("backlog", { parse: "text" })),
+    settle(dataApiFetch("factory/ideas")),
   ]);
 
   let stats = null;
@@ -505,10 +506,10 @@ export async function getServerSideProps({ res }) {
 
   let gallery = [];
   let galleryOk = false;
-  if (backlogR.ok && typeof backlogR.value === "string") {
+  if (ideasR.ok && ideasR.value && typeof ideasR.value === "object") {
     try {
-      const parsed = parseBacklog(backlogR.value);
-      gallery = buildGallery(parsed.ideas, rows);
+      assertSupportedSchemaVersion(ideasR.value.schemaVersion);
+      gallery = buildGallery(toIdeaCards(ideasR.value.ideas), rows);
       galleryOk = true;
     } catch {
       galleryOk = false;

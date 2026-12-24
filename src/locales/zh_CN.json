@@ -198,6 +198,8 @@
       "as_of": "数据库截至 {{time}} UTC",
       "content": "内容",
       "status_candidate": "候选（想法 + 已提议）",
+      "status_open": "活跃队列（提议 + 想法 + 起草中）",
+      "status_archive": "归档（已成片 + 已放弃）",
       "status_proposed": "提案",
       "status_idea": "点子",
       "status_drafting": "起草中",

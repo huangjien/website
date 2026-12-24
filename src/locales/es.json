@@ -198,6 +198,8 @@
       "as_of": "Base de datos del {{time}} UTC",
       "content": "Contenido",
       "status_candidate": "Candidato (idea + propuesto)",
+      "status_open": "Abiertos (propuesto + idea + redactando)",
+      "status_archive": "Archivo (borrador listo + descartada)",
       "status_proposed": "Propuesta",
       "status_idea": "Idea",
       "status_drafting": "En borrador",

@@ -196,6 +196,8 @@
       "as_of": "データベース時点 {{time}} UTC",
       "content": "内容",
       "status_candidate": "候補（アイデア + 提案）",
+      "status_open": "オープン（提案 + アイデア + 起草中）",
+      "status_archive": "アーカイブ（起草済み + 中止）",
       "status_proposed": "提案",
       "status_idea": "アイデア",
       "status_drafting": "起草中",

@@ -3,7 +3,8 @@ import { parseYouTubeVideoId } from "./youtube";
 /**
  * Pure aggregation for the /videos page, fed by two sources:
  *   - channel-analytics/1 snapshot rows (see assets/analytics on data-api)
- *   - backlog/1 ideas (see parseBacklog)
+ *   - the factory/ideas mirror (see factoryIdeas; the backlog document
+ *     itself is the open queue only and is no longer read here)
  *
  * `views` are cumulative per upload; weekly deltas need two snapshots.
  * Rows are per upload: one video can appear several times (landscape,
@@ -293,8 +294,11 @@ export function sortGallery(cards, sort = "newest") {
 }
 
 /**
- * Gallery cards: backlog ideas that have at least one platform link.
- * @param {Array} ideas - Parsed backlog ideas
+ * Gallery cards: ideas that have at least one platform link. Input is the
+ * factory mirror's idea cards (`links` is the mirror's array of
+ * `{lane|label, url, platform}`; `publish`/`progress`/`duration` come
+ * from the payload passthrough).
+ * @param {Array} ideas - factoryIdeas toIdeaCard() output
  * @param {Array} [rows=null] - Snapshot rows for analytics enrichment
  * @returns {Array<{id, topic, synopsis, durationSec, publishedAt, sortMs,
  *   links: Array<{lane, platform, url}>, thumb: string|null,
@@ -302,20 +306,31 @@ export function sortGallery(cards, sort = "newest") {
  *   comments: number|null, interactions: number|null}>}
  */
 export function buildGallery(ideas, rows = null) {
-  const cards = (ideas ?? [])
-    .filter(
-      (idea) =>
-        idea &&
-        idea.links &&
-        typeof idea.links === "object" &&
-        Object.keys(idea.links).length > 0,
-    )
-    .map((idea) => {
-      const links = Object.entries(idea.links)
-        .filter(
-          ([, url]) => typeof url === "string" && /^https?:\/\//.test(url),
+  const usableLinks = (idea) =>
+    Array.isArray(idea.links)
+      ? idea.links.filter(
+          (link) =>
+            link &&
+            typeof link.url === "string" &&
+            /^https?:\/\//.test(link.url),
         )
-        .map(([lane, url]) => ({ lane, platform: lanePlatform(lane), url }));
+      : [];
+  const cards = (ideas ?? [])
+    .filter((idea) => idea && usableLinks(idea).length > 0)
+    .map((idea) => {
+      const links = usableLinks(idea).map((link) => {
+        const lane =
+          typeof link.lane === "string"
+            ? link.lane
+            : typeof link.label === "string"
+              ? link.label
+              : "";
+        return {
+          lane,
+          platform: link.platform ?? lanePlatform(lane),
+          url: link.url,
+        };
+      });
       let thumb = null;
       for (const link of links) {
         if (!link.lane.startsWith("yt")) continue;
@@ -377,7 +392,12 @@ export function buildGallery(ideas, rows = null) {
         id: idea.id,
         topic:
           typeof idea.topic === "string" && idea.topic ? idea.topic : idea.id,
-        synopsis: typeof idea.note === "string" ? idea.note : "",
+        synopsis:
+          typeof idea.note === "string" && idea.note
+            ? idea.note
+            : typeof idea.content === "string"
+              ? idea.content
+              : "",
         durationSec,
         publishedAt: publishedRaw,
         sortMs: Number.isFinite(sortMs) ? sortMs : 0,

@@ -43,6 +43,10 @@ export const toIdeaCard = (row) => {
     anchors: entry.anchors,
     content: entry.content,
     progress: entry.progress,
+    // Production metadata the gallery needs: planned seconds and the
+    // publish receipts (per-lane dates the videos page sorts by).
+    duration: entry.duration,
+    publish: entry.publish,
     links: (row.links ?? []).map((link) => ({
       label: link.lane,
       url: link.url,

@@ -203,6 +203,16 @@
         <h1>Backlog</h1>
         <button id="lock" class="secondary" hidden>Lock</button>
       </div>
+      <p id="scope-note" class="muted">
+        当前活跃队列 — open only: <em>proposed</em>, <em>idea</em>,
+        <em>drafting</em>. 已完成(<em>drafted</em>)与放弃(<em>dropped</em>)的条目在
+        <a
+          id="archive-link"
+          href="/api/v1/assets/backlog-archive.yaml"
+          rel="noopener noreferrer"
+          >backlog-archive.yaml</a
+        >(完整镜像见 factory 数据库)。
+      </p>
       <form id="login">
         <label>
           Data API token
@@ -745,6 +755,26 @@
         get("error").textContent = "";
       };
       get("login").onsubmit = unlock;
+      // The archive lives behind the same token as /backlog; a plain link
+      // cannot carry the header, so download through the stored session.
+      get("archive-link").onclick = async (event) => {
+        event.preventDefault();
+        try {
+          const response = await fetch(event.currentTarget.href, {
+            headers: token ? { Authorization: "Bearer " + token } : {},
+          });
+          if (!response.ok) throw new Error(String(response.status));
+          const url = URL.createObjectURL(await response.blob());
+          const temp = el("a", "", "");
+          temp.href = url;
+          temp.download = "backlog-archive.yaml";
+          temp.click();
+          URL.revokeObjectURL(url);
+        } catch (cause) {
+          get("error").textContent =
+            "archive download failed (" + cause.message + ")";
+        }
+      };
     </script>
   </body>
 </html>

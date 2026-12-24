@@ -25,6 +25,11 @@ const STATUS_VARIANT = {
 // data but missing here are still listed (discovered at render time).
 const STATUS_ORDER = ["proposed", "idea", "drafting", "drafted", "dropped"];
 
+// The backlog document keeps the open queue only; these groups name the
+// halves: open work vs the archive.
+const OPEN_STATUSES = ["proposed", "idea", "drafting"];
+const ARCHIVE_STATUSES = ["drafted", "dropped"];
+
 const statusKey = (idea) => idea?.status || "?";
 
 const statusLabel = (status, t) =>
@@ -175,7 +180,11 @@ export default function BacklogTab() {
         !status ||
         (status === "candidate"
           ? ["idea", "proposed"].includes(itemStatus)
-          : itemStatus === status);
+          : status === "open"
+            ? OPEN_STATUSES.includes(itemStatus)
+            : status === "archive"
+              ? ARCHIVE_STATUSES.includes(itemStatus)
+              : itemStatus === status);
       if (!matchesStatus) return false;
       const info = runInfo(item.progress);
       const matchesRuns =
@@ -226,6 +235,12 @@ export default function BacklogTab() {
           >
             <SelectItem value='candidate'>
               {t("admin.backlog.status_candidate")}
+            </SelectItem>
+            <SelectItem value='open'>
+              {t("admin.backlog.status_open")}
+            </SelectItem>
+            <SelectItem value='archive'>
+              {t("admin.backlog.status_archive")}
             </SelectItem>
             <SelectItem value=''>{t("admin.backlog.status_all")}</SelectItem>
             {[...new Set([...STATUS_ORDER, ...statuses])].map((item) => (

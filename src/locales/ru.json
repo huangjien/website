@@ -196,6 +196,8 @@
       "as_of": "База данных на {{time}} UTC",
       "content": "Содержание",
       "status_candidate": "Кандидат (идея + предложено)",
+      "status_open": "Активные (предложено + идея + в работе)",
+      "status_archive": "Архив (готово + отклонено)",
       "status_proposed": "Предложено",
       "status_idea": "Идея",
       "status_drafting": "В черновике",
