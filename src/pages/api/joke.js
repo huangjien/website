@@ -1,4 +1,5 @@
-import { withErrorHandling } from "../../lib/apiClient";
+import { withErrorHandling } from "../../lib/apiRoute";
+import { fetchWithTimeout } from "../../lib/fetchWithTimeout";
 
 export const config = {
   api: {
@@ -7,11 +8,9 @@ export const config = {
 };
 
 const fetchJoke = async () => {
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     "https://v2.jokeapi.dev/joke/Programming?blacklistFlags=religious,racist,sexist&type=twopart",
-    {
-      method: "GET",
-    },
+    { method: "GET" },
   );
 
   if (!response.ok) {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { useSession } from "next-auth/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { AdminShell } from "@/components/admin/AdminShell";

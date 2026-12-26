@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, expect, test, vi } from "vitest";
 import { Login, openInNewTab, handleDropdownAction } from "@/components/Login";
 import { LanguageSwitch } from "@/components/LanguageSwitch";

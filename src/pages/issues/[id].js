@@ -5,7 +5,7 @@ import Badge from "@/components/ui/badge";
 import EmptyState from "@/components/EmptyState";
 import { sanitizeMarkdown } from "@/lib/markdown-utils";
 import { PUBLIC_BLOG_LABEL } from "@/lib/articleDefaults";
-import { fetchWithTimeout } from "@/lib/fetchWithTimeout";
+import { githubFetch } from "@/lib/githubFetch";
 
 const MarkdownContent = dynamic(() =>
   import("@/components/MarkdownContent").then(
@@ -27,15 +27,9 @@ const ArticleComments = dynamic(() =>
 async function fetchPublicIssue(number) {
   if (!process.env.GITHUB_REPO || !process.env.GITHUB_TOKEN) return null;
 
-  return fetchWithTimeout(
+  return githubFetch(
     `${process.env.GITHUB_REPO}/issues/${number}`,
-    {
-      headers: {
-        Authorization: `token ${process.env.GITHUB_TOKEN}`,
-        "User-Agent": "huangjien-blog",
-        Accept: "application/vnd.github+json",
-      },
-    },
+    {},
     3000,
     async (response) => {
       if (!response.ok) return null;

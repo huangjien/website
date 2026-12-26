@@ -1,4 +1,5 @@
-import { withErrorHandling, ApiError, ensureMethod } from "../../lib/apiClient";
+import { withErrorHandling, ApiError, ensureMethod } from "../../lib/apiRoute";
+import { githubFetch, githubError } from "../../lib/githubFetch";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
 
@@ -20,24 +21,12 @@ const handler = withErrorHandling(async (req, res) => {
     throw new ApiError("GitHub repository not configured", 500);
   }
 
-  const response = await fetch(
+  const response = await githubFetch(
     `${process.env.GITHUB_REPO}/issues?labels=settings`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `token ${process.env.GITHUB_TOKEN}`,
-        "User-Agent": "huangjien-blog",
-        Accept: "application/vnd.github.v3+json",
-      },
-    },
   );
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new ApiError(
-      errorData.message || "GitHub API Error",
-      response.status,
-    );
+    throw await githubError(response);
   }
 
   const data = await response.json();

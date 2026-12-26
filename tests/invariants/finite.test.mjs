@@ -167,7 +167,7 @@ test("F10 all one-byte separators and conventional filename cases preserve the l
 });
 
 test("F11 every subset of seven API methods accepts exactly its members", async () => {
-  const { ensureMethod } = await import("@/lib/apiClient");
+  const { ensureMethod } = await import("@/lib/apiRoute");
   const methods = ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"];
   for (let mask = 0; mask < 2 ** methods.length; mask++) {
     const allowed = methods.filter((_, i) => mask & (1 << i));

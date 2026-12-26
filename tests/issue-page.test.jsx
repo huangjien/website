@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { useEffect, useState } from "react";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, expect, test, vi } from "vitest";
 import { mounted } from "./mounted.mjs";
 import { Issue } from "@/components/Issue";

@@ -113,7 +113,7 @@ export const withErrorHandling = (handler) => {
       }
 
       if (error instanceof AuthenticationError) {
-        return res.status(401).json({ error: error.message });
+        return res.status(401).json({ error: error.message, details: null });
       }
 
       if (error instanceof RateLimitError) {
@@ -122,6 +122,7 @@ export const withErrorHandling = (handler) => {
         res.setHeader("X-RateLimit-Reset", error.details.resetAt.toString());
         return res.status(429).json({
           error: error.message,
+          details: null,
           retryAfter: error.details.retryAfter,
         });
       }
@@ -136,6 +137,7 @@ export const withErrorHandling = (handler) => {
       const errorMessage = error.message || "Internal Server Error";
       return res.status(500).json({
         error: errorMessage,
+        details: null,
       });
     }
   };
@@ -147,7 +149,7 @@ export const ensureMethod = (req, res, allowedMethods) => {
   }
 
   res.setHeader("Allow", allowedMethods.join(", "));
-  res.status(405).json({ error: "Method Not Allowed" });
+  res.status(405).json({ error: "Method Not Allowed", details: null });
   return false;
 };
 

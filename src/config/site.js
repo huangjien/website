@@ -18,9 +18,4 @@ export const siteConfig = {
       href: "/about",
     },
   ],
-
-  links: {
-    twitter: "https://twitter.com/huangjien",
-    sponsor: "https://www.buymeacoffee.com/huangjien",
-  },
 };

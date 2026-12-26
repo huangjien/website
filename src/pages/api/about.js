@@ -1,7 +1,7 @@
 // local test url: http://localhost:3000/api/about
 
 import { fetchReadme } from "../../lib/readme";
-import { withErrorHandling, ApiError } from "../../lib/apiClient";
+import { withErrorHandling, ApiError } from "../../lib/apiRoute";
 
 export const config = {
   api: {
@@ -21,9 +21,10 @@ export default withErrorHandling(async function handler(req, res) {
   }
 
   if (!response.ok) {
-    return res
-      .status(response.status)
-      .json({ error: "Failed to load about content" });
+    return res.status(response.status).json({
+      error: "Failed to load about content",
+      details: null,
+    });
   }
 
   const data = response.body;

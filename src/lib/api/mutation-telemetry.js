@@ -1,4 +1,4 @@
-import { logApiEvent } from "../apiClient";
+import { logApiEvent } from "../apiRoute";
 import { recordError, recordRequest } from "../metrics";
 
 /**

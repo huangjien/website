@@ -1,4 +1,4 @@
-import { ApiError } from "../../../../../lib/apiClient";
+import { ApiError } from "../../../../../lib/apiRoute";
 import { dataApiFetch } from "../../../../../lib/dataApiClient";
 import {
   dataApiRoute,

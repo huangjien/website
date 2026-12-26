@@ -1,10 +1,11 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect, test, vi } from "vitest";
 import { capabilityChains, modelPrices } from "@/config/modelPrices";
 import { siteConfig } from "@/config/site";
 import { sanitizeMarkdown } from "@/lib/markdown-utils";
 import { getMutationErrorMessage } from "@/lib/mutationError";
-import { resources } from "@/locales/resources";
+import en from "@/locales/en.json";
+import { localeLoaders } from "@/locales/localeLoaders";
 
 test("83a1af4 any available TTS subset respects configured priority with Edge last", () => {
   const configured = modelPrices.prices.filter((p) => p.capability === "tts");
@@ -62,7 +63,7 @@ test("4d27371 rate limit messages prefer a rounded positive payload delay over t
   );
 });
 
-test("cff9ad0 5bcaffb e03e027 footer and action keys resolve in every shipped language", () => {
+test("cff9ad0 5bcaffb e03e027 footer and action keys resolve in every shipped language", async () => {
   const keys = [
     ...siteConfig.navItems.map((item) => item.labelKey),
     "header.message",
@@ -78,7 +79,19 @@ test("cff9ad0 5bcaffb e03e027 footer and action keys resolve in every shipped la
     "comment.add",
     "layout.skip_to_content",
   ];
-  for (const { translation } of Object.values(resources)) {
+  // en is bundled; every other locale loads through the runtime loaders.
+  const translations = {
+    en,
+    ...Object.fromEntries(
+      await Promise.all(
+        Object.entries(localeLoaders).map(async ([key, load]) => [
+          key,
+          (await load()).default,
+        ]),
+      ),
+    ),
+  };
+  for (const translation of Object.values(translations)) {
     for (const key of keys)
       expect(
         key.split(".").reduce((o, k) => o?.[k], translation),

@@ -1,8 +1,22 @@
 import { readFileSync, readdirSync } from "node:fs";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect, test } from "vitest";
+import en from "@/locales/en.json";
 import i18n, { languages, ensureLocaleLoaded } from "@/locales/i18n";
-import { resources } from "@/locales/resources";
+import { localeLoaders } from "@/locales/localeLoaders";
+
+// The raw template string a locale ships for the issue.total counter.
+// Snapshot en BEFORE any i18n.t() call: the runtime mutates the bundled
+// resource object in place once translations resolve, and the loaders'
+// copies stay pristine.
+const enSnapshot = JSON.parse(JSON.stringify(en));
+const translationTotalFor = async (key) => {
+  const value =
+    key === "en"
+      ? enSnapshot.issue.total
+      : (await localeLoaders[key]()).default.issue.total;
+  return value;
+};
 
 test("5f79b9b literal translation calls and the dynamic Write label resolve in every locale", async () => {
   const keys = new Set(["header.write"]);
@@ -36,7 +50,7 @@ test("7e6e31c fde21a5 switching languages keeps article totals translated and in
           await i18n.changeLanguage(key);
           expect(i18n.t("issue.total")).not.toBe("issue.total");
           expect(i18n.t("issue.total", { total })).toBe(
-            resources[key].translation.issue.total.replace(
+            (await translationTotalFor(key)).replace(
               "{{total}}",
               String(total),
             ),

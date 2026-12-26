@@ -1,5 +1,5 @@
 import { getServerSession } from "next-auth/next";
-import { ensureMethod, withErrorHandling } from "../../lib/apiClient";
+import { ensureMethod, withErrorHandling } from "../../lib/apiRoute";
 import { authOptions } from "./auth/[...nextauth]";
 
 const handler = withErrorHandling(async (req, res) => {

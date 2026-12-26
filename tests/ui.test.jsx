@@ -2,7 +2,7 @@
 import { act } from "react";
 
 import { renderToStaticMarkup } from "react-dom/server";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, expect, test, vi } from "vitest";
 import { useSession } from "next-auth/react";
 import { Login } from "@/components/Login";
@@ -16,7 +16,7 @@ import { useAuthorCapability } from "@/lib/useAuthorCapability";
 import { SmartImage } from "@/components/SmartImage";
 import { getIssues } from "@/lib/Requests";
 import { useGithubContent } from "@/lib/useGithubContent";
-import { resources } from "@/locales/resources";
+import { localeLoaders } from "@/locales/localeLoaders";
 import { mounted } from "./mounted.mjs";
 
 const settings = {
@@ -161,7 +161,7 @@ test("8f5ebbb 41bd92b 8f36e45 hide cached content until mount and retain every l
 test("5bcaffb the document and translator follow locale changes", async () => {
   await fc.assert(
     fc.asyncProperty(
-      fc.uniqueArray(fc.constantFrom(...Object.keys(resources)), {
+      fc.uniqueArray(fc.constantFrom("en", ...Object.keys(localeLoaders)), {
         minLength: 2,
         maxLength: 5,
       }),

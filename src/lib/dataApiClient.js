@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from "./fetchWithTimeout";
-import { ApiError } from "./apiClient";
+import { ApiError } from "./apiRoute";
 
 const DEFAULT_BASE_URL = "https://data.huangjien.com/api/v1/";
 const MAX_AFTER_LENGTH = 2048;

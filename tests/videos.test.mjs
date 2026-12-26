@@ -444,3 +444,166 @@ test("44bb2c0 every literal videos.* key on the page exists in en and zh_CN", ()
     expect(zhKeys.has(key), `zh_CN ${key}`).toBe(true);
   }
 });
+
+describe("videosStats branch edges", () => {
+  const baseIdea = {
+    id: "2026-12-21-edge",
+    topic: "边界用例的画廊卡片",
+    note: "note",
+    links: [
+      {
+        lane: "yt-zh",
+        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      },
+      { lane: "wechat-zh", url: "https://weixin.qq.com/sph/AbC_d9-xYz" },
+      { lane: "broken", url: 42 },
+    ],
+  };
+
+  test("c4e9b85 rows match by extracted YouTube and sph ids, junk links skipped", () => {
+    const rows = [
+      { id: "dQw4w9WgXcQ", views: 100, likes: 10, comments: 5 },
+      { id: "AbC_d9-xYz", views: 30, likes: 3, comments: 2 },
+      { id: "unmatched", views: 999, likes: 1, comments: 1 },
+      null,
+    ];
+    const [card] = buildGallery([baseIdea], rows);
+    expect(card.views).toBe(130);
+    expect(card.likes).toBe(13);
+    expect(card.comments).toBe(7);
+    expect(card.interactions).toBe(20);
+  });
+
+  test("f6d2a19 topic prefix match on long titles also links rows", () => {
+    const idea = {
+      ...baseIdea,
+      topic: "边界用例的画廊卡片标题特别长",
+      links: [{ lane: "bili-zh", url: "https://example.test/BV1zzz" }],
+    };
+    const rows = [
+      { id: "other", title: "边界用例的画廊卡片标题特 part 1", views: 7 },
+    ];
+    const [card] = buildGallery([idea], rows);
+    expect(card.views).toBe(7);
+  });
+
+  test("a8f3c26 categories cascade through every fallback source", () => {
+    const make = (extra) => buildGallery([{ ...baseIdea, ...extra }])[0];
+    expect(make({ category: "  文学  " }).category).toBe("文学");
+    delete baseIdea.category;
+    expect(make({ project: " 名著 " }).category).toBe("名著");
+    expect(make({ topics: [12, "  主题  "], anchors: [] }).category).toBe(
+      "主题",
+    );
+    expect(
+      make({ publish: { "yt-zh": { topics: [null, "receipt topic"] } } })
+        .category,
+    ).toBe("receipt topic");
+    expect(make({ tags: ["  标签  "], publish: {} }).category).toBe("标签");
+    expect(make({ tags: [] }).category).toBeNull();
+  });
+
+  test("b9g4d37 metric fallbacks: idea numbers, derived interactions, zeros and nulls", () => {
+    // Idea-carried metrics win when rows are absent.
+    const [carried] = buildGallery([
+      { ...baseIdea, views: "120", likes: 8, comments: 4 },
+    ]);
+    expect(carried.views).toBe(120);
+    expect(carried.likes).toBe(8);
+    expect(carried.comments).toBe(4);
+    expect(carried.interactions).toBe(12);
+
+    // Idea interactions override the derived sum when provided.
+    const [explicit] = buildGallery([
+      { ...baseIdea, likes: 8, comments: 4, interactions: "99" },
+    ]);
+    expect(explicit.interactions).toBe(99);
+
+    // With a snapshot present but nothing matching, zeros — not nulls.
+    const [zeroed] = buildGallery(
+      [{ ...baseIdea }],
+      [{ id: "unrelated", views: 5, likes: 1, comments: 1 }],
+    );
+    expect(zeroed.views).toBe(0);
+    expect(zeroed.likes).toBe(0);
+    expect(zeroed.comments).toBe(0);
+    expect(zeroed.interactions).toBe(0);
+
+    // No snapshot at all and no idea metrics: nulls stay null.
+    const [empty] = buildGallery([{ ...baseIdea }]);
+    expect(empty.views).toBeNull();
+    expect(empty.likes).toBeNull();
+    expect(empty.comments).toBeNull();
+    expect(empty.interactions).toBeNull();
+  });
+});
+
+describe("videosStats fallback contracts", () => {
+  test("c1d7e48 unknown lanes map to other and label aliases fill the lane", () => {
+    const [card] = buildGallery([
+      {
+        id: "2026-12-22-lanes",
+        links: [
+          { url: "https://odysee.test/@v/1" },
+          { label: "yt-en", url: "https://youtu.be/dQw4w9WgXcQ" },
+        ],
+      },
+    ]);
+    expect(card.links.map((l) => l.platform)).toEqual(["other", "youtube"]);
+    expect(card.links[1].lane).toBe("yt-en");
+  });
+
+  test("d5e8a92 zero-view platforms report null engagement", () => {
+    const [row] = platformStats([
+      { platform: "youtube", id: "a", views: 0, likes: 0, comments: 0 },
+    ]);
+    expect(row.views).toBe(0);
+    expect(row.engagementPct).toBeNull();
+    expect(row.retentionPct).toBeNull();
+  });
+
+  test("e2f6b34 null-safe entry points accept missing fetch results", () => {
+    expect(sumViews(undefined)).toBe(0);
+    expect(platformStats(undefined)).toHaveLength(3);
+    for (const row of platformStats(undefined)) {
+      expect(row.views).toBe(0);
+      expect(row.engagementPct).toBeNull();
+      expect(row.retentionPct).toBeNull();
+    }
+    expect(topVideos(undefined, { nowMs: 0 })).toEqual({
+      longform: [],
+      shorts: [],
+    });
+    expect(weeklyDelta([], undefined)).toBeNull();
+    expect(sortGallery(undefined, "newest")).toEqual([]);
+    expect(buildGallery(undefined)).toEqual([]);
+  });
+
+  test("f3a9c56 topic and synopsis degrade to id and content", () => {
+    const [card] = buildGallery([
+      {
+        id: "2026-12-23-raw",
+        topic: 42,
+        content: "梗概来自 content",
+        links: [{ url: "https://youtu.be/dQw4w9WgXcQ" }],
+      },
+    ]);
+    expect(card.topic).toBe("2026-12-23-raw");
+    expect(card.synopsis).toBe("梗概来自 content");
+  });
+
+  test("a7b2d81 mostViews parks null-view cards after counted ones", () => {
+    const cards = [
+      { id: "b", views: null },
+      { id: "a", views: 5 },
+    ];
+    expect(sortGallery(cards, "mostViews").map((c) => c.id)).toEqual([
+      "a",
+      "b",
+    ]);
+    expect(sortGallery(cards, "mostInteractions").map((c) => c.id)).toEqual([
+      "a",
+      "b",
+    ]);
+  });
+});

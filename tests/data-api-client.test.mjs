@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ApiError } from "@/lib/apiClient";
+import { ApiError } from "@/lib/apiRoute";
 import { dataApiFetch } from "@/lib/dataApiClient";
 import { dataApiRoute, listParams, validSegment } from "@/lib/dataApiRoutes";
 import {
@@ -252,7 +252,7 @@ test("a1d4c08 dataApiRoute rejects disallowed methods with 405 before auth", asy
   await handler({ method: "POST", headers: {} }, r);
   expect(r.statusCode).toBe(405);
   expect(r.headers.Allow).toBe("GET");
-  expect(r.body).toEqual({ error: "Method Not Allowed" });
+  expect(r.body).toEqual({ error: "Method Not Allowed", details: null });
   expect(getServerSession).not.toHaveBeenCalled();
 });
 

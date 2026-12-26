@@ -1,4 +1,4 @@
-import { withErrorHandling, ApiError, ensureMethod } from "./apiClient";
+import { withErrorHandling, ApiError, ensureMethod } from "./apiRoute";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../pages/api/auth/[...nextauth]";
 

@@ -1,9 +1,5 @@
 import { PUBLIC_BLOG_LABEL } from "../../lib/articleDefaults";
 import {
-  fetchWithTimeout,
-  parseErrorResponse,
-} from "../../lib/fetchWithTimeout";
-import {
   ApiError,
   AuthenticationError,
   RateLimitError,
@@ -11,7 +7,8 @@ import {
   ensureMethod,
   logApiEvent,
   withErrorHandling,
-} from "../../lib/apiClient";
+} from "../../lib/apiRoute";
+import { githubFetch, githubError } from "../../lib/githubFetch";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
 import { fetchAllGitHubIssues } from "../../lib/githubIssues";
@@ -176,33 +173,17 @@ const handler = withErrorHandling(async (req, res) => {
     };
   }
 
-  const headers = {
-    Authorization: `token ${process.env.GITHUB_TOKEN}`,
-    "User-Agent": "huangjien-blog", // required by GitHub API
-    Accept: "application/vnd.github+json",
-  };
-
   try {
     // GET pages through GitHub's list (30-item default page, 100 max);
     // POST is a single create call.
     const data = isGet
-      ? await fetchAllGitHubIssues(`${process.env.GITHUB_REPO}/issues`, {
-          headers,
-        })
-      : await fetchWithTimeout(
-          `${process.env.GITHUB_REPO}/issues`,
-          {
-            method,
-            headers,
-            body: JSON.stringify(req.mutationPayload || {}),
-          },
-          10000,
-        ).then(async (response) => {
+      ? await fetchAllGitHubIssues(`${process.env.GITHUB_REPO}/issues`)
+      : await githubFetch(`${process.env.GITHUB_REPO}/issues`, {
+          method,
+          body: JSON.stringify(req.mutationPayload || {}),
+        }).then(async (response) => {
           if (!response.ok) {
-            throw new ApiError(
-              await parseErrorResponse(response),
-              response.status,
-            );
+            throw await githubError(response);
           }
           return response.json();
         });
@@ -245,12 +226,9 @@ const handler = withErrorHandling(async (req, res) => {
     await Promise.all(
       issuesToEnrich.map(async (issue) => {
         const issueNumber = issue.number;
-        const commentsResponse = await fetchWithTimeout(
+        const commentsResponse = await githubFetch(
           `${process.env.GITHUB_REPO}/issues/${issueNumber}/comments`,
-          {
-            method: "GET",
-            headers,
-          },
+          { method: "GET" },
           10000,
         );
 

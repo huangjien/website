@@ -1,5 +1,4 @@
-import { fetchWithTimeout, parseErrorResponse } from "./fetchWithTimeout";
-import { ApiError } from "./apiClient";
+import { githubFetch, githubError } from "./githubFetch";
 import { PUBLIC_BLOG_LABEL } from "./articleDefaults";
 
 /** GitHub caps a page at 100 items; requesting the max minimizes calls. */
@@ -39,9 +38,9 @@ export async function fetchAllGitHubIssues(
   let next = `${url}${separator}per_page=${GITHUB_PAGE_SIZE}`;
   const issues = [];
   for (let page = 0; page < GITHUB_MAX_PAGES && next; page++) {
-    const response = await fetchWithTimeout(next, options, timeoutMs);
+    const response = await githubFetch(next, options, timeoutMs);
     if (!response.ok) {
-      throw new ApiError(await parseErrorResponse(response), response.status);
+      throw await githubError(response);
     }
     const batch = await response.json();
     if (!Array.isArray(batch)) break;
@@ -59,16 +58,10 @@ export async function fetchAllGitHubIssues(
 export async function fetchPublicArticleIndex() {
   if (!process.env.GITHUB_REPO || !process.env.GITHUB_TOKEN) return null;
 
-  const headers = {
-    Authorization: `token ${process.env.GITHUB_TOKEN}`,
-    "User-Agent": "huangjien-blog",
-    Accept: "application/vnd.github+json",
-  };
-
   try {
     const issues = await fetchAllGitHubIssues(
       `${process.env.GITHUB_REPO}/issues?labels=${PUBLIC_BLOG_LABEL}&state=open`,
-      { headers },
+      {},
       3000,
     );
 

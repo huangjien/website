@@ -181,7 +181,10 @@ describe("pages: home and about", () => {
     fetchReadme.mockResolvedValueOnce({ ok: false, status: 422, body: "" });
     const res = await request(aboutApi);
     expect(res.statusCode).toBe(422);
-    expect(res.body).toEqual({ error: "Failed to load about content" });
+    expect(res.body).toEqual({
+      error: "Failed to load about content",
+      details: null,
+    });
     expect(res.headers["Cache-Control"]).toBeUndefined();
   });
 

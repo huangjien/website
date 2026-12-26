@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { ApiError } from "../../../lib/apiClient";
+import { ApiError } from "../../../lib/apiRoute";
 import { dataApiRoute, validSegment } from "../../../lib/dataApiRoutes";
 import { dataApiFetch } from "../../../lib/dataApiClient";
 

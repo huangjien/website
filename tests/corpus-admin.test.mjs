@@ -9,7 +9,17 @@ vi.mock("next-auth/next", () => ({
   getServerSession: vi.fn(async () => ({ user: { name: "fixture" } })),
 }));
 vi.mock("@/pages/api/auth/[...nextauth]", () => ({ authOptions: {} }));
-vi.mock("@/lib/fetchWithTimeout", () => ({ fetchWithTimeout: vi.fn() }));
+vi.mock("@/lib/fetchWithTimeout", () => ({
+  fetchWithTimeout: vi.fn(),
+  parseErrorResponse: vi.fn(async (response) => {
+    try {
+      const data = await response.json();
+      return data?.message || data?.error || "";
+    } catch {
+      return "";
+    }
+  }),
+}));
 
 beforeEach(() => {
   vi.stubEnv("DATA_API_TOKEN", "tok");

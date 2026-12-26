@@ -4,7 +4,6 @@ import { formatUnixTime } from "@/lib/format";
 import { sanitizeMarkdown } from "@/lib/markdown-utils";
 import { getMetrics, recordRequest, resetMetrics } from "@/lib/metrics";
 import { checkRateLimit, cleanupRateLimitMap } from "@/lib/rateLimit";
-import { hashCode } from "@/lib/Requests";
 import { fetchAdminResource } from "@/lib/useAdminResource";
 
 test("C01 different articles always get different keys", () => {
@@ -22,10 +21,6 @@ test("C07 Markdown cleanup preserves double-backtick code spans", () => {
 });
 test("C08 formatting invalid timestamps returns the documented sentinel", () => {
   expect(formatUnixTime(8640000000001)).toBe("-");
-});
-test("C09 legacy hashes are deterministic even when values collide", () => {
-  expect(hashCode("Aa")).toBe(hashCode("Aa"));
-  expect(hashCode("Aa")).toBe(hashCode("BB"));
 });
 test("C10 previous metric reports remain snapshots after new requests", () => {
   resetMetrics();

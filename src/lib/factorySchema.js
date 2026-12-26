@@ -1,4 +1,4 @@
-import { ApiError } from "./apiClient";
+import { ApiError } from "./apiRoute";
 
 /**
  * The factory database schema version this site understands. The mirror

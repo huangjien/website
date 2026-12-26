@@ -1,7 +1,4 @@
-import {
-  fetchWithTimeout,
-  parseErrorResponse,
-} from "../../lib/fetchWithTimeout";
+import { githubFetch, githubError } from "../../lib/githubFetch";
 import {
   ApiError,
   AuthenticationError,
@@ -10,7 +7,7 @@ import {
   ensureMethod,
   logApiEvent,
   withErrorHandling,
-} from "../../lib/apiClient";
+} from "../../lib/apiRoute";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
 import { checkRateLimit } from "../../lib/rateLimit";
@@ -112,24 +109,18 @@ const handler = withErrorHandling(async (req, res) => {
     const normalizedBody = body.body.trim();
 
     try {
-      const response = await fetchWithTimeout(
+      const response = await githubFetch(
         `${process.env.GITHUB_REPO}/issues/${issue_number}/comments`,
         {
           method: "POST",
-          headers: {
-            Authorization: `token ${process.env.GITHUB_TOKEN}`,
-            "User-Agent": "huangjien-blog", // required by GitHub API
-            "Content-Type": "application/json",
-            Accept: "application/vnd.github+json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ body: normalizedBody }),
         },
         10000,
       );
 
       if (!response.ok) {
-        const message = await parseErrorResponse(response);
-        throw new ApiError(message, response.status);
+        throw await githubError(response);
       }
 
       const data = await response.json();
@@ -151,22 +142,14 @@ const handler = withErrorHandling(async (req, res) => {
   }
 
   try {
-    const response = await fetchWithTimeout(
+    const response = await githubFetch(
       `${process.env.GITHUB_REPO}/issues/${issue_number}/comments`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `token ${process.env.GITHUB_TOKEN}`,
-          "User-Agent": "huangjien-blog", // required by GitHub API
-          Accept: "application/vnd.github+json",
-        },
-      },
+      { method: "GET" },
       10000,
     );
 
     if (!response.ok) {
-      const message = await parseErrorResponse(response);
-      throw new ApiError(message, response.status);
+      throw await githubError(response);
     }
 
     const data = await response.json();

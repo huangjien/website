@@ -3,7 +3,7 @@ import {
   ApiError,
   withErrorHandling,
   getClientIp,
-} from "../../../lib/apiClient";
+} from "../../../lib/apiRoute";
 import { parseBlogAuthorEmails } from "../../../lib/blogAuthor";
 
 const isLoopbackAddress = (ip) => {

@@ -1,14 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, test, vi, afterEach } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   getValueByPath,
-  hashCode,
-  setMessage,
   getReadme,
-  getRawContent,
   getIssues,
-  getJoke,
   properties2Json,
 } from "@/lib/Requests.js";
 import {
@@ -53,62 +49,12 @@ describe("getValueByPath", () => {
   });
 });
 
-describe("hashCode", () => {
-  test("e5a7b8 returns 0 for falsy input", () => {
-    expect(hashCode("")).toBe(0);
-    expect(hashCode(null)).toBe(0);
-    expect(hashCode(undefined)).toBe(0);
-  });
-
-  test("f6b8c9 matches the java-style 32-bit hash formula", () => {
-    fc.assert(
-      fc.property(fc.string(), (s) => {
-        let expected = 0;
-        for (let i = 0; i < s.length; i++) {
-          expected = (expected << 5) - expected + s.charCodeAt(i);
-          expected = expected & expected;
-        }
-        expect(hashCode(s)).toBe(expected);
-      }),
-    );
-  });
-
-  test("a7c9d0 known value stability", () => {
-    expect(hashCode("hello")).toBe(99162322);
-  });
-});
-
-describe("setMessage", () => {
-  test("b8d0e1 stores JSON envelope in sessionStorage", () => {
-    setMessage("success", "saved");
-    expect(sessionStorage.getItem("message")).toBe(
-      JSON.stringify({ messageType: "success", message: "saved" }),
-    );
-    setMessage("error", "boom");
-    expect(JSON.parse(sessionStorage.getItem("message"))).toEqual({
-      messageType: "error",
-      message: "boom",
-    });
-  });
-});
-
 describe("api helpers", () => {
   test("c9e1f2 getReadme fetches /api/about and returns text", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("readme body"));
     vi.stubGlobal("fetch", fetchMock);
     await expect(getReadme()).resolves.toBe("readme body");
     expect(fetchMock).toHaveBeenCalledWith("/api/about", { method: "GET" });
-  });
-
-  test("d0f2a3 getRawContent fetches given url and returns text", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response("raw content"));
-    vi.stubGlobal("fetch", fetchMock);
-    await expect(getRawContent("https://example.com/x.md")).resolves.toBe(
-      "raw content",
-    );
-    expect(fetchMock).toHaveBeenCalledWith("https://example.com/x.md", {
-      method: "GET",
-    });
   });
 
   test("e1a3b4 getIssues defaults to plain endpoint, opt-in adds includeComments", async () => {
@@ -126,21 +72,6 @@ describe("api helpers", () => {
       "/api/issues?includeComments=1",
       { method: "GET" },
     );
-  });
-
-  test("f2b4c5 getJoke hits jokeapi and returns parsed json", async () => {
-    const payload = { setup: "why", delivery: "because" };
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify(payload), {
-        headers: { "content-type": "application/json" },
-      }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-    await expect(getJoke()).resolves.toEqual(payload);
-    expect(fetchMock.mock.calls[0][0]).toContain(
-      "v2.jokeapi.dev/joke/Programming",
-    );
-    expect(fetchMock.mock.calls[0][0]).toContain("type=twopart");
   });
 });
 

@@ -48,9 +48,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  // Next.js 16 defaults to Turbopack. @serwist/next injects a webpack config
-  // which triggers a "may need to be migrated to Turbopack" error on boot.
-  // Silence it by explicitly opting into Turbopack (project already runs on it).
+  // The build pins webpack (see the --webpack flags in package.json) because
+  // @serwist/next injects a webpack config. This empty Turbopack opt-in only
+  // silences Next's migration warning; it does NOT switch the build.
   turbopack: {},
   env: {
     NEXT_PUBLIC_APP_VERSION: process.env.npm_package_version || "dev",

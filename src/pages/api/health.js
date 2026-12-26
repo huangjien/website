@@ -1,7 +1,7 @@
 /**
  * Health check endpoint for Docker container health monitoring
  */
-import { withErrorHandling } from "../../lib/apiClient";
+import { withErrorHandling } from "../../lib/apiRoute";
 
 const healthHandler = async (req, res) => {
   if (req.method !== "GET") {

@@ -1,5 +1,5 @@
 import dns from "node:dns";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { getServerSession } from "next-auth/next";
 import { beforeEach, expect, test, vi } from "vitest";
 import { fetchWithTimeout } from "@/lib/fetchWithTimeout";
@@ -10,7 +10,17 @@ import issues from "@/pages/api/issues";
 
 vi.mock("next-auth/next", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/pages/api/auth/[...nextauth]", () => ({ authOptions: {} }));
-vi.mock("@/lib/fetchWithTimeout", () => ({ fetchWithTimeout: vi.fn() }));
+vi.mock("@/lib/fetchWithTimeout", () => ({
+  fetchWithTimeout: vi.fn(),
+  parseErrorResponse: vi.fn(async (response) => {
+    try {
+      const data = await response.json();
+      return data?.message || data?.error || "";
+    } catch {
+      return "";
+    }
+  }),
+}));
 vi.mock("@/lib/rateLimit", () => ({
   checkRateLimit: () => ({ allowed: true }),
 }));
@@ -261,7 +271,9 @@ test("77f8a1b joke responses retain metadata and normalize two-part, single and 
         type: fc.constantFrom("single", "twopart"),
       }),
       async (data) => {
-        vi.stubGlobal("fetch", async () => Response.json(data));
+        fetchWithTimeout
+          .mockReset()
+          .mockImplementation(() => Response.json(data));
         const { setup, delivery, joke: single, ...metadata } = data;
         const res = await request(joke);
         expect(res.body).toEqual({
@@ -277,7 +289,7 @@ test("77f8a1b joke responses retain metadata and normalize two-part, single and 
 });
 
 test("377789a forwarded client IPs are selected before intermediate proxies", async () => {
-  const { getClientIp } = await import("@/lib/apiClient");
+  const { getClientIp } = await import("@/lib/apiRoute");
   fc.assert(
     fc.property(
       fc.ipV4(),
