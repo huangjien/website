@@ -186,91 +186,20 @@ export default function TokensTab() {
         )}
       </div>
 
-      <div className='hidden lg:block overflow-x-auto rounded-md border m-2'>
-        <table
-          data-testid='table'
-          className='w-full text-left min-h-max text-lg'
-        >
-          <thead className='bg-muted'>
-            <tr>
-              <th className='p-3 text-lg font-semibold'>
-                {t("admin.tokens.name")}
-              </th>
-              <th className='p-3 text-lg font-semibold'>
-                {t("admin.tokens.scope")}
-              </th>
-              <th className='p-3 text-lg font-semibold'>
-                {t("admin.tokens.expires")}
-              </th>
-              <th className='p-3 text-lg font-semibold'>
-                {t("admin.tokens.status")}
-              </th>
-              <th className='p-3' aria-hidden='true' />
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => {
-              const status = tokenStatus(item, nowSeconds);
-              return (
-                <tr
-                  key={item.id}
-                  data-testid='tokens-row'
-                  className='odd:bg-muted/40 hover:bg-accent/20 transition-all duration-fast ease-out'
-                >
-                  <td className='p-3'>{item.name}</td>
-                  <td className='p-3 font-mono text-sm'>{item.scope}</td>
-                  <td className='p-3 whitespace-nowrap'>
-                    {formatUnixTime(item.expires_at)}
-                  </td>
-                  <td className='p-3'>
-                    <Badge
-                      variant={
-                        status === "active"
-                          ? "success"
-                          : status === "expired"
-                            ? "outline"
-                            : "warning"
-                      }
-                    >
-                      {t(`admin.tokens.${status}`)}
-                    </Badge>
-                  </td>
-                  <td className='p-3 text-right'>
-                    {status !== "revoked" && (
-                      <Button
-                        data-testid='token-revoke'
-                        variant='outline'
-                        size='sm'
-                        onClick={() => setConfirmRevoke(item)}
-                      >
-                        {t("admin.tokens.revoke")}
-                      </Button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {items.length === 0 && (
-              <tr>
-                <td className='p-3' colSpan={5}>
-                  {t("admin.tokens.empty")}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className='lg:hidden space-y-4 m-2'>
+      <div
+        className='grid gap-3 m-2 sm:grid-cols-2 xl:grid-cols-3'
+        data-testid='tokens-list'
+      >
         {items.map((item) => {
           const status = tokenStatus(item, nowSeconds);
           return (
-            <div
+            <article
               key={item.id}
+              data-testid='tokens-row'
               className='rounded-xl glass p-4 shadow-sm space-y-2'
             >
-              <div className='flex items-center justify-between gap-2'>
-                <span className='text-lg'>{item.name}</span>
+              <header className='flex items-center justify-between gap-2'>
+                <h3 className='font-medium text-sm break-all'>{item.name}</h3>
                 <Badge
                   variant={
                     status === "active"
@@ -282,24 +211,44 @@ export default function TokensTab() {
                 >
                   {t(`admin.tokens.${status}`)}
                 </Badge>
-              </div>
-              <div className='text-sm text-muted-foreground'>
-                {item.scope} · {t("admin.tokens.expires")}{" "}
-                {formatUnixTime(item.expires_at)}
-              </div>
+              </header>
+              <dl className='space-y-1 text-sm'>
+                <div className='flex gap-2'>
+                  <dt className='font-mono text-xs text-muted-foreground pt-0.5 shrink-0'>
+                    {t("admin.tokens.scope")}
+                  </dt>
+                  <dd className='font-mono text-xs'>{item.scope}</dd>
+                </div>
+                <div className='flex gap-2'>
+                  <dt className='font-mono text-xs text-muted-foreground pt-0.5 shrink-0'>
+                    {t("admin.tokens.expires")}
+                  </dt>
+                  <dd className='whitespace-nowrap'>
+                    {formatUnixTime(item.expires_at)}
+                  </dd>
+                </div>
+              </dl>
               {status !== "revoked" && (
-                <Button
-                  variant='outline'
-                  size='sm'
-                  onClick={() => setConfirmRevoke(item)}
-                >
-                  {t("admin.tokens.revoke")}
-                </Button>
+                <div className='text-end'>
+                  <Button
+                    data-testid='token-revoke'
+                    variant='outline'
+                    size='sm'
+                    onClick={() => setConfirmRevoke(item)}
+                  >
+                    {t("admin.tokens.revoke")}
+                  </Button>
+                </div>
               )}
-            </div>
+            </article>
           );
         })}
       </div>
+      {items.length === 0 && (
+        <div className='m-2'>
+          <EmptyState message={t("admin.tokens.empty")} />
+        </div>
+      )}
 
       <Dialog open={Boolean(confirmRevoke)} onOpenChange={setConfirmRevoke}>
         <DialogContent>

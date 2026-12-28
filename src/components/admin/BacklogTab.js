@@ -2,14 +2,12 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRequest, useDebounceEffect } from "ahooks";
-import { BiSearch } from "react-icons/bi";
 import Badge from "../ui/badge";
-import Input from "../ui/input";
 import EmptyState from "../EmptyState";
 import { Select, SelectItem } from "../ui/select";
 import { fetchAdminResource } from "../../lib/useAdminResource";
 import { MarkdownContent } from "../MarkdownContent";
-import { TabError, TabLoading } from "./TabStates";
+import { AdminToolbar, TabError, TabLoading } from "./TabStates";
 
 const STATUS_VARIANT = {
   proposed: "outline",
@@ -213,94 +211,92 @@ export default function BacklogTab() {
 
   return (
     <div className='min-h-max' data-testid='backlog-tab'>
-      <div className='lg:inline-flex flex-wrap justify-center gap-8 items-center m-1'>
-        <Input
-          isClearable
-          className='w-auto sm:max-w-[33%] mr-4'
-          placeholder={t("global.search")}
-          startContent={<BiSearch />}
-          value={filterValue}
-          onClear={() => setFilterValue("")}
-          onChange={(e) => setFilterValue(e.target.value)}
-        />
-        <label className='flex items-center text-muted-foreground text-sm'>
-          {t("admin.backlog.status")}:
-          <Select
-            className='ml-2 w-40'
-            selectedKeys={status ? [status] : []}
-            onSelectionChange={(selection) => {
-              const next = [...selection][0] ?? "";
-              setStatus(next);
-            }}
-          >
-            <SelectItem value='candidate'>
-              {t("admin.backlog.status_candidate")}
-            </SelectItem>
-            <SelectItem value='open'>
-              {t("admin.backlog.status_open")}
-            </SelectItem>
-            <SelectItem value='archive'>
-              {t("admin.backlog.status_archive")}
-            </SelectItem>
-            <SelectItem value=''>{t("admin.backlog.status_all")}</SelectItem>
-            {[...new Set([...STATUS_ORDER, ...statuses])].map((item) => (
-              <SelectItem key={item} value={item}>
-                {statusLabel(item, t)} ({statusCounts[item] || 0})
-              </SelectItem>
-            ))}
-          </Select>
-        </label>
-        <label className='flex items-center text-muted-foreground text-sm'>
-          {t("admin.backlog.runs")}:
-          <Select
-            className='ml-2 w-40'
-            testId='select-runs'
-            selectedKeys={runs ? [runs] : []}
-            onSelectionChange={(selection) => {
-              const next = [...selection][0] ?? "";
-              setRuns(next);
-            }}
-          >
-            <SelectItem value=''>{t("admin.backlog.run_all")}</SelectItem>
-            <SelectItem value='receipts'>
-              {t("admin.backlog.run_receipts")}
-            </SelectItem>
-            <SelectItem value='in_progress'>
-              {t("admin.backlog.run_in_progress")}
-            </SelectItem>
-          </Select>
-        </label>
-        <label className='flex items-center text-muted-foreground text-sm'>
-          {t("admin.backlog.project")}:
-          <Select
-            className='ml-2 w-40'
-            testId='select-project'
-            selectedKeys={project ? [project] : []}
-            onSelectionChange={(selection) => {
-              const next = [...selection][0] ?? "";
-              setProject(next);
-            }}
-          >
-            <SelectItem value=''>{t("admin.backlog.project_all")}</SelectItem>
-            <SelectItem value='linked'>
-              {t("admin.backlog.project_linked")}
-            </SelectItem>
-            <SelectItem value='none'>
-              {t("admin.backlog.project_none")}
-            </SelectItem>
-          </Select>
-        </label>
-        <span className='text-muted-foreground text-sm'>
-          {t("global.total", { total: filtered.length })}
-        </span>
-        {data?.importedAt && (
-          <span className='text-muted-foreground text-sm'>
-            {t("admin.backlog.as_of", {
-              time: data.importedAt.slice(0, 16).replace("T", " "),
-            })}
-          </span>
-        )}
-      </div>
+      <AdminToolbar
+        query={filterValue}
+        onQueryChange={(next) => {
+          setFilterValue(next);
+        }}
+        countText={
+          data?.importedAt
+            ? `${t("global.total", { total: filtered.length })} · ${t("admin.backlog.as_of", { time: data.importedAt.slice(0, 16).replace("T", " ") })}`
+            : t("global.total", { total: filtered.length })
+        }
+        extra={
+          <>
+            <label className='flex items-center text-muted-foreground text-sm'>
+              {t("admin.backlog.status")}:
+              <Select
+                className='ml-2 w-40'
+                selectedKeys={status ? [status] : []}
+                onSelectionChange={(selection) => {
+                  const next = [...selection][0] ?? "";
+                  setStatus(next);
+                }}
+              >
+                <SelectItem value='candidate'>
+                  {t("admin.backlog.status_candidate")}
+                </SelectItem>
+                <SelectItem value='open'>
+                  {t("admin.backlog.status_open")}
+                </SelectItem>
+                <SelectItem value='archive'>
+                  {t("admin.backlog.status_archive")}
+                </SelectItem>
+                <SelectItem value=''>
+                  {t("admin.backlog.status_all")}
+                </SelectItem>
+                {[...new Set([...STATUS_ORDER, ...statuses])].map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {statusLabel(item, t)} ({statusCounts[item] || 0})
+                  </SelectItem>
+                ))}
+              </Select>
+            </label>
+            <label className='flex items-center text-muted-foreground text-sm'>
+              {t("admin.backlog.runs")}:
+              <Select
+                className='ml-2 w-40'
+                testId='select-runs'
+                selectedKeys={runs ? [runs] : []}
+                onSelectionChange={(selection) => {
+                  const next = [...selection][0] ?? "";
+                  setRuns(next);
+                }}
+              >
+                <SelectItem value=''>{t("admin.backlog.run_all")}</SelectItem>
+                <SelectItem value='receipts'>
+                  {t("admin.backlog.run_receipts")}
+                </SelectItem>
+                <SelectItem value='in_progress'>
+                  {t("admin.backlog.run_in_progress")}
+                </SelectItem>
+              </Select>
+            </label>
+            <label className='flex items-center text-muted-foreground text-sm'>
+              {t("admin.backlog.project")}:
+              <Select
+                className='ml-2 w-40'
+                testId='select-project'
+                selectedKeys={project ? [project] : []}
+                onSelectionChange={(selection) => {
+                  const next = [...selection][0] ?? "";
+                  setProject(next);
+                }}
+              >
+                <SelectItem value=''>
+                  {t("admin.backlog.project_all")}
+                </SelectItem>
+                <SelectItem value='linked'>
+                  {t("admin.backlog.project_linked")}
+                </SelectItem>
+                <SelectItem value='none'>
+                  {t("admin.backlog.project_none")}
+                </SelectItem>
+              </Select>
+            </label>
+          </>
+        }
+      />
 
       <div className='grid gap-4 md:grid-cols-2 m-2'>
         {filtered.map((idea, index) => (

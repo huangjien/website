@@ -2,13 +2,13 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDebounceEffect } from "ahooks";
-import { BiArrowBack, BiSearch } from "react-icons/bi";
+import { BiArrowBack } from "react-icons/bi";
 import Button from "../ui/button";
-import Input from "../ui/input";
+import EmptyState from "../EmptyState";
 import { useAdminResource } from "../../lib/useAdminResource";
 import { formatUnixTime } from "../../lib/format";
 import FileBrowser from "./FileBrowser";
-import { TabError, TabLoading } from "./TabStates";
+import { AdminToolbar, TabError, TabLoading } from "./TabStates";
 
 /**
  * File browser for one project. Remounted (keyed) per project so the
@@ -72,6 +72,8 @@ function ProjectFiles({ projectId, word }) {
   );
 }
 
+const PROJECTS_PER_PAGE = 20;
+
 /**
  * Projects tab: master list of project ids; drilling in shows the
  * project's file tree with an inline preview of the selected file.
@@ -80,6 +82,7 @@ function ProjectFiles({ projectId, word }) {
 export default function ProjectsTab() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState(null);
+  const [page, setPage] = useState(1);
   const [filterValue, setFilterValue] = useState("");
   const [debouncedFilter, setDebouncedFilter] = useState("");
 
@@ -102,37 +105,48 @@ export default function ProjectsTab() {
     [projects.items, word, selected],
   );
 
+  const pages =
+    Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE)) || 1;
+  const safePage = Math.min(page, pages);
+  const visibleProjects = selected
+    ? filteredProjects
+    : filteredProjects.slice(
+        (safePage - 1) * PROJECTS_PER_PAGE,
+        safePage * PROJECTS_PER_PAGE,
+      );
+
   return (
     <div className='min-h-max' data-testid='projects-tab'>
-      <div className='lg:inline-flex flex-wrap justify-center gap-8 items-center m-1'>
-        {selected && (
-          <Button
-            data-testid='projects-back'
-            variant='outline'
-            size='sm'
-            onClick={() => {
-              setSelected(null);
-              setFilterValue("");
-            }}
-          >
-            <BiArrowBack aria-hidden='true' /> {t("admin.projects.back")}
-          </Button>
-        )}
-        <Input
-          isClearable
-          className='w-auto sm:max-w-[33%] mr-4'
-          placeholder={t("global.search")}
-          startContent={<BiSearch />}
-          value={filterValue}
-          onClear={() => setFilterValue("")}
-          onChange={(e) => setFilterValue(e.target.value)}
-        />
-        <span className='text-muted-foreground text-sm'>
-          {selected
+      <AdminToolbar
+        query={filterValue}
+        onQueryChange={(next) => {
+          setFilterValue(next);
+          setPage(1);
+        }}
+        countText={
+          selected
             ? t("admin.projects.files_for", { id: selected })
-            : t("global.total", { total: filteredProjects.length })}
-        </span>
-      </div>
+            : t("global.total", { total: filteredProjects.length })
+        }
+        page={safePage}
+        pages={pages}
+        onPage={setPage}
+        extra={
+          selected ? (
+            <Button
+              data-testid='projects-back'
+              variant='outline'
+              size='sm'
+              onClick={() => {
+                setSelected(null);
+                setFilterValue("");
+              }}
+            >
+              <BiArrowBack aria-hidden='true' /> {t("admin.projects.back")}
+            </Button>
+          ) : null
+        }
+      />
 
       {selected ? (
         <ProjectFiles key={selected} projectId={selected} word={word} />
@@ -142,86 +156,36 @@ export default function ProjectsTab() {
         <TabLoading rows={4} />
       ) : (
         <>
-          <div className='hidden lg:block overflow-x-auto rounded-md border m-2'>
-            <table
-              data-testid='table'
-              className='w-full text-left min-h-max text-lg'
-            >
-              <thead className='bg-muted'>
-                <tr>
-                  <th className='p-3 text-lg font-semibold'>
-                    {t("admin.column.id")}
-                  </th>
-                  <th className='p-3 text-lg font-semibold'>
-                    {t("admin.column.updated")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredProjects.map((item) => (
-                  <tr
-                    key={item.id}
-                    data-testid='projects-row'
-                    className='odd:bg-muted/40 hover:bg-accent/20 transition-all duration-fast ease-out'
-                  >
-                    <td className='p-3'>
-                      <button
-                        type='button'
-                        data-testid='project-link'
-                        className='cursor-pointer hover:text-primary text-left w-full'
-                        onClick={() => setSelected(item.id)}
-                      >
-                        {item.id}
-                      </button>
-                    </td>
-                    <td
-                      className='p-3 whitespace-nowrap text-muted-foreground'
-                      data-testid='project-updated'
-                    >
-                      {formatUnixTime(item.updated_at)}
-                    </td>
-                  </tr>
-                ))}
-                {filteredProjects.length === 0 && (
-                  <tr>
-                    <td className='p-3' colSpan={2}>
-                      {t("admin.projects.empty")}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className='lg:hidden space-y-4 m-2'>
-            {filteredProjects.map((item) => (
-              <div key={item.id} className='rounded-xl glass p-4 shadow-sm'>
-                <button
-                  type='button'
+          <div className='grid gap-3 m-2 sm:grid-cols-2 xl:grid-cols-3'>
+            {visibleProjects.map((item) => (
+              <button
+                key={item.id}
+                type='button'
+                data-testid='projects-row'
+                className='rounded-xl glass p-4 shadow-sm text-left transition-all duration-fast ease-out hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+                onClick={() => setSelected(item.id)}
+              >
+                <span
                   data-testid='project-link'
-                  className='text-lg cursor-pointer hover:text-primary text-left'
-                  onClick={() => setSelected(item.id)}
+                  className='block font-mono text-sm text-foreground/90 break-all'
                 >
                   {item.id}
-                </button>
-                <div
+                </span>
+                <span
                   data-testid='project-updated'
-                  className='text-sm text-muted-foreground mt-1'
+                  className='mt-1 block text-xs text-muted-foreground'
                 >
                   {t("admin.column.updated")} {formatUnixTime(item.updated_at)}
-                </div>
-              </div>
+                </span>
+              </button>
             ))}
-            {filteredProjects.length === 0 && (
-              <div className='rounded-xl glass p-8 text-center'>
-                <p className='text-muted-foreground'>
-                  {t("admin.projects.empty")}
-                </p>
-              </div>
-            )}
           </div>
-
-          <div className='mt-4 flex flex-wrap items-center gap-2 justify-center'>
+          {visibleProjects.length === 0 && (
+            <div className='m-2'>
+              <EmptyState message={t("admin.projects.empty")} />
+            </div>
+          )}
+          <div className='mt-2 flex flex-wrap items-center gap-2 justify-center'>
             {projects.loading && projects.items.length > 0 && (
               <span className='text-sm text-muted-foreground'>
                 {t("global.loading", { defaultValue: "Loading..." })}
@@ -232,7 +196,10 @@ export default function ProjectsTab() {
                 data-testid='load-more'
                 variant='outline'
                 size='sm'
-                onClick={projects.loadMore}
+                onClick={() => {
+                  projects.loadMore();
+                  setPage(1);
+                }}
               >
                 {t("admin.load_more")}
               </Button>

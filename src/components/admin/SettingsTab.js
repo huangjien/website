@@ -1,11 +1,11 @@
 "use client";
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSettings } from "../../lib/useSettings";
 import { useTranslation } from "react-i18next";
 import { useDebounceEffect } from "ahooks";
-import { BiSearch } from "react-icons/bi";
-import Input from "../ui/input";
-import Button from "../ui/button";
+import { Select, SelectItem } from "../ui/select";
+import EmptyState from "../EmptyState";
+import { AdminToolbar } from "./TabStates";
 
 /**
  * Read-only settings table with search and pagination. First tab of the
@@ -19,11 +19,6 @@ export default function SettingsTab() {
   const [page, setPage] = useState(1);
   const [filterValue, setFilterValue] = useState("");
 
-  const onRowsPerPageChange = useCallback((e) => {
-    setRowsPerPage(Number(e.target.value));
-    setPage(1);
-  }, []);
-
   const [debouncedFilterValue, setDebouncedFilterValue] = useState("");
 
   useDebounceEffect(
@@ -35,17 +30,13 @@ export default function SettingsTab() {
   );
 
   const filterItems = useMemo(() => {
-    let filteredData = settings || [];
-    const filterWord = debouncedFilterValue.trim().toLowerCase();
-    if (filterWord) {
-      filteredData = filteredData.filter((item) => {
-        return (
-          (item.name || "").toLowerCase().includes(filterWord) ||
-          (item.value || "").toLowerCase().includes(filterWord)
-        );
-      });
-    }
-    return filteredData;
+    if (!debouncedFilterValue) return settings || [];
+    const keyword = debouncedFilterValue.toLowerCase();
+    return (settings || []).filter(
+      (item) =>
+        (item.name || "").toLowerCase().includes(keyword) ||
+        (item.value || "").toLowerCase().includes(keyword),
+    );
   }, [debouncedFilterValue, settings]);
 
   const pages = Math.ceil(filterItems.length / rowsPerPage) || 1;
@@ -62,75 +53,53 @@ export default function SettingsTab() {
   }, [page, filterItems, rowsPerPage]);
 
   return (
-    <div className='min-h-max text-lg'>
-      <div className='lg:inline-flex flex-wrap text-lg justify-center gap-8 items-center m-1'>
-        <Input
-          isClearable
-          className='w-auto sm:max-w-[33%] mr-4'
-          placeholder={t("global.search")}
-          startContent={<BiSearch />}
-          value={filterValue}
-          onClear={() => setFilterValue("")}
-          onChange={(e) => setFilterValue(e.target.value)}
-        />
-        <span className='text-muted-foreground text-sm'>
-          {t("global.total", { total: (settings || []).length })}
-        </span>
+    <div className='min-h-max' data-testid='settings-tab'>
+      <AdminToolbar
+        query={filterValue}
+        onQueryChange={setFilterValue}
+        countText={t("global.total", { total: (settings || []).length })}
+        page={page}
+        pages={pages}
+        onPage={setPage}
+        extra={
+          <label className='flex items-center text-sm text-muted-foreground'>
+            {t("global.rows_per_page")}:
+            <Select
+              className='w-24 ms-2'
+              selectedKeys={[String(rowsPerPage)]}
+              onSelectionChange={(selection) => {
+                const next = [...selection][0];
+                if (next) {
+                  setRowsPerPage(Number(next));
+                  setPage(1);
+                }
+              }}
+            >
+              <SelectItem value='5'>5</SelectItem>
+              <SelectItem value='10'>10</SelectItem>
+              <SelectItem value='15'>15</SelectItem>
+            </Select>
+          </label>
+        }
+      />
 
-        <div data-testid='pagination' className='flex items-center gap-2'>
-          <Button
-            data-testid='prev-page'
-            variant='outline'
-            size='sm'
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-          >
-            {t("global.prev") || "Prev"}
-          </Button>
-          <span className='text-sm'>
-            {t("global.page") || "Page"} {""}
-            <span data-testid='current-page'>{page}</span> / {""}
-            <span data-testid='total-pages'>{pages}</span>
-          </span>
-          <Button
-            data-testid='next-page'
-            variant='outline'
-            size='sm'
-            onClick={() => setPage((p) => Math.min(pages, p + 1))}
-            disabled={page >= pages}
-          >
-            {t("global.next") || "Next"}
-          </Button>
-        </div>
-
-        <label className='flex items-center text-muted-foreground text-sm'>
-          {t("global.rows_per_page")}:
-          <select
-            className='ml-2 bg-transparent outline-none text-foreground text-sm rounded-md px-2 py-1'
-            onChange={onRowsPerPageChange}
-            value={rowsPerPage}
-          >
-            <option value='5'>5</option>
-            <option value='10'>10</option>
-            <option value='15'>15</option>
-          </select>
-        </label>
-      </div>
-
-      <div className='hidden lg:block overflow-x-auto rounded-md border'>
+      <div
+        className='hidden lg:block overflow-x-auto rounded-xl glass shadow-sm m-2'
+        data-testid='settings-table-card'
+      >
         <table
           data-testid='table'
           aria-label={t("settings.table_aria_label", {
             defaultValue: "Settings",
           })}
-          className='w-full text-left min-h-max text-lg'
+          className='w-full text-left text-sm'
         >
-          <thead className='bg-muted'>
+          <thead className='bg-muted/60'>
             <tr>
-              <th className='p-3 text-lg font-semibold'>
+              <th className='p-3 font-medium text-muted-foreground'>
                 {t("column.title.key")}
               </th>
-              <th className='p-3 text-lg font-semibold'>
+              <th className='p-3 font-medium text-muted-foreground'>
                 {t("column.title.value")}
               </th>
             </tr>
@@ -139,68 +108,40 @@ export default function SettingsTab() {
             {items.map((item) => (
               <tr
                 key={item.key ?? item.name}
-                className='odd:bg-muted/40 hover:bg-accent/20 hover:scale-[1.01] transition-all duration-fast ease-out cursor-pointer'
+                className='border-t border-border/40 odd:bg-muted/30 hover:bg-accent/20 transition-colors duration-fast ease-out'
               >
-                <td className='p-3 text-lg'>{item.name}</td>
-                <td className='p-3 text-lg'>{item.value}</td>
+                <td className='p-3 font-mono text-xs align-top text-foreground/90'>
+                  {item.name}
+                </td>
+                <td className='p-3 align-top break-words'>{item.value}</td>
               </tr>
             ))}
-            {items.length === 0 && (
-              <tr>
-                <td className='p-3' colSpan={2}>
-                  {t("global.empty") || "No settings to display"}
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
-      </div>
-
-      <div className='lg:hidden space-y-4'>
-        {items.map((item) => (
-          <div
-            key={item.key ?? item.name}
-            className='rounded-xl glass p-4 shadow-sm'
-          >
-            <div className='flex justify-between items-start'>
-              <div className='flex-1'>
-                <div className='text-sm font-semibold text-foreground'>
-                  {t("column.title.key")}
-                </div>
-                <div className='text-lg text-foreground mt-1'>{item.name}</div>
-              </div>
-              <div className='flex-1 text-right'>
-                <div className='text-sm font-semibold text-foreground'>
-                  {t("column.title.value")}
-                </div>
-                <div className='text-lg text-foreground mt-1'>{item.value}</div>
-              </div>
-            </div>
-          </div>
-        ))}
         {items.length === 0 && (
-          <div className='rounded-xl glass p-8 text-center'>
-            <p className='text-muted-foreground'>
-              {t("global.empty") || "No settings to display"}
-            </p>
+          <div className='p-6'>
+            <EmptyState message={t("global.empty")} />
           </div>
         )}
       </div>
 
-      {/* Numeric pagination (optional) */}
-      <div className='mt-4 flex flex-wrap items-center gap-2 justify-center'>
-        {Array.from({ length: pages }, (_, i) => i + 1)
-          .filter((p) => Math.abs(p - page) <= 2 || p === 1 || p === pages)
-          .map((p) => (
-            <Button
-              key={p}
-              variant={p === page ? "secondary" : "outline"}
-              size='sm'
-              onClick={() => setPage(p)}
-            >
-              {p}
-            </Button>
-          ))}
+      <div className='lg:hidden space-y-3 m-2'>
+        {items.map((item) => (
+          <div
+            key={item.key ?? item.name}
+            className='rounded-xl glass p-4 shadow-sm space-y-2'
+          >
+            <div className='font-mono text-xs text-muted-foreground break-all'>
+              {item.name}
+            </div>
+            <div className='text-sm break-words'>{item.value}</div>
+          </div>
+        ))}
+        {items.length === 0 && (
+          <div className='rounded-xl glass p-8 text-center'>
+            <EmptyState message={t("global.empty")} />
+          </div>
+        )}
       </div>
     </div>
   );
