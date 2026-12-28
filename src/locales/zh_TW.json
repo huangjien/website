@@ -181,7 +181,13 @@
       "searching": "正在搜尋「{{query}}」",
       "pageInfo": "第 {{page}} / {{total}} 頁",
       "pagePrev": "上一頁",
-      "pageNext": "下一頁"
+      "pageNext": "下一頁",
+      "edit": "編輯",
+      "delete": "刪除",
+      "deleteConfirmTitle": "刪除語料條目",
+      "deleteConfirm": "刪除「{{title}}」？其搜尋向量會一併移除。",
+      "save": "儲存",
+      "saveFailed": "儲存失敗"
     },
     "load_more": "載入更多",
     "error": "資料載入失敗。",

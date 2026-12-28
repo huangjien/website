@@ -179,7 +179,13 @@
       "searching": "「{{query}}」を検索中",
       "pageInfo": "{{page}} / {{total}} ページ",
       "pagePrev": "前のページ",
-      "pageNext": "次のページ"
+      "pageNext": "次のページ",
+      "edit": "編集",
+      "delete": "削除",
+      "deleteConfirmTitle": "コーパス項目を削除",
+      "deleteConfirm": "「{{title}}」を削除しますか？検索ベクトルも削除されます。",
+      "save": "保存",
+      "saveFailed": "保存に失敗しました"
     },
     "load_more": "さらに読み込む",
     "error": "データの読み込みに失敗しました。",

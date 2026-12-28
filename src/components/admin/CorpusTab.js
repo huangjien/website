@@ -2,19 +2,27 @@
 import { useState } from "react";
 import { useRequest } from "ahooks";
 import { useTranslation } from "react-i18next";
-import { BiBook, BiCheck, BiCopy, BiSearch, BiX } from "react-icons/bi";
+import { BiBook, BiPencil, BiSearch, BiTrash, BiX } from "react-icons/bi";
 import Badge from "../ui/badge";
 import Button from "../ui/button";
 import Input from "../ui/input";
 import EmptyState from "../EmptyState";
 import { Select, SelectItem } from "../ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "../ui/dialog";
 import { fetchAdminResource } from "../../lib/useAdminResource";
 import { detectStructured } from "../../lib/structuredText";
 import { MarkdownContent } from "../MarkdownContent";
-import { TabError, TabLoading } from "./TabStates";
+import { PaginationCluster, TabError, TabLoading } from "./TabStates";
 
-/** Cards per rows view; cards are tall, so fewer per page than tables. */
-const PER_PAGE = 10;
+/** Default cards per rows view; cards are tall, so fewer than tables. */
+const DEFAULT_PER_PAGE = 10;
 
 /** Columns that carry no information (constant or owner-only). */
 const HIDDEN_COLUMNS = new Set(["idx", "source", "user_id"]);
@@ -38,50 +46,19 @@ const asText = (value) =>
       : JSON.stringify(value);
 
 /**
- * A row key as a compact monospace chip; clicking copies the full id.
- * @param {Object} props
- * @param {string} props.value - The id.
- * @param {string|null} props.copied - The id currently marked copied.
- * @param {Function} props.onCopy - Copy handler.
- * @returns {JSX.Element} The rendered id chip.
- */
-const IdChip = ({ value, copied, onCopy }) => {
-  const { t } = useTranslation();
-  const isCopied = copied === value;
-  return (
-    <button
-      type='button'
-      data-testid='corpus-id-chip'
-      onClick={() => onCopy(value)}
-      title={isCopied ? t("global.copy_to_clipboard") : value}
-      aria-label={isCopied ? t("global.copy_to_clipboard") : value}
-      className='inline-flex max-w-full items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground hover:text-foreground'
-    >
-      {isCopied ? (
-        <BiCheck size='1em' aria-hidden='true' />
-      ) : (
-        <BiCopy size='1em' aria-hidden='true' />
-      )}
-      <span className='truncate'>
-        {isCopied ? t("global.copy_to_clipboard") : value}
-      </span>
-    </button>
-  );
-};
-
-/**
- * One corpus row as a card: the key chip plus title and meta chips in the
- * header, short columns as compact label/value rows, and long columns as
- * full-width markdown blocks.
+ * One corpus row as a card: the title (full id on hover) and meta chips
+ * in the header, short columns as compact label/value rows, and long
+ * columns as full-width markdown blocks.
  * @param {Object} props
  * @param {Object} props.row - The corpus row (source columns).
  * @param {string[]} props.columns - Visible columns for this table.
  * @param {string} props.idColumn - The column holding the row key.
- * @param {string|null} props.copiedId - The id currently marked copied.
- * @param {Function} props.onCopy - Copy handler for the id chip.
  * @returns {JSX.Element} The rendered card.
  */
-const RowCard = ({ row, columns, idColumn, copiedId, onCopy }) => {
+const RowCard = ({ row, columns, idColumn, onEdit, onDelete }) => {
+  const { t } = useTranslation();
+  const onEditLabel = t("admin.corpus.edit");
+  const onDeleteLabel = t("admin.corpus.delete");
   const titleText = asText(row.title);
   const chipEntries = columns
     .filter(
@@ -111,15 +88,45 @@ const RowCard = ({ row, columns, idColumn, copiedId, onCopy }) => {
       className='rounded-xl glass p-4 shadow-sm space-y-3'
     >
       <header className='flex flex-wrap items-center gap-2'>
-        {typeof row[idColumn] === "string" && (
-          <IdChip value={row[idColumn]} copied={copiedId} onCopy={onCopy} />
+        {titleText && (
+          <h3
+            className='font-medium text-base'
+            title={
+              typeof row[idColumn] === "string" ? row[idColumn] : undefined
+            }
+          >
+            {titleText}
+          </h3>
         )}
-        {titleText && <h3 className='font-medium text-base'>{titleText}</h3>}
         {chipEntries.map(([column, text]) => (
           <Badge key={column} variant='outline'>
             {text}
           </Badge>
         ))}
+        {onEdit && (
+          <span className='ms-auto flex items-center gap-0.5'>
+            <Button
+              size='icon'
+              variant='ghost'
+              className='h-7 w-7'
+              onClick={onEdit}
+              aria-label={onEditLabel}
+              title={onEditLabel}
+            >
+              <BiPencil aria-hidden='true' />
+            </Button>
+            <Button
+              size='icon'
+              variant='ghost'
+              className='h-7 w-7'
+              onClick={onDelete}
+              aria-label={onDeleteLabel}
+              title={onDeleteLabel}
+            >
+              <BiTrash aria-hidden='true' />
+            </Button>
+          </span>
+        )}
       </header>
       {shortEntries.length > 0 && (
         <dl className='space-y-1 text-sm'>
@@ -176,21 +183,7 @@ export default function CorpusTab() {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState(null);
   const [page, setPage] = useState(1);
-  const [copiedId, setCopiedId] = useState(null);
-
-  const copyId = async (value) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedId(value);
-      setTimeout(() => {
-        setCopiedId((current) => (current === value ? null : current));
-      }, 1500);
-    } catch {
-      // Clipboard unavailable (e.g. insecure context); the tooltip still
-      // shows the full id.
-    }
-  };
-
+  const [rowsPerPage, setRowsPerPage] = useState(DEFAULT_PER_PAGE);
   const schema = useRequest(() => fetchAdminResource("corpus/schema"), {
     cacheKey: "admin-corpus-schema",
   });
@@ -234,6 +227,91 @@ export default function CorpusTab() {
     hits.mutate(null);
   };
 
+  // Update/delete operate on the row's own columns; the id is immutable.
+  // Non-string column values (JSON blobs) round-trip through
+  // JSON.parse so their stored type survives the edit.
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const openEdit = (row) => {
+    const values = {};
+    for (const column of columns) {
+      if (column === idColumn) continue;
+      const original = row[column];
+      values[column] =
+        original !== null &&
+        original !== undefined &&
+        typeof original !== "string"
+          ? JSON.stringify(original)
+          : (original ?? "");
+    }
+    setActionError(null);
+    setDraft(values);
+    setEditing(row);
+  };
+
+  const saveRow = async () => {
+    if (!editing) return;
+    setSaving(true);
+    setActionError(null);
+    const nextRow = { ...editing };
+    for (const column of columns) {
+      if (column === idColumn) continue;
+      const original = editing[column];
+      const text = draft[column] ?? "";
+      if (
+        original !== null &&
+        original !== undefined &&
+        typeof original !== "string"
+      ) {
+        try {
+          nextRow[column] = JSON.parse(text);
+        } catch {
+          setActionError(t("admin.corpus.saveFailed"));
+          setSaving(false);
+          return;
+        }
+      } else {
+        nextRow[column] = text;
+      }
+    }
+    try {
+      await fetchAdminResource("corpus/row", {
+        method: "PUT",
+        body: { table: activeTable, row: nextRow },
+      });
+      setEditing(null);
+      rows.refresh();
+    } catch (cause) {
+      setActionError(cause?.message || t("admin.corpus.saveFailed"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteRow = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setActionError(null);
+    try {
+      const id = deleteTarget[idColumn];
+      await fetchAdminResource(
+        `corpus/row?table=${encodeURIComponent(activeTable)}&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" },
+      );
+      setDeleteTarget(null);
+      rows.refresh();
+    } catch (cause) {
+      setActionError(cause?.message || t("admin.corpus.saveFailed"));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (schema.loading && !schema.data) {
     return <TabLoading rows={3} />;
   }
@@ -245,11 +323,11 @@ export default function CorpusTab() {
   }
 
   const rowList = Array.isArray(rows.data?.rows) ? rows.data.rows : [];
-  const totalPages = Math.max(1, Math.ceil(rowList.length / PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(rowList.length / rowsPerPage));
   const safePage = Math.min(page, totalPages);
   const visibleRows = rowList.slice(
-    (safePage - 1) * PER_PAGE,
-    safePage * PER_PAGE,
+    (safePage - 1) * rowsPerPage,
+    safePage * rowsPerPage,
   );
   const matches = Array.isArray(hits.data?.matches) ? hits.data.matches : [];
 
@@ -324,6 +402,24 @@ export default function CorpusTab() {
               {t("admin.corpus.searching", { query: search })}
             </span>
           )}
+          <PaginationCluster
+            testId='corpus-pagination'
+            ariaLabel={t("admin.corpus.pageInfo", {
+              page: safePage,
+              total: totalPages,
+            })}
+            page={safePage}
+            pages={totalPages}
+            onPage={(next) => {
+              setPage(next);
+            }}
+            totalText={t("global.total", { total: rowList.length })}
+            rowsPerPage={rowsPerPage}
+            onRowsPerPageChange={(next) => {
+              setRowsPerPage(next);
+              setPage(1);
+            }}
+          />
         </div>
         {search && hits.error && (
           <p
@@ -365,12 +461,6 @@ export default function CorpusTab() {
                       scope='col'
                       className='px-3 py-2 text-start font-medium'
                     >
-                      ID
-                    </th>
-                    <th
-                      scope='col'
-                      className='px-3 py-2 text-start font-medium'
-                    >
                       {t("admin.corpus.title")}
                     </th>
                     <th
@@ -393,14 +483,9 @@ export default function CorpusTab() {
                       <td className='px-3 py-2'>
                         <Badge variant='outline'>{match.table}</Badge>
                       </td>
-                      <td className='px-3 py-2'>
-                        <IdChip
-                          value={match.id}
-                          copied={copiedId}
-                          onCopy={copyId}
-                        />
+                      <td className='px-3 py-2 font-medium' title={match.id}>
+                        {match.title}
                       </td>
-                      <td className='px-3 py-2 font-medium'>{match.title}</td>
                       <td className='px-3 py-2 text-muted-foreground'>
                         {match.snippet || "—"}
                       </td>
@@ -419,41 +504,6 @@ export default function CorpusTab() {
         <EmptyState message={t("admin.corpus.noData")} icon={BiBook} />
       ) : (
         <>
-          {totalPages > 1 && (
-            <nav
-              data-testid='corpus-pagination'
-              aria-label={t("admin.corpus.pageInfo", {
-                page: safePage,
-                total: totalPages,
-              })}
-              className='flex items-center justify-center gap-2 m-2 mb-3'
-            >
-              <Button
-                size='icon'
-                variant='outline'
-                disabled={safePage <= 1}
-                onClick={() => setPage(safePage - 1)}
-                aria-label={t("admin.corpus.pagePrev")}
-              >
-                ‹
-              </Button>
-              <span className='text-sm text-muted-foreground tabular-nums'>
-                {t("admin.corpus.pageInfo", {
-                  page: safePage,
-                  total: totalPages,
-                })}
-              </span>
-              <Button
-                size='icon'
-                variant='outline'
-                disabled={safePage >= totalPages}
-                onClick={() => setPage(safePage + 1)}
-                aria-label={t("admin.corpus.pageNext")}
-              >
-                ›
-              </Button>
-            </nav>
-          )}
           <div className='space-y-3 m-2' data-testid='corpus-rows-list'>
             {visibleRows.map((row, index) => (
               <RowCard
@@ -461,13 +511,138 @@ export default function CorpusTab() {
                 row={row}
                 columns={columns}
                 idColumn={idColumn}
-                copiedId={copiedId}
-                onCopy={copyId}
+                onEdit={
+                  typeof row[idColumn] === "string"
+                    ? () => openEdit(row)
+                    : undefined
+                }
+                onDelete={
+                  typeof row[idColumn] === "string"
+                    ? () => setDeleteTarget(row)
+                    : undefined
+                }
               />
             ))}
           </div>
         </>
       )}
+
+      <Dialog
+        open={Boolean(editing)}
+        onOpenChange={(open) => {
+          if (!open) setEditing(null);
+        }}
+      >
+        <DialogContent className='max-h-[85vh] overflow-y-auto'>
+          <DialogHeader>
+            <DialogTitle>{t("admin.corpus.edit")}</DialogTitle>
+            <DialogDescription className='font-mono text-xs break-all'>
+              {editing?.[idColumn]}
+            </DialogDescription>
+          </DialogHeader>
+          <div className='space-y-3'>
+            {columns
+              .filter((column) => column !== idColumn)
+              .map((column) => {
+                const original = editing?.[column];
+                const isJson =
+                  original !== null &&
+                  original !== undefined &&
+                  typeof original !== "string";
+                const long = (draft[column] ?? "").length > 60;
+                return (
+                  <label
+                    key={column}
+                    className='flex flex-col gap-1 text-sm text-muted-foreground'
+                  >
+                    {column}
+                    {long || isJson ? (
+                      <textarea
+                        data-testid={`corpus-edit-${column}`}
+                        className='rounded-md border bg-transparent px-3 py-2 text-sm text-foreground font-mono min-h-24'
+                        value={draft[column] ?? ""}
+                        onChange={(e) =>
+                          setDraft((current) => ({
+                            ...current,
+                            [column]: e.target.value,
+                          }))
+                        }
+                      />
+                    ) : (
+                      <input
+                        data-testid={`corpus-edit-${column}`}
+                        className='rounded-md border bg-transparent px-3 py-2 text-sm text-foreground'
+                        value={draft[column] ?? ""}
+                        onChange={(e) =>
+                          setDraft((current) => ({
+                            ...current,
+                            [column]: e.target.value,
+                          }))
+                        }
+                      />
+                    )}
+                  </label>
+                );
+              })}
+          </div>
+          {actionError && (
+            <p
+              data-testid='corpus-action-error'
+              className='text-sm text-destructive'
+            >
+              {actionError}
+            </p>
+          )}
+          <DialogFooter>
+            <Button variant='outline' onClick={() => setEditing(null)}>
+              {t("global.cancel")}
+            </Button>
+            <Button
+              data-testid='corpus-save'
+              variant='secondary'
+              onClick={saveRow}
+              disabled={saving}
+            >
+              {t("admin.corpus.save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("admin.corpus.deleteConfirmTitle")}</DialogTitle>
+            <DialogDescription>
+              {t("admin.corpus.deleteConfirm", {
+                title:
+                  (typeof deleteTarget?.title === "string" &&
+                    deleteTarget.title) ||
+                  deleteTarget?.[idColumn] ||
+                  "",
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant='outline' onClick={() => setDeleteTarget(null)}>
+              {t("global.cancel")}
+            </Button>
+            <Button
+              data-testid='corpus-delete-confirm'
+              variant='warning'
+              onClick={deleteRow}
+              disabled={deleting}
+            >
+              {t("admin.corpus.delete")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

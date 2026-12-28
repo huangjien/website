@@ -179,7 +179,13 @@
       "searching": "Ag cuardach \"{{query}}\"",
       "pageInfo": "Leathanach {{page}} de {{total}}",
       "pagePrev": "An leathanach roimhe seo",
-      "pageNext": "An leathanach seo chugainn"
+      "pageNext": "An leathanach seo chugainn",
+      "edit": "Cuir in eagar",
+      "delete": "Scrios",
+      "deleteConfirmTitle": "Scrios mír chórpuis",
+      "deleteConfirm": "Scrios \"{{title}}\"? Bainfear a veicteoir cuardaigh chomh maith.",
+      "save": "Sábháil",
+      "saveFailed": "Theip ar shábháil"
     },
     "load_more": "Lódáil tuilleadh",
     "error": "Theip ar lódáil na sonraí.",

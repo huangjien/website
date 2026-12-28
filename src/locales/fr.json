@@ -181,7 +181,13 @@
       "searching": "Recherche de « {{query}} »",
       "pageInfo": "Page {{page}} sur {{total}}",
       "pagePrev": "Page précédente",
-      "pageNext": "Page suivante"
+      "pageNext": "Page suivante",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirmTitle": "Supprimer l'entrée de corpus",
+      "deleteConfirm": "Supprimer « {{title}} » ? Son vecteur de recherche sera aussi retiré.",
+      "save": "Enregistrer",
+      "saveFailed": "Échec de l'enregistrement"
     },
     "load_more": "Charger plus",
     "error": "Échec du chargement des données.",

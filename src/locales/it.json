@@ -181,7 +181,13 @@
       "searching": "Ricerca di \"{{query}}\"",
       "pageInfo": "Pagina {{page}} di {{total}}",
       "pagePrev": "Pagina precedente",
-      "pageNext": "Pagina successiva"
+      "pageNext": "Pagina successiva",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "deleteConfirmTitle": "Elimina voce del corpus",
+      "deleteConfirm": "Eliminare \"{{title}}\"? Il suo vettore di ricerca verrà rimosso.",
+      "save": "Salva",
+      "saveFailed": "Salvataggio non riuscito"
     },
     "load_more": "Carica altro",
     "error": "Impossibile caricare i dati.",

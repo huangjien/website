@@ -3,7 +3,6 @@ import { useState, useMemo, useEffect } from "react";
 import { useSettings } from "../../lib/useSettings";
 import { useTranslation } from "react-i18next";
 import { useDebounceEffect } from "ahooks";
-import { Select, SelectItem } from "../ui/select";
 import EmptyState from "../EmptyState";
 import { AdminToolbar } from "./TabStates";
 
@@ -60,27 +59,14 @@ export default function SettingsTab() {
         countText={t("global.total", { total: (settings || []).length })}
         page={page}
         pages={pages}
-        onPage={setPage}
-        extra={
-          <label className='flex items-center text-sm text-muted-foreground'>
-            {t("global.rows_per_page")}:
-            <Select
-              className='w-24 ms-2'
-              selectedKeys={[String(rowsPerPage)]}
-              onSelectionChange={(selection) => {
-                const next = [...selection][0];
-                if (next) {
-                  setRowsPerPage(Number(next));
-                  setPage(1);
-                }
-              }}
-            >
-              <SelectItem value='5'>5</SelectItem>
-              <SelectItem value='10'>10</SelectItem>
-              <SelectItem value='15'>15</SelectItem>
-            </Select>
-          </label>
-        }
+        onPage={(next) => {
+          setPage(next);
+        }}
+        rowsPerPage={rowsPerPage}
+        onRowsPerPageChange={(next) => {
+          setRowsPerPage(next);
+          setPage(1);
+        }}
       />
 
       <div

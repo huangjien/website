@@ -181,7 +181,13 @@
       "searching": "Suche nach „{{query}}“",
       "pageInfo": "Seite {{page}} von {{total}}",
       "pagePrev": "Vorherige Seite",
-      "pageNext": "Nächste Seite"
+      "pageNext": "Nächste Seite",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleteConfirmTitle": "Korpus-Eintrag löschen",
+      "deleteConfirm": "\"{{title}}\" löschen? Der Suchvektor wird mitentfernt.",
+      "save": "Speichern",
+      "saveFailed": "Speichern fehlgeschlagen"
     },
     "load_more": "Mehr laden",
     "error": "Daten konnten nicht geladen werden.",

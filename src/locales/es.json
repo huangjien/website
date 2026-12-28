@@ -181,7 +181,13 @@
       "searching": "Buscando «{{query}}»",
       "pageInfo": "Página {{page}} de {{total}}",
       "pagePrev": "Página anterior",
-      "pageNext": "Página siguiente"
+      "pageNext": "Página siguiente",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleteConfirmTitle": "Eliminar entrada del corpus",
+      "deleteConfirm": "¿Eliminar \"{{title}}\"? Su vector de búsqueda también se quitará.",
+      "save": "Guardar",
+      "saveFailed": "Error al guardar"
     },
     "load_more": "Cargar más",
     "error": "Error al cargar los datos.",

@@ -72,7 +72,7 @@ function ProjectFiles({ projectId, word }) {
   );
 }
 
-const PROJECTS_PER_PAGE = 20;
+const PROJECTS_PER_PAGE_OPTIONS = [5, 10, 20, 50];
 
 /**
  * Projects tab: master list of project ids; drilling in shows the
@@ -83,6 +83,7 @@ export default function ProjectsTab() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState(null);
   const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(20);
   const [filterValue, setFilterValue] = useState("");
   const [debouncedFilter, setDebouncedFilter] = useState("");
 
@@ -109,14 +110,13 @@ export default function ProjectsTab() {
     [projects.items, word, selected],
   );
 
-  const pages =
-    Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE)) || 1;
+  const pages = Math.max(1, Math.ceil(filteredProjects.length / rowsPerPage));
   const safePage = Math.min(page, pages);
   const visibleProjects = selected
     ? filteredProjects
     : filteredProjects.slice(
-        (safePage - 1) * PROJECTS_PER_PAGE,
-        safePage * PROJECTS_PER_PAGE,
+        (safePage - 1) * rowsPerPage,
+        safePage * rowsPerPage,
       );
 
   return (
@@ -134,7 +134,15 @@ export default function ProjectsTab() {
         }
         page={safePage}
         pages={pages}
-        onPage={setPage}
+        onPage={(next) => {
+          setPage(next);
+        }}
+        rowsPerPage={rowsPerPage}
+        onRowsPerPageChange={(next) => {
+          setRowsPerPage(next);
+          setPage(1);
+        }}
+        rowsPerPageOptions={PROJECTS_PER_PAGE_OPTIONS}
         extra={
           selected ? (
             <Button

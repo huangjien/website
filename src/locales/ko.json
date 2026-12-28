@@ -179,7 +179,13 @@
       "searching": "\"{{query}}\" 검색 중",
       "pageInfo": "{{page}} / {{total}} 페이지",
       "pagePrev": "이전 페이지",
-      "pageNext": "다음 페이지"
+      "pageNext": "다음 페이지",
+      "edit": "편집",
+      "delete": "삭제",
+      "deleteConfirmTitle": "코퍼스 항목 삭제",
+      "deleteConfirm": "\"{{title}}\"을(를) 삭제할까요? 검색 벡터도 함께 제거됩니다.",
+      "save": "저장",
+      "saveFailed": "저장 실패"
     },
     "load_more": "더 불러오기",
     "error": "데이터를 불러오지 못했습니다.",

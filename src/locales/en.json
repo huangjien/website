@@ -181,7 +181,13 @@
       "searching": "Searching \"{{query}}\"",
       "pageInfo": "Page {{page}} of {{total}}",
       "pagePrev": "Previous page",
-      "pageNext": "Next page"
+      "pageNext": "Next page",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirmTitle": "Delete corpus item",
+      "deleteConfirm": "Delete \"{{title}}\"? This also removes its search vector.",
+      "save": "Save",
+      "saveFailed": "Save failed"
     },
     "load_more": "Load more",
     "error": "Failed to load data.",

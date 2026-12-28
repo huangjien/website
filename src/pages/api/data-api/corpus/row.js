@@ -2,7 +2,7 @@ import { ApiError } from "../../../../lib/apiRoute";
 import { dataApiRoute } from "../../../../lib/dataApiRoutes";
 import { dataApiFetch } from "../../../../lib/dataApiClient";
 
-const handler = dataApiRoute(["GET"], async (req, res) => {
+const handler = dataApiRoute(["GET", "PUT", "DELETE"], async (req, res) => {
   const table = typeof req.query.table === "string" ? req.query.table : "";
   if (!table) {
     throw new ApiError("table is required", 400);
@@ -14,6 +14,37 @@ const handler = dataApiRoute(["GET"], async (req, res) => {
   if (typeof req.query.id === "string" && req.query.id) {
     params.append("id", req.query.id);
   }
+
+  if (req.method === "PUT") {
+    const body = req.body;
+    if (
+      body === null ||
+      typeof body !== "object" ||
+      body.table !== table ||
+      typeof body.row?.id !== "string" ||
+      body.row.id === ""
+    ) {
+      throw new ApiError("table and row.id are required", 400);
+    }
+    const data = await dataApiFetch("/corpus/row", {
+      method: "PUT",
+      body: { table, row: body.row },
+    });
+    res.status(200).json(data);
+    return;
+  }
+
+  if (req.method === "DELETE") {
+    if (params.get("id") === null) {
+      throw new ApiError("id is required", 400);
+    }
+    const data = await dataApiFetch(`/corpus/row?${params.toString()}`, {
+      method: "DELETE",
+    });
+    res.status(200).json(data);
+    return;
+  }
+
   const data = await dataApiFetch(`/corpus/row?${params.toString()}`);
   res.status(200).json(data);
 });
