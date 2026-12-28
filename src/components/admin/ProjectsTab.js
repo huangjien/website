@@ -99,9 +99,13 @@ export default function ProjectsTab() {
   const word = debouncedFilter.trim().toLowerCase();
   const filteredProjects = useMemo(
     () =>
-      projects.items.filter((item) =>
-        word && !selected ? (item.id || "").toLowerCase().includes(word) : true,
-      ),
+      projects.items
+        .filter((item) =>
+          word && !selected
+            ? (item.id || "").toLowerCase().includes(word)
+            : true,
+        )
+        .sort((a, b) => (b.updated_at ?? 0) - (a.updated_at ?? 0)),
     [projects.items, word, selected],
   );
 
@@ -167,7 +171,7 @@ export default function ProjectsTab() {
               >
                 <span
                   data-testid='project-link'
-                  className='block font-mono text-sm text-foreground/90 break-all'
+                  className='block text-base font-medium break-all'
                 >
                   {item.id}
                 </span>

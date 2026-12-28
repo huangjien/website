@@ -306,7 +306,7 @@ export default function BacklogTab() {
             className='rounded-xl glass p-4 shadow-sm flex flex-col'
           >
             <div className='flex items-start justify-between gap-2'>
-              <h3 className='text-lg font-semibold text-foreground'>
+              <h3 className='text-base font-medium text-foreground'>
                 {idea.topic || idea.id}
               </h3>
               <Badge variant={STATUS_VARIANT[idea.status] || "outline"}>

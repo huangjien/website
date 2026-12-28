@@ -199,7 +199,7 @@ export default function TokensTab() {
               className='rounded-xl glass p-4 shadow-sm space-y-2'
             >
               <header className='flex items-center justify-between gap-2'>
-                <h3 className='font-medium text-sm break-all'>{item.name}</h3>
+                <h3 className='text-base font-medium break-all'>{item.name}</h3>
                 <Badge
                   variant={
                     status === "active"
