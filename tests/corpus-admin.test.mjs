@@ -93,6 +93,23 @@ test("73c1f55 row route rejects a missing table without calling the worker", asy
   expect(fetchWithTimeout).not.toHaveBeenCalled();
 });
 
+test("e7f3a21 row route PUT accepts the table from the JSON body", async () => {
+  fetchWithTimeout.mockResolvedValue(okResponse({ ok: true }));
+  const res = await request(rowRoute, {
+    method: "PUT",
+    body: { table: "story_lines", row: { id: "sl-1", title: "x" } },
+  });
+  expect(res.statusCode).toBe(200);
+  const [url, options] = fetchWithTimeout.mock.calls[0];
+  expect(url).toBe("https://data.example.test/api/v1/corpus/row?limit=100");
+  expect(options.method).toBe("PUT");
+  expect(JSON.parse(options.body)).toEqual({
+    table: "story_lines",
+    row: { id: "sl-1", title: "x" },
+  });
+  expect(res.body).toEqual({ ok: true });
+});
+
 test("c98ab12 search route posts the query, table and k to the worker", async () => {
   fetchWithTimeout.mockResolvedValue(
     okResponse({ matches: [{ table: "story_lines", id: "sl-1", score: 0.9 }] }),

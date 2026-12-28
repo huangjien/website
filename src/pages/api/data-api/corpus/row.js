@@ -3,7 +3,15 @@ import { dataApiRoute } from "../../../../lib/dataApiRoutes";
 import { dataApiFetch } from "../../../../lib/dataApiClient";
 
 const handler = dataApiRoute(["GET", "PUT", "DELETE"], async (req, res) => {
-  const table = typeof req.query.table === "string" ? req.query.table : "";
+  // The editor PUTs the table in the JSON body; GET/DELETE carry it in the
+  // query. Both shapes must pass this guard before the body check below.
+  const body =
+    req.method === "PUT" && req.body !== null && typeof req.body === "object"
+      ? req.body
+      : null;
+  const queryTable = typeof req.query.table === "string" ? req.query.table : "";
+  const table =
+    queryTable || (typeof body?.table === "string" ? body.table : "");
   if (!table) {
     throw new ApiError("table is required", 400);
   }
@@ -16,10 +24,8 @@ const handler = dataApiRoute(["GET", "PUT", "DELETE"], async (req, res) => {
   }
 
   if (req.method === "PUT") {
-    const body = req.body;
     if (
       body === null ||
-      typeof body !== "object" ||
       body.table !== table ||
       typeof body.row?.id !== "string" ||
       body.row.id === ""
